@@ -21,6 +21,10 @@ Paste this as the first message in a new Claude Code session on this repo/branch
 
 > Continue the FORTRESS overhaul. Read `audit/00-HANDOFF.md`, `audit/01-PHASE1-AUDIT.md`, and `audit/02-LIMITATIONS-AND-VERIFY.md` in full before doing anything. Then start Phase 2 (research) per agenda R1–R11 using the owner's answers/attachments I give you. First test which allowlisted domains are reachable and update section A. Do not rely on training data for any standard, ID, date, or CVE; verify from primary sources or add it to the limitations list and ask me. Record everything in `audit/03-RESEARCH.md` as a gap matrix (audit finding → current standard/practice → recommended change → source URL + date checked). Do not modify SKILL.md or README.md.
 
+## Network status
+- 2026-12-06: the owner switched the environment to "allow all sites". The session that wrote this file was created before that change and stayed blocked: curl and the web-fetch agent both got DNS failures for owasp.org, MITRE, FIRST, NIST, osv.dev and Google Docs. **A new session should have full access. Verify this first.**
+- Unrelated CI note: PR #4's `review-with-tracking` check fails because the repo secret `CLAUDE_CODE_OAUTH_TOKEN` is unset or empty. It's not code-related, and the owner was told how to add the secret.
+
 ## Key facts established in Phase 1 (don't re-derive)
 - Repo: 6 files; `SKILL.md` 5,126 lines / 336,693 bytes (~85k+ tokens), loaded whole per invocation; frontmatter description 1,237 chars.
 - Built in 10 commits, 2026-04-12 → 2026-04-29. Default branch `master`.
