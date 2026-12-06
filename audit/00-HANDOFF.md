@@ -7,7 +7,7 @@
 | Phase | Status | Output |
 |---|---|---|
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
-| 2. Research vs. audit findings | **DONE 2026-12-06** (open items E1–E8 in `03-RESEARCH.md` §E; E1 AIVSS v1.0-RC PDF and E2 ASD STIG need owner files) | `03-RESEARCH.md` (gap matrix) + `evidence/` |
+| 2. Research vs. audit findings | **DONE 2026-12-06** (open items E1–E8 in `03-RESEARCH.md` §E; E1 AIVSS v1.0-RC PDF and E2 ASD STIG zip need owner files) | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **NEXT**. All owner decisions C1–C8 answered | `04-PLAN.md` |
 | 4. Rollout in reviewable PRs | NOT STARTED | PRs |
 

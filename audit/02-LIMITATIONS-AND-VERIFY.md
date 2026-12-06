@@ -95,7 +95,7 @@ Finding: the "allow all sites" change did **not** apply to this session's enviro
 ## E. Still unverified after Phase 2 (owner help wanted)
 See `03-RESEARCH.md` §E for detail. Summary:
 - **E1: AIVSS v1.0-RC text.** The Google Doc export redirects to a googleusercontent download host the proxy can't allow. **Owner: please File → Download → PDF and attach.**
-- **E2: DISA ASD STIG** version, rules, CAT definitions (dl.dod.cyber.mil blocks automated clients). A follow-up pass is in progress; owner may need to download the ASD STIG zip from cyber.mil and attach it.
+- **E2: DISA ASD STIG** version, rules, CAT definitions. cyber.mil's catalog needs a browser-side API call (denied by the permission classifier). **Owner: please download the ASD STIG zip from https://www.cyber.mil/stigs/downloads and attach it, plus the CAT definitions (https://www.cyber.mil/stigs/faqs).**
 - **E3:** prEN 18229-1 / ISO/IEC DIS 24970 status (iso.org, CEN blocked). **E4:** CISA attestation / Secure-by-Design pages (cisa.gov blocked).
 - **E5–E8:** minor or moot items (MCPwn exploitation claims, NVD rate limits, benchmark licences, vendor trivia, cdxgen version conflict).
 
