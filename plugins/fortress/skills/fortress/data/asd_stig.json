@@ -1,0 +1,3481 @@
+{
+ "items": {
+  "V-222387": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000054"
+   ],
+   "fortress_summary": "Application can cap how many concurrent logon sessions a single user account may hold.",
+   "rule_id": "SV-222387r960735_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000010"
+  },
+  "V-222388": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002361"
+   ],
+   "fortress_summary": "Application deletes cookies and temporary client-side storage once a user session ends.",
+   "rule_id": "SV-222388r1043182_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000060"
+  },
+  "V-222389": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002361"
+   ],
+   "fortress_summary": "Regular user sessions end automatically and the user is logged out after 15 minutes without activity.",
+   "rule_id": "SV-222389r1043182_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000070"
+  },
+  "V-222390": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002361"
+   ],
+   "fortress_summary": "Administrator sessions end automatically and the admin is logged out after 10 minutes without activity.",
+   "rule_id": "SV-222390r1043182_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000080"
+  },
+  "V-222391": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002363"
+   ],
+   "fortress_summary": "Interactive applications give authenticated users a way to log themselves off.",
+   "rule_id": "SV-222391r961224_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000090"
+  },
+  "V-222392": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-002364"
+   ],
+   "fortress_summary": "After logoff the application shows users a clear message confirming their session has ended.",
+   "rule_id": "SV-222392r961227_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000100"
+  },
+  "V-222393": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002262"
+   ],
+   "fortress_summary": "Stored data that requires marking (e.g., classified or CUI) carries the required security labels.",
+   "rule_id": "SV-222393r1136904_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000110"
+  },
+  "V-222394": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002263"
+   ],
+   "fortress_summary": "Data being processed that requires marking keeps its required security labels while in use.",
+   "rule_id": "SV-222394r1136906_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000120"
+  },
+  "V-222395": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002264"
+   ],
+   "fortress_summary": "Data sent by the application that requires marking keeps its security labels during transmission.",
+   "rule_id": "SV-222395r1136908_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000130"
+  },
+  "V-222396": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "Remote access sessions are encrypted using DoW-approved cryptography such as properly configured TLS.",
+   "rule_id": "SV-222396r1263527_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000160"
+  },
+  "V-222397": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001453"
+   ],
+   "fortress_summary": "Remote access sessions use cryptographic integrity protection, such as TLS, against tampering.",
+   "rule_id": "SV-222397r1263528_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000170"
+  },
+  "V-222398": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001453"
+   ],
+   "fortress_summary": "SOAP messages needing integrity include ID, request, timestamp and optional SAML, with all parts signed.",
+   "rule_id": "SV-222398r960762_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000180"
+  },
+  "V-222399": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "WS-Security protected messages carry timestamps that include both creation and expiry times.",
+   "rule_id": "SV-222399r960759_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000190"
+  },
+  "V-222400": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "Application checks validity periods on every message that uses WS-Security or SAML assertions.",
+   "rule_id": "SV-222400r960759_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000200"
+  },
+  "V-222401": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "Each SAML asserting party issues a distinct assertion ID for every assertion it produces.",
+   "rule_id": "SV-222401r960759_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000210"
+  },
+  "V-222402": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "SAML assertion data passing through intermediaries is encrypted when it must stay confidential.",
+   "rule_id": "SV-222402r960759_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000220"
+  },
+  "V-222403": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "SAML SubjectConfirmation elements always include a NotOnOrAfter limit.",
+   "rule_id": "SV-222403r960759_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000230"
+  },
+  "V-222404": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "SAML Conditions elements use NotBefore plus NotOnOrAfter, or a OneTimeUse element.",
+   "rule_id": "SV-222404r960759_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000240"
+  },
+  "V-222405": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "A SAML Conditions element contains no more than one OneTimeUse element.",
+   "rule_id": "SV-222405r960759_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000250"
+  },
+  "V-222406": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000068"
+   ],
+   "fortress_summary": "When a SAML SessionIndex could reveal personal data, the whole message is sent encrypted.",
+   "rule_id": "SV-222406r960759_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000260"
+  },
+  "V-222407": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000015"
+   ],
+   "fortress_summary": "Account management tasks are supported by automated tools, either built in or via a central directory.",
+   "rule_id": "SV-222407r1043176_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000280"
+  },
+  "V-222408": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004045",
+    "CCI-002142"
+   ],
+   "fortress_summary": "Credentials for shared or group accounts are changed or revoked when a member leaves the group.",
+   "rule_id": "SV-222408r1015683_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000290"
+  },
+  "V-222409": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000016"
+   ],
+   "fortress_summary": "Temporary user accounts are removed or disabled automatically 72 hours after they are created.",
+   "rule_id": "SV-222409r1263529_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000300"
+  },
+  "V-222410": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000366"
+   ],
+   "fortress_summary": "A process or feature stops emergency accounts from being removed or disabled.",
+   "rule_id": "SV-222410r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000310"
+  },
+  "V-222411": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000017"
+   ],
+   "fortress_summary": "Accounts with no activity for 35 days are disabled automatically.",
+   "rule_id": "SV-222411r960774_rule",
+   "severity": "low",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000320"
+  },
+  "V-222412": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000017"
+   ],
+   "fortress_summary": "Accounts the application does not need are disabled or deleted.",
+   "rule_id": "SV-222412r960774_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000330"
+  },
+  "V-222413": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000018"
+   ],
+   "fortress_summary": "Creating a user account automatically produces an audit record.",
+   "rule_id": "SV-222413r960777_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000340"
+  },
+  "V-222414": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001403"
+   ],
+   "fortress_summary": "Changing a user account automatically produces an audit record.",
+   "rule_id": "SV-222414r960780_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000350"
+  },
+  "V-222415": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001404"
+   ],
+   "fortress_summary": "Disabling a user account automatically produces an audit record.",
+   "rule_id": "SV-222415r960783_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000360"
+  },
+  "V-222416": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001405"
+   ],
+   "fortress_summary": "Deleting a user account automatically produces an audit record.",
+   "rule_id": "SV-222416r960786_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000370"
+  },
+  "V-222417": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001683"
+   ],
+   "fortress_summary": "System administrators and ISSOs are alerted whenever an account is created.",
+   "rule_id": "SV-222417r1015684_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000380"
+  },
+  "V-222418": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001684"
+   ],
+   "fortress_summary": "System administrators and ISSOs are alerted whenever an account is modified.",
+   "rule_id": "SV-222418r1015685_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000390"
+  },
+  "V-222419": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001685"
+   ],
+   "fortress_summary": "System administrators and ISSOs are alerted whenever an account is disabled.",
+   "rule_id": "SV-222419r1015686_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000400"
+  },
+  "V-222420": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000015",
+    "CCI-001686"
+   ],
+   "fortress_summary": "System administrators and ISSOs are alerted whenever an account is removed.",
+   "rule_id": "SV-222420r1015687_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000410"
+  },
+  "V-222421": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002130"
+   ],
+   "fortress_summary": "Re-enabling a user account automatically produces an audit record.",
+   "rule_id": "SV-222421r961290_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000420"
+  },
+  "V-222422": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000015",
+    "CCI-002132"
+   ],
+   "fortress_summary": "System administrators and ISSOs are alerted whenever an account is re-enabled.",
+   "rule_id": "SV-222422r1015688_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000430"
+  },
+  "V-222423": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002346"
+   ],
+   "fortress_summary": "The team documents which application data needs protection and how it is protected.",
+   "rule_id": "SV-222423r961302_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000440"
+  },
+  "V-222424": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002347"
+   ],
+   "fortress_summary": "Application uses organization-chosen techniques to detect data mining against defined data stores.",
+   "rule_id": "SV-222424r961305_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000450"
+  },
+  "V-222425": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000213"
+   ],
+   "fortress_summary": "Application enforces approved authorization rules before granting access to protected resources.",
+   "rule_id": "SV-222425r1263530_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000460"
+  },
+  "V-222426": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002165"
+   ],
+   "fortress_summary": "Resource owners can grant or restrict access to their objects, and the application honors those owner-set permissions.",
+   "rule_id": "SV-222426r1263531_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000470"
+  },
+  "V-222427": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001368"
+   ],
+   "fortress_summary": "Application applies approved rulesets or labels to control how information moves within the system.",
+   "rule_id": "SV-222427r1117168_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000480"
+  },
+  "V-222428": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001414"
+   ],
+   "fortress_summary": "Application applies approved rulesets to control information moving to and from connected systems.",
+   "rule_id": "SV-222428r1117169_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000490"
+  },
+  "V-222429": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002235"
+   ],
+   "fortress_summary": "Non-privileged users cannot run privileged functions or disable or bypass security safeguards.",
+   "rule_id": "SV-222429r961353_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000500"
+  },
+  "V-222430": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002233"
+   ],
+   "fortress_summary": "Accounts the application runs under hold only the permissions they actually need.",
+   "rule_id": "SV-222430r961359_rule",
+   "severity": "high",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000510"
+  },
+  "V-222431": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002234"
+   ],
+   "fortress_summary": "Every use of a privileged or administrative function is written to the audit log.",
+   "rule_id": "SV-222431r961362_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000520"
+  },
+  "V-222432": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000044"
+   ],
+   "fortress_summary": "Application enforces a limit of three consecutive invalid logon attempts by a user within 15 minutes.",
+   "rule_id": "SV-222432r960840_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000530"
+  },
+  "V-222433": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002238"
+   ],
+   "fortress_summary": "Administrators unlock locked accounts only through an approved identity-verified process.",
+   "rule_id": "SV-222433r961368_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000540"
+  },
+  "V-222434": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000048"
+   ],
+   "fortress_summary": "Application shows the mandatory DoW notice and consent banner before users get access.",
+   "rule_id": "SV-222434r1263534_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000550"
+  },
+  "V-222435": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000050"
+   ],
+   "fortress_summary": "Consent banner stays displayed until the user explicitly accepts terms and proceeds to log on.",
+   "rule_id": "SV-222435r1263537_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000560"
+  },
+  "V-222436": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-001384",
+    "CCI-001385",
+    "CCI-001386",
+    "CCI-001387",
+    "CCI-001388"
+   ],
+   "fortress_summary": "Public-facing sites present the DoW consent banner to visitors before letting them in.",
+   "rule_id": "SV-222436r1263540_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000570"
+  },
+  "V-222437": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000052"
+   ],
+   "fortress_summary": "After logon, users see the date and time of their previous successful logon.",
+   "rule_id": "SV-222437r987626_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000580"
+  },
+  "V-222438": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000166"
+   ],
+   "fortress_summary": "Actions requiring non-repudiation are bound to the user, e.g., by digital signatures, so they cannot deny them.",
+   "rule_id": "SV-222438r1263542_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000590"
+  },
+  "V-222439": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000174"
+   ],
+   "fortress_summary": "Applications that aggregate logs merge records from defined components into one time-correlated audit trail.",
+   "rule_id": "SV-222439r960873_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000600"
+  },
+  "V-222441": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Application can log an audit event each time a session ID is created.",
+   "rule_id": "SV-222441r960879_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000620"
+  },
+  "V-222442": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Application can log an audit event each time a session ID is destroyed.",
+   "rule_id": "SV-222442r960879_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000630"
+  },
+  "V-222443": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Application can log an audit event when a session ID is renewed, such as on privilege change.",
+   "rule_id": "SV-222443r960879_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000640"
+  },
+  "V-222444": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Passwords, session IDs and other sensitive values are never written to application logs.",
+   "rule_id": "SV-222444r960879_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000650"
+  },
+  "V-222445": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Application can log an audit event when a session times out.",
+   "rule_id": "SV-222445r1263543_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000660"
+  },
+  "V-222446": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Each audit record includes a timestamp showing when the event happened.",
+   "rule_id": "SV-222446r960879_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000670"
+  },
+  "V-222447": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Application can log HTTP request details such as User-Agent, Referer and GET/POST data.",
+   "rule_id": "SV-222447r1263544_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000680"
+  },
+  "V-222448": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Audit records can capture the IP address of systems connecting to the application.",
+   "rule_id": "SV-222448r960879_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000690"
+  },
+  "V-222449": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000169"
+   ],
+   "fortress_summary": "Each audit record identifies the username or user ID tied to the event.",
+   "rule_id": "SV-222449r960879_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000700"
+  },
+  "V-222450": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to grant privileges are written to the audit log.",
+   "rule_id": "SV-222450r960885_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000710"
+  },
+  "V-222451": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to access security objects are written to the audit log.",
+   "rule_id": "SV-222451r961791_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000720"
+  },
+  "V-222452": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to reach higher security levels are written to the audit log.",
+   "rule_id": "SV-222452r961794_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000730"
+  },
+  "V-222453": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed access to categorized or classified data is written to the audit log.",
+   "rule_id": "SV-222453r961797_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000740"
+  },
+  "V-222454": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to change privileges are written to the audit log.",
+   "rule_id": "SV-222454r961800_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000750"
+  },
+  "V-222455": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to change security objects are written to the audit log.",
+   "rule_id": "SV-222455r961803_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000760"
+  },
+  "V-222456": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to change security levels are written to the audit log.",
+   "rule_id": "SV-222456r961806_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000770"
+  },
+  "V-222457": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to change data categories or classifications are audited.",
+   "rule_id": "SV-222457r961809_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000780"
+  },
+  "V-222458": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to remove privileges are written to the audit log.",
+   "rule_id": "SV-222458r961812_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000790"
+  },
+  "V-222459": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to remove security levels are written to the audit log.",
+   "rule_id": "SV-222459r961815_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000800"
+  },
+  "V-222460": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to delete database security objects are written to the audit log.",
+   "rule_id": "SV-222460r961818_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000810"
+  },
+  "V-222461": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed attempts to delete data categories or classifications are audited.",
+   "rule_id": "SV-222461r961821_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000820"
+  },
+  "V-222462": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Both successful and failed logon attempts generate audit records.",
+   "rule_id": "SV-222462r961824_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000830"
+  },
+  "V-222463": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Privileged actions and other system-level access generate audit records.",
+   "rule_id": "SV-222463r961827_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000840"
+  },
+  "V-222464": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Audit records capture when each user session starts and when it ends.",
+   "rule_id": "SV-222464r961830_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000850"
+  },
+  "V-222465": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Successful and failed access to application objects like files or modules is audited.",
+   "rule_id": "SV-222465r961836_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000860"
+  },
+  "V-222466": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Any feature giving direct access to the underlying OS logs each use.",
+   "rule_id": "SV-222466r961839_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000870"
+  },
+  "V-222467": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Account creation, changes, disabling and deletion all generate audit records.",
+   "rule_id": "SV-222467r961842_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000880"
+  },
+  "V-222468": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001464"
+   ],
+   "fortress_summary": "Application starts writing session audit records as soon as it starts up.",
+   "rule_id": "SV-222468r960888_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000910"
+  },
+  "V-222469": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000130"
+   ],
+   "fortress_summary": "Application writes a log entry when it shuts down.",
+   "rule_id": "SV-222469r960891_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000940"
+  },
+  "V-222470": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000130"
+   ],
+   "fortress_summary": "Application logs the destination IP addresses of outbound connections it makes.",
+   "rule_id": "SV-222470r960891_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000950"
+  },
+  "V-222471": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000130"
+   ],
+   "fortress_summary": "User actions that read data are recorded in application or database logs.",
+   "rule_id": "SV-222471r960891_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000960"
+  },
+  "V-222472": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000130"
+   ],
+   "fortress_summary": "User actions that change data are recorded in application or database logs.",
+   "rule_id": "SV-222472r960891_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000970"
+  },
+  "V-222473": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000131"
+   ],
+   "fortress_summary": "Every audit record carries the date and time the event occurred.",
+   "rule_id": "SV-222473r960894_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000980"
+  },
+  "V-222474": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000132"
+   ],
+   "fortress_summary": "Audit records identify which component, feature or function generated each event.",
+   "rule_id": "SV-222474r960897_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-000990"
+  },
+  "V-222475": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000133"
+   ],
+   "fortress_summary": "With centralized logging, the application tags its log entries with an identifier unique to it.",
+   "rule_id": "SV-222475r960900_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001000"
+  },
+  "V-222476": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000134"
+   ],
+   "fortress_summary": "Audit records state the outcome of each event, such as success or failure.",
+   "rule_id": "SV-222476r960903_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001010"
+  },
+  "V-222477": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001487"
+   ],
+   "fortress_summary": "Audit records identify the person or process responsible for each event.",
+   "rule_id": "SV-222477r960906_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001020"
+  },
+  "V-222478": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000135"
+   ],
+   "fortress_summary": "Audit records hold the full text of privileged commands or the identity of group account users.",
+   "rule_id": "SV-222478r960909_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001030"
+  },
+  "V-222479": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000135"
+   ],
+   "fortress_summary": "Transaction-based applications keep transaction logs that allow recovery.",
+   "rule_id": "SV-222479r960909_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001040"
+  },
+  "V-222480": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000154"
+   ],
+   "fortress_summary": "Audit content captured by all components can be managed and configured from one central place.",
+   "rule_id": "SV-222480r985972_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001050"
+  },
+  "V-222481": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001851"
+   ],
+   "fortress_summary": "Audit records are moved off to a system or media separate from the one being audited.",
+   "rule_id": "SV-222481r961395_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001070"
+  },
+  "V-222482": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001851"
+   ],
+   "fortress_summary": "Application logs are sent to a centralized log repository.",
+   "rule_id": "SV-222482r961860_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001080"
+  },
+  "V-222483": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001855"
+   ],
+   "fortress_summary": "SA and ISSO are warned right away when audit storage reaches 75 percent of capacity.",
+   "rule_id": "SV-222483r961398_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001090"
+  },
+  "V-222484": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001858"
+   ],
+   "fortress_summary": "Moderate- or high-impact applications alert the SA and ISSO in real time on any audit failure.",
+   "rule_id": "SV-222484r961401_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001100"
+  },
+  "V-222485": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000139"
+   ],
+   "fortress_summary": "ISSO and SA are alerted if audit processing fails.",
+   "rule_id": "SV-222485r960912_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001110"
+  },
+  "V-222486": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000140"
+   ],
+   "fortress_summary": "Application stops processing when auditing fails, unless availability is documented as overriding.",
+   "rule_id": "SV-222486r1043188_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001120"
+  },
+  "V-222487": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000154"
+   ],
+   "fortress_summary": "Audit records from multiple components can be reviewed and analyzed in one central place.",
+   "rule_id": "SV-222487r960918_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001130"
+  },
+  "V-222488": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000158"
+   ],
+   "fortress_summary": "Audit records can be filtered for events of interest using organization-defined criteria.",
+   "rule_id": "SV-222488r960924_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001140"
+  },
+  "V-222489": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001876"
+   ],
+   "fortress_summary": "Audit data can be reduced and summarized to meet on-demand reporting needs.",
+   "rule_id": "SV-222489r961056_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001150"
+  },
+  "V-222490": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001875"
+   ],
+   "fortress_summary": "Audit data can be reduced and summarized for on-demand review and analysis.",
+   "rule_id": "SV-222490r961413_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001160"
+  },
+  "V-222491": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001877"
+   ],
+   "fortress_summary": "Audit data can be filtered and reduced to support later security incident investigations.",
+   "rule_id": "SV-222491r1263545_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001170"
+  },
+  "V-222492": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001878"
+   ],
+   "fortress_summary": "Application can generate audit reports on demand for review and analysis.",
+   "rule_id": "SV-222492r961419_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001180"
+  },
+  "V-222493": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001879"
+   ],
+   "fortress_summary": "Application can generate audit reports to meet on-demand reporting needs.",
+   "rule_id": "SV-222493r961422_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001190"
+  },
+  "V-222494": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001880"
+   ],
+   "fortress_summary": "Application can generate audit reports that support incident investigations after the fact.",
+   "rule_id": "SV-222494r1263546_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001200"
+  },
+  "V-222495": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001881"
+   ],
+   "fortress_summary": "Filtering or reducing audit data leaves the original records and their order unchanged.",
+   "rule_id": "SV-222495r961428_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001210"
+  },
+  "V-222496": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001882"
+   ],
+   "fortress_summary": "Audit report generation leaves the original records and their time order unchanged.",
+   "rule_id": "SV-222496r961431_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001220"
+  },
+  "V-222497": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000159"
+   ],
+   "fortress_summary": "Audit timestamps are taken from the internal system clock.",
+   "rule_id": "SV-222497r960927_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001250"
+  },
+  "V-222498": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001890"
+   ],
+   "fortress_summary": "Audit timestamps can be mapped to UTC or GMT.",
+   "rule_id": "SV-222498r961443_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001260"
+  },
+  "V-222499": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001889"
+   ],
+   "fortress_summary": "Audit timestamps are recorded with a precision of at least one second.",
+   "rule_id": "SV-222499r961446_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001270"
+  },
+  "V-222500": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000162"
+   ],
+   "fortress_summary": "Audit information is protected from being read by unauthorized users.",
+   "rule_id": "SV-222500r960930_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001280"
+  },
+  "V-222501": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000163"
+   ],
+   "fortress_summary": "Audit information is protected from unauthorized changes.",
+   "rule_id": "SV-222501r960933_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001290"
+  },
+  "V-222502": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000164"
+   ],
+   "fortress_summary": "Audit information is protected from unauthorized deletion.",
+   "rule_id": "SV-222502r960936_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001300"
+  },
+  "V-222503": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001493"
+   ],
+   "fortress_summary": "Audit tools provided by the application are protected from unauthorized access.",
+   "rule_id": "SV-222503r960939_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001310"
+  },
+  "V-222504": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001494"
+   ],
+   "fortress_summary": "Audit tools provided by the application are protected from unauthorized modification.",
+   "rule_id": "SV-222504r960942_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001320"
+  },
+  "V-222505": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001495"
+   ],
+   "fortress_summary": "Audit tools provided by the application are protected from unauthorized deletion.",
+   "rule_id": "SV-222505r960945_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001330"
+  },
+  "V-222506": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001348"
+   ],
+   "fortress_summary": "Audit records are backed up at least weekly to a system other than the one being audited.",
+   "rule_id": "SV-222506r960948_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001340"
+  },
+  "V-222507": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001350"
+   ],
+   "fortress_summary": "Cryptographic methods such as hashing or signing protect audit data from tampering.",
+   "rule_id": "SV-222507r960951_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001350"
+  },
+  "V-222508": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001496"
+   ],
+   "fortress_summary": "Separate audit tool files shipped with the application have recorded cryptographic hashes.",
+   "rule_id": "SV-222508r961206_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001360"
+  },
+  "V-222509": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001496"
+   ],
+   "fortress_summary": "Audit tool integrity is checked by comparing current file hashes to known-good values.",
+   "rule_id": "SV-222509r961206_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001370"
+  },
+  "V-222510": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003980",
+    "CCI-001812"
+   ],
+   "fortress_summary": "Users without privileged status cannot install software or extend application functions.",
+   "rule_id": "SV-222510r1015689_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001390"
+  },
+  "V-222511": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001813"
+   ],
+   "fortress_summary": "Only authorized privileged users can change application configuration.",
+   "rule_id": "SV-222511r961461_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001410"
+  },
+  "V-222512": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003938",
+    "CCI-001814"
+   ],
+   "fortress_summary": "Configuration changes are logged with the identity of the user who made them.",
+   "rule_id": "SV-222512r1015690_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001420"
+  },
+  "V-222513": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003992",
+    "CCI-001749"
+   ],
+   "fortress_summary": "Application can block patches or components unless they are signed by an approved certificate.",
+   "rule_id": "SV-222513r1263547_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001430"
+  },
+  "V-222514": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001499"
+   ],
+   "fortress_summary": "Rights to change application libraries and software files are limited to authorized accounts.",
+   "rule_id": "SV-222514r960960_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001440"
+  },
+  "V-222515": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000366"
+   ],
+   "fortress_summary": "The application undergoes vulnerability assessment with scans covering its full architecture.",
+   "rule_id": "SV-222515r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001460"
+  },
+  "V-222516": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001764"
+   ],
+   "fortress_summary": "Application prevents execution that violates organization policies on software usage terms.",
+   "rule_id": "SV-222516r961473_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001480"
+  },
+  "V-222517": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001774"
+   ],
+   "fortress_summary": "Configuration-management applications allow only explicitly approved programs to execute.",
+   "rule_id": "SV-222517r961479_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001490"
+  },
+  "V-222518": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000381"
+   ],
+   "fortress_summary": "Features and services the application does not need are turned off.",
+   "rule_id": "SV-222518r960963_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001500"
+  },
+  "V-222519": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000382"
+   ],
+   "fortress_summary": "Application uses only the ports, protocols and functions approved in the PPSM CAL.",
+   "rule_id": "SV-222519r1043177_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001510"
+  },
+  "V-222520": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004895",
+    "CCI-002038"
+   ],
+   "fortress_summary": "Users must reauthenticate in defined situations, such as when changing roles or escalating privileges.",
+   "rule_id": "SV-222520r1263548_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001520"
+  },
+  "V-222521": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002038"
+   ],
+   "fortress_summary": "Devices like gateways must reauthenticate in defined situations before continued access.",
+   "rule_id": "SV-222521r985974_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001530"
+  },
+  "V-222522": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000764"
+   ],
+   "fortress_summary": "Each staff member or service process signs in with its own identity; no anonymous or shared access for organizational users.",
+   "rule_id": "SV-222522r1263550_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001540"
+  },
+  "V-222523": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000765"
+   ],
+   "fortress_summary": "Privileged accounts accessed over the network require multifactor authentication such as an Alt Token.",
+   "rule_id": "SV-222523r960972_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001550"
+  },
+  "V-222524": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001953"
+   ],
+   "fortress_summary": "Application accepts PIV smart card credentials for authentication.",
+   "rule_id": "SV-222524r1263551_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001560"
+  },
+  "V-222525": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001954"
+   ],
+   "fortress_summary": "Application electronically validates PIV credentials, including revocation status.",
+   "rule_id": "SV-222525r1263552_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001570"
+  },
+  "V-222526": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000766"
+   ],
+   "fortress_summary": "Non-privileged accounts accessed over the network require multifactor authentication like CAC.",
+   "rule_id": "SV-222526r1263553_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001580"
+  },
+  "V-222527": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000765",
+    "CCI-000767"
+   ],
+   "fortress_summary": "Privileged accounts accessed locally require multifactor authentication such as an Alt Token.",
+   "rule_id": "SV-222527r1015693_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001590"
+  },
+  "V-222528": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000766",
+    "CCI-000768"
+   ],
+   "fortress_summary": "Non-privileged accounts accessed locally require multifactor authentication like CAC.",
+   "rule_id": "SV-222528r1263554_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001600"
+  },
+  "V-222529": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004045",
+    "CCI-000770"
+   ],
+   "fortress_summary": "Users must authenticate individually before they can use a shared or group account.",
+   "rule_id": "SV-222529r1015695_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001610"
+  },
+  "V-222530": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001941"
+   ],
+   "fortress_summary": "Network logons to privileged accounts use authentication that resists replay attacks.",
+   "rule_id": "SV-222530r1263556_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001620"
+  },
+  "V-222531": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001941",
+    "CCI-001942"
+   ],
+   "fortress_summary": "Network logons to non-privileged accounts use authentication that resists replay attacks.",
+   "rule_id": "SV-222531r1263558_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001630"
+  },
+  "V-222532": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000778"
+   ],
+   "fortress_summary": "Application uses mutual authentication with endpoint devices when non-repudiation is required.",
+   "rule_id": "SV-222532r1263559_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001640"
+  },
+  "V-222533": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001958"
+   ],
+   "fortress_summary": "Remote devices and services must prove their identity to the application before any connection is accepted.",
+   "rule_id": "SV-222533r961503_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001650"
+  },
+  "V-222534": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001967"
+   ],
+   "fortress_summary": "SOA apps processing non-releasable data require client certificates (two-way TLS) from connecting devices.",
+   "rule_id": "SV-222534r961506_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001660"
+  },
+  "V-222535": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003627",
+    "CCI-000795"
+   ],
+   "fortress_summary": "Device identifiers unused for 35 days are disabled unless the device uses certificate authentication.",
+   "rule_id": "SV-222535r1263562_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001670"
+  },
+  "V-222536": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000205"
+   ],
+   "fortress_summary": "Passwords must be at least 15 characters long.",
+   "rule_id": "SV-222536r1263563_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001680"
+  },
+  "V-222537": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000192"
+   ],
+   "fortress_summary": "Passwords must include at least one uppercase letter.",
+   "rule_id": "SV-222537r1263564_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001690"
+  },
+  "V-222538": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000193"
+   ],
+   "fortress_summary": "Passwords must include at least one lowercase letter.",
+   "rule_id": "SV-222538r1263565_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001700"
+  },
+  "V-222539": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000194"
+   ],
+   "fortress_summary": "Passwords must include at least one digit.",
+   "rule_id": "SV-222539r1263566_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001710"
+  },
+  "V-222540": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-001619"
+   ],
+   "fortress_summary": "Passwords must include at least one special character.",
+   "rule_id": "SV-222540r1263567_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001720"
+  },
+  "V-222541": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000195"
+   ],
+   "fortress_summary": "A new password must differ from the old one in at least eight characters.",
+   "rule_id": "SV-222541r1263568_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001730"
+  },
+  "V-222542": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-004062",
+    "CCI-000196"
+   ],
+   "fortress_summary": "Passwords are stored only as cryptographic hashes, never in plain or reversible form.",
+   "rule_id": "SV-222542r1263569_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001740"
+  },
+  "V-222543": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000197"
+   ],
+   "fortress_summary": "Passwords are sent only over cryptographically protected channels.",
+   "rule_id": "SV-222543r1263570_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001750"
+  },
+  "V-222544": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000198"
+   ],
+   "fortress_summary": "Users cannot change their password again within 24 hours of the last change.",
+   "rule_id": "SV-222544r1263571_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001760"
+  },
+  "V-222545": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004066",
+    "CCI-000199"
+   ],
+   "fortress_summary": "Passwords expire after at most 180 days.",
+   "rule_id": "SV-222545r1263524_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001770"
+  },
+  "V-222546": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004061"
+   ],
+   "fortress_summary": "Users cannot reuse any of their last five passwords.",
+   "rule_id": "SV-222546r1263572_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001780"
+  },
+  "V-222547": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000366"
+   ],
+   "fortress_summary": "Temporary passwords work for logon only if the user immediately sets a permanent one.",
+   "rule_id": "SV-222547r1263573_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001790"
+  },
+  "V-222548": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000184"
+   ],
+   "fortress_summary": "Only the account owner or an administrator can change a given user's password.",
+   "rule_id": "SV-222548r1263575_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001795"
+  },
+  "V-222549": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002007"
+   ],
+   "fortress_summary": "Deleting a user account immediately ends any sessions that account has open.",
+   "rule_id": "SV-222549r961521_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001800"
+  },
+  "V-222550": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000185"
+   ],
+   "fortress_summary": "PKI authentication validates certificates by building a path with revocation status to a trusted anchor.",
+   "rule_id": "SV-222550r961038_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001810"
+  },
+  "V-222551": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000186"
+   ],
+   "fortress_summary": "Access to the application's private keys is limited to authorized users and processes.",
+   "rule_id": "SV-222551r961041_rule",
+   "severity": "high",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001820"
+  },
+  "V-222552": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000187"
+   ],
+   "fortress_summary": "Certificate-authenticated identities are mapped to the matching individual user or group account.",
+   "rule_id": "SV-222552r961044_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001830"
+  },
+  "V-222553": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004068",
+    "CCI-001991"
+   ],
+   "fortress_summary": "PKI applications keep a local cache of revocation data for use when network checks are unavailable.",
+   "rule_id": "SV-222553r1015707_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001840"
+  },
+  "V-222554": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000206"
+   ],
+   "fortress_summary": "Passwords and PINs are masked rather than shown in clear text while being entered.",
+   "rule_id": "SV-222554r961047_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001850"
+  },
+  "V-222555": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-000803"
+   ],
+   "fortress_summary": "Authentication to any cryptographic module the application exposes meets federal standards.",
+   "rule_id": "SV-222555r961050_rule",
+   "severity": "high",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001860"
+  },
+  "V-222556": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000804"
+   ],
+   "fortress_summary": "Application uniquely identifies and authenticates non-organizational users or their processes.",
+   "rule_id": "SV-222556r961053_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001870"
+  },
+  "V-222557": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002009"
+   ],
+   "fortress_summary": "Application accepts PIV credentials issued by other federal agencies.",
+   "rule_id": "SV-222557r1263578_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001880"
+  },
+  "V-222558": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002010"
+   ],
+   "fortress_summary": "Application electronically validates PIV credentials issued by other federal agencies.",
+   "rule_id": "SV-222558r1263581_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001890"
+  },
+  "V-222559": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004083",
+    "CCI-002011"
+   ],
+   "fortress_summary": "Application accepts third-party credentials that FICAM has approved.",
+   "rule_id": "SV-222559r1015708_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001900"
+  },
+  "V-222560": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004085",
+    "CCI-002014"
+   ],
+   "fortress_summary": "Application's identity and credential handling follows FICAM-issued profiles.",
+   "rule_id": "SV-222560r1263583_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001910"
+  },
+  "V-222561": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002884"
+   ],
+   "fortress_summary": "Remote maintenance and diagnostic sessions produce audit records for defined events.",
+   "rule_id": "SV-222561r961548_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001930"
+  },
+  "V-222562": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002890"
+   ],
+   "fortress_summary": "Remote maintenance and diagnostic traffic is cryptographically protected against tampering.",
+   "rule_id": "SV-222562r961554_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001940"
+  },
+  "V-222563": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003123"
+   ],
+   "fortress_summary": "Remote maintenance and diagnostic traffic is encrypted to keep it confidential.",
+   "rule_id": "SV-222563r961557_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001950"
+  },
+  "V-222564": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002891"
+   ],
+   "fortress_summary": "Application confirms remote disconnection when a remote maintenance session ends.",
+   "rule_id": "SV-222564r961560_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001960"
+  },
+  "V-222565": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000877"
+   ],
+   "fortress_summary": "Remote maintenance and diagnostic sessions require strong authenticators to start.",
+   "rule_id": "SV-222565r961062_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001970"
+  },
+  "V-222566": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-004190"
+   ],
+   "fortress_summary": "All sessions and network connections close when remote maintenance finishes.",
+   "rule_id": "SV-222566r985978_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001980"
+  },
+  "V-222567": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000366",
+    "CCI-003178"
+   ],
+   "fortress_summary": "Application code is free of race conditions, such as unsynchronized access to shared resources.",
+   "rule_id": "SV-222567r961863_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-001995"
+  },
+  "V-222568": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001133"
+   ],
+   "fortress_summary": "All network connections tied to a session are closed when that session ends.",
+   "rule_id": "SV-222568r961068_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002000"
+  },
+  "V-222570": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002450"
+   ],
+   "fortress_summary": "Code signing of application components uses FIPS-validated cryptographic modules.",
+   "rule_id": "SV-222570r1263585_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002020"
+  },
+  "V-222571": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002450"
+   ],
+   "fortress_summary": "Cryptographic hashing in the application uses FIPS-validated modules.",
+   "rule_id": "SV-222571r1263587_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002030"
+  },
+  "V-222572": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002450"
+   ],
+   "fortress_summary": "Unclassified data needing cryptographic protection is protected with FIPS-validated modules.",
+   "rule_id": "SV-222572r1117181_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002040"
+  },
+  "V-222573": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002450"
+   ],
+   "fortress_summary": "SAML SessionIndex values are generated using a FIPS-approved random number generator.",
+   "rule_id": "SV-222573r1117181_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002050"
+  },
+  "V-222574": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001082"
+   ],
+   "fortress_summary": "User-facing interfaces are kept separate from data storage and management interfaces.",
+   "rule_id": "SV-222574r1117171_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002150"
+  },
+  "V-222575": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001184"
+   ],
+   "fortress_summary": "Session cookies are set with the HttpOnly flag.",
+   "rule_id": "SV-222575r1043178_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002210"
+  },
+  "V-222576": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001184"
+   ],
+   "fortress_summary": "Session cookies are set with the Secure flag so they travel only over HTTPS.",
+   "rule_id": "SV-222576r1043178_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002220"
+  },
+  "V-222577": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001184"
+   ],
+   "fortress_summary": "Session IDs are never exposed, e.g., in URLs, logs or unencrypted channels.",
+   "rule_id": "SV-222577r1043178_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002230"
+  },
+  "V-222578": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001185"
+   ],
+   "fortress_summary": "Session ID and cookie are destroyed when the user logs off or closes the browser.",
+   "rule_id": "SV-222578r1043179_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002240"
+  },
+  "V-222579": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001664"
+   ],
+   "fortress_summary": "Session IDs are generated by the system and replaced at logon to prevent fixation attacks.",
+   "rule_id": "SV-222579r1043180_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002250"
+  },
+  "V-222580": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001664"
+   ],
+   "fortress_summary": "Application validates session identifiers and rejects ones it did not issue.",
+   "rule_id": "SV-222580r1043180_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002260"
+  },
+  "V-222581": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001664"
+   ],
+   "fortress_summary": "Session IDs are never placed in URLs.",
+   "rule_id": "SV-222581r1043180_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002270"
+  },
+  "V-222582": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001664"
+   ],
+   "fortress_summary": "Session IDs are never reused or recycled.",
+   "rule_id": "SV-222582r1043180_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002280"
+  },
+  "V-222583": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001188"
+   ],
+   "fortress_summary": "Session tokens are random and unique, drawn from a FIPS 140-2/140-3 approved RNG.",
+   "rule_id": "SV-222583r1051270_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002290"
+  },
+  "V-222584": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002470"
+   ],
+   "fortress_summary": "Protected sessions are verified only against DoW-approved certificate authorities.",
+   "rule_id": "SV-222584r1263590_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002300"
+  },
+  "V-222585": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001190"
+   ],
+   "fortress_summary": "If startup, shutdown or abort goes wrong, the app leaves no open DB connections, disabled controls or stray temp data.",
+   "rule_id": "SV-222585r961122_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002310"
+  },
+  "V-222586": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001665"
+   ],
+   "fortress_summary": "On system failure, the application preserves data needed to diagnose the cause and resume operations.",
+   "rule_id": "SV-222586r961125_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002320"
+  },
+  "V-222587": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001199"
+   ],
+   "fortress_summary": "Stored data is protected for confidentiality and integrity when policy or the data owner requires it.",
+   "rule_id": "SV-222587r1263591_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002330"
+  },
+  "V-222588": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002475"
+   ],
+   "fortress_summary": "Approved cryptography prevents unauthorized changes to defined data at rest.",
+   "rule_id": "SV-222588r1263593_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002340"
+  },
+  "V-222589": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002476"
+   ],
+   "fortress_summary": "Stored DoW data is encrypted with suitable cryptography whenever the data owner or policy calls for it.",
+   "rule_id": "SV-222589r1263595_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002350"
+  },
+  "V-222590": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001084"
+   ],
+   "fortress_summary": "Security functions such as access control are kept isolated from the application's other functions.",
+   "rule_id": "SV-222590r961131_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002360"
+  },
+  "V-222591": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002530"
+   ],
+   "fortress_summary": "Each executing process runs in its own isolated execution domain or sandbox.",
+   "rule_id": "SV-222591r1117179_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002370"
+  },
+  "V-222592": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001090"
+   ],
+   "fortress_summary": "Shared resources such as files, memory or shares do not leak data to unauthorized users.",
+   "rule_id": "SV-222592r1263596_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002380"
+  },
+  "V-222593": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002385"
+   ],
+   "fortress_summary": "XML-processing applications guard against DoS through parser limits, filters or gateways.",
+   "rule_id": "SV-222593r961620_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002390"
+  },
+  "V-222594": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001094"
+   ],
+   "fortress_summary": "Application limits its exposure to DoS attacks and cannot be used to launch them against others.",
+   "rule_id": "SV-222594r961152_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002400"
+  },
+  "V-222595": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001095"
+   ],
+   "fortress_summary": "Web services in high-availability systems are built with redundancy mechanisms.",
+   "rule_id": "SV-222595r961155_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002410"
+  },
+  "V-222596": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002418"
+   ],
+   "fortress_summary": "Data in transit is protected for confidentiality and integrity, e.g., with TLS on all connections.",
+   "rule_id": "SV-222596r961632_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002440"
+  },
+  "V-222597": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002421"
+   ],
+   "fortress_summary": "Cryptography prevents disclosure and detects changes to data in transit unless physically protected.",
+   "rule_id": "SV-222597r1117180_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002450"
+  },
+  "V-222598": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002420"
+   ],
+   "fortress_summary": "Data keeps its confidentiality and integrity while being prepared for transmission.",
+   "rule_id": "SV-222598r961638_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002460"
+  },
+  "V-222599": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002422"
+   ],
+   "fortress_summary": "Data keeps its confidentiality and integrity while being received.",
+   "rule_id": "SV-222599r961641_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002470"
+  },
+  "V-222600": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002420"
+   ],
+   "fortress_summary": "Application and web server avoid revealing details, like versions or stack traces, useful to attackers.",
+   "rule_id": "SV-222600r961638_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002480"
+  },
+  "V-222601": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002420"
+   ],
+   "fortress_summary": "Sensitive data is never placed in hidden form fields.",
+   "rule_id": "SV-222601r1263598_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002485"
+  },
+  "V-222602": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application defends against cross-site scripting through output encoding and input handling.",
+   "rule_id": "SV-222602r961158_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002490"
+  },
+  "V-222603": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application defends against cross-site request forgery, e.g., with anti-CSRF tokens.",
+   "rule_id": "SV-222603r961158_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002500"
+  },
+  "V-222604": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application prevents attackers from injecting operating system commands.",
+   "rule_id": "SV-222604r961158_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002510"
+  },
+  "V-222605": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application normalizes paths and encodings before validation to block canonicalization attacks.",
+   "rule_id": "SV-222605r961158_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002520"
+  },
+  "V-222606": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application validates all input for type, length, format and range before use.",
+   "rule_id": "SV-222606r961158_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002530"
+  },
+  "V-222607": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Database queries are built safely, such as with parameterized statements, to prevent SQL injection.",
+   "rule_id": "SV-222607r961158_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002540"
+  },
+  "V-222608": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001310"
+   ],
+   "fortress_summary": "Application resists XML attacks such as external entity expansion and schema poisoning.",
+   "rule_id": "SV-222608r961158_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002550"
+  },
+  "V-222609": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002754"
+   ],
+   "fortress_summary": "Application sanitizes all input to avoid input handling flaws.",
+   "rule_id": "SV-222609r961656_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002560"
+  },
+  "V-222610": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001312"
+   ],
+   "fortress_summary": "Error messages help users correct problems without exposing details attackers could exploit.",
+   "rule_id": "SV-222610r961167_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002570"
+  },
+  "V-222611": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001314"
+   ],
+   "fortress_summary": "Detailed error information is shown only to the ISSO, ISSM or SA, not ordinary users.",
+   "rule_id": "SV-222611r961170_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002580"
+  },
+  "V-222612": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002824"
+   ],
+   "fortress_summary": "Application is not susceptible to buffer, integer or other overflow attacks.",
+   "rule_id": "SV-222612r961665_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002590"
+  },
+  "V-222613": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002617"
+   ],
+   "fortress_summary": "Old software components are removed after updated versions are installed.",
+   "rule_id": "SV-222613r961677_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002610"
+  },
+  "V-222614": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002605"
+   ],
+   "fortress_summary": "Security patches and updates are applied promptly according to IAVMs and CTOs.",
+   "rule_id": "SV-222614r1117151_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002630"
+  },
+  "V-222615": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002696"
+   ],
+   "fortress_summary": "Applications that perform security functions verify those functions operate correctly.",
+   "rule_id": "SV-222615r961731_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002760"
+  },
+  "V-222616": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002699"
+   ],
+   "fortress_summary": "Security function self-tests run at startup or restart, on admin command, or every 30 days.",
+   "rule_id": "SV-222616r961734_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002770"
+  },
+  "V-222617": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-001294"
+   ],
+   "fortress_summary": "ISSO and ISSM are notified when a security function self-test fails.",
+   "rule_id": "SV-222617r961185_rule",
+   "severity": "low",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002780"
+  },
+  "V-222618": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001166"
+   ],
+   "fortress_summary": "Application does not use unsigned Category 1A mobile code.",
+   "rule_id": "SV-222618r1263599_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002870"
+  },
+  "V-222619": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002121"
+   ],
+   "fortress_summary": "ISSO maintains an account process ensuring only authorized access and prompt removal of inactive accounts.",
+   "rule_id": "SV-222619r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002880"
+  },
+  "V-222620": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002225"
+   ],
+   "fortress_summary": "Tiered applications in the DoW DMZ keep web servers on a separate network segment from app and DB servers.",
+   "rule_id": "SV-222620r1263602_rule",
+   "severity": "high",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002890"
+  },
+  "V-222621": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000167"
+   ],
+   "fortress_summary": "Audit trails are retained at least 30 months (12 active + 18 cold), or five years if the application holds SAMI data.",
+   "rule_id": "SV-222621r1136913_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002900"
+  },
+  "V-222622": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001872"
+   ],
+   "fortress_summary": "ISSO reviews audit trails on a documented schedule and right after security events.",
+   "rule_id": "SV-222622r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002910"
+  },
+  "V-222623": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000149"
+   ],
+   "fortress_summary": "ISSO reports suspected IA policy violations following DoW procedures.",
+   "rule_id": "SV-222623r1263603_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002920"
+  },
+  "V-222624": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000256"
+   ],
+   "fortress_summary": "ISSO ensures active vulnerability testing is carried out with properly configured tools.",
+   "rule_id": "SV-222624r1051272_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002930"
+  },
+  "V-222625": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000336",
+    "CCI-000366"
+   ],
+   "fortress_summary": "Design documents and flow diagrams show how web services avoid deadlock and recursion problems.",
+   "rule_id": "SV-222625r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002950"
+  },
+  "V-222626": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000345"
+   ],
+   "fortress_summary": "Configuration and control files are kept in different directories from user data.",
+   "rule_id": "SV-222626r961863_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002960"
+  },
+  "V-222627": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000363"
+   ],
+   "fortress_summary": "Products lacking a STIG or NSA guide are configured using the best available guidance.",
+   "rule_id": "SV-222627r1263605_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002970"
+  },
+  "V-222628": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000388"
+   ],
+   "fortress_summary": "New IP addresses, data services and ports the application uses are submitted for DoW PPSM approval.",
+   "rule_id": "SV-222628r1263608_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002980"
+  },
+  "V-222629": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000388"
+   ],
+   "fortress_summary": "The app and every port it uses appear in the DoW PPSM registry for production sites.",
+   "rule_id": "SV-222629r1263609_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002990"
+  },
+  "V-222630": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001795"
+   ],
+   "fortress_summary": "The configuration management repository is patched and compliant with applicable STIGs.",
+   "rule_id": "SV-222630r961863_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002995"
+  },
+  "V-222631": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001795"
+   ],
+   "fortress_summary": "Who can access the source control or CM system is re-checked on a quarterly basis.",
+   "rule_id": "SV-222631r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003000"
+  },
+  "V-222632": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001795"
+   ],
+   "fortress_summary": "In-house developers maintain an SCM plan covering change control, versioning and team roles.",
+   "rule_id": "SV-222632r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003010"
+  },
+  "V-222633": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001795"
+   ],
+   "fortress_summary": "A configuration control board oversees configuration management and meets at least each release.",
+   "rule_id": "SV-222633r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003020"
+  },
+  "V-222634": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002853"
+   ],
+   "fortress_summary": "Application services and interfaces work on IPv6 networks per DoW IPv6 profile guidance.",
+   "rule_id": "SV-222634r1263611_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003030"
+  },
+  "V-222635": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002828"
+   ],
+   "fortress_summary": "Critical or high-availability applications run on dedicated hosts, not shared general-purpose servers.",
+   "rule_id": "SV-222635r961863_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003040"
+  },
+  "V-222636": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000445"
+   ],
+   "fortress_summary": "A contingency plan matching the application's availability requirements exists per DoW policy.",
+   "rule_id": "SV-222636r1263613_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003050"
+  },
+  "V-222637": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000448"
+   ],
+   "fortress_summary": "Secure, verifiable recovery procedures exist, and anything preventing trusted recovery is documented.",
+   "rule_id": "SV-222637r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003060"
+  },
+  "V-222638": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000537"
+   ],
+   "fortress_summary": "Backups are performed on the schedule DoW policy sets for the application's risk level.",
+   "rule_id": "SV-222638r1263615_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003070"
+  },
+  "V-222639": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000540"
+   ],
+   "fortress_summary": "Backup copies of application software or source are kept offsite or in a fire-rated container.",
+   "rule_id": "SV-222639r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003080"
+  },
+  "V-222640": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000540"
+   ],
+   "fortress_summary": "Backup and restore procedures cover physical and technical protection of backup assets.",
+   "rule_id": "SV-222640r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003090"
+  },
+  "V-222641": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000201"
+   ],
+   "fortress_summary": "Key exchange is encrypted with validated crypto and endpoints are authenticated beforehand.",
+   "rule_id": "SV-222641r1263616_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003100"
+  },
+  "V-222642": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-002367"
+   ],
+   "fortress_summary": "Source and config files contain no embedded passwords, keys or other authentication data.",
+   "rule_id": "SV-222642r961863_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003110"
+  },
+  "V-222643": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-001010"
+   ],
+   "fortress_summary": "Application can apply classification or sensitivity markings to output such as reports when needed.",
+   "rule_id": "SV-222643r1263526_rule",
+   "severity": "high",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003120"
+  },
+  "V-222644": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003004"
+   ],
+   "fortress_summary": "Test plans and procedures are written and run before each release, update or patch.",
+   "rule_id": "SV-222644r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003130"
+  },
+  "V-222645": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-000698"
+   ],
+   "fortress_summary": "Application files are hashed before deployment so their integrity can be validated.",
+   "rule_id": "SV-222645r1263618_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003140"
+  },
+  "V-222646": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003182"
+   ],
+   "fortress_summary": "Someone on the team has a named role for security testing, separate from feature testing.",
+   "rule_id": "SV-222646r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003150"
+  },
+  "V-222647": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003182"
+   ],
+   "fortress_summary": "Tests confirming a secure state on startup, shutdown and abort are defined and run yearly.",
+   "rule_id": "SV-222647r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003160"
+  },
+  "V-222648": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003187"
+   ],
+   "fortress_summary": "The application's source code undergoes a code review.",
+   "rule_id": "SV-222648r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003170"
+  },
+  "V-222649": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003188"
+   ],
+   "fortress_summary": "Code coverage figures are kept for every application release.",
+   "rule_id": "SV-222649r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003180"
+  },
+  "V-222650": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003161"
+   ],
+   "fortress_summary": "Issues raised in code reviews are logged and followed in a bug tracker.",
+   "rule_id": "SV-222650r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003190"
+  },
+  "V-222651": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003173"
+   ],
+   "fortress_summary": "Application changes are evaluated for security and accreditation impact before they are made.",
+   "rule_id": "SV-222651r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003200"
+  },
+  "V-222652": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003178"
+   ],
+   "fortress_summary": "Each known security bug is either remediated or has a planned slot in the project schedule.",
+   "rule_id": "SV-222652r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003210"
+  },
+  "V-222653": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003233"
+   ],
+   "fortress_summary": "Developers follow a defined set of coding standards.",
+   "rule_id": "SV-222653r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003215"
+  },
+  "V-222654": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003233"
+   ],
+   "fortress_summary": "A design document is produced and kept current for every release.",
+   "rule_id": "SV-222654r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003220"
+  },
+  "V-222655": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003256"
+   ],
+   "fortress_summary": "Threat models are documented, reviewed each release, and updated for design changes or new threats.",
+   "rule_id": "SV-222655r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003230"
+  },
+  "V-222656": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003272"
+   ],
+   "fortress_summary": "Application handles errors safely, without exploitable flaws like unhandled exceptions or leaks.",
+   "rule_id": "SV-222656r961863_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003235"
+  },
+  "V-222657": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003289"
+   ],
+   "fortress_summary": "Developers provide an incident response plan covering reported vulnerabilities and fixes.",
+   "rule_id": "SV-222657r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003236"
+  },
+  "V-222658": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-003376"
+   ],
+   "fortress_summary": "Every software component in the application is still supported by its vendor or developers.",
+   "rule_id": "SV-222658r961863_rule",
+   "severity": "high",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003240"
+  },
+  "V-222659": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-003376"
+   ],
+   "fortress_summary": "Application is retired once vendor or developer maintenance and security support end.",
+   "rule_id": "SV-222659r961863_rule",
+   "severity": "high",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003250"
+  },
+  "V-222660": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-003374"
+   ],
+   "fortress_summary": "Users get advance notice through a defined procedure before the application is retired.",
+   "rule_id": "SV-222660r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003260"
+  },
+  "V-222661": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003109"
+   ],
+   "fortress_summary": "Built-in accounts the application does not need are disabled or removed.",
+   "rule_id": "SV-222661r1263620_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003270"
+  },
+  "V-222662": {
+   "cat": "CAT I",
+   "ccis": [
+    "CCI-003109"
+   ],
+   "fortress_summary": "Vendor default passwords are changed so they cannot be used to log on.",
+   "rule_id": "SV-222662r1263622_rule",
+   "severity": "high",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003280"
+  },
+  "V-222663": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003124"
+   ],
+   "fortress_summary": "An application configuration guide documenting secure settings ships with the application.",
+   "rule_id": "SV-222663r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003285"
+  },
+  "V-222664": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-003124"
+   ],
+   "fortress_summary": "Applications holding classified data have a classification guide listing data elements and levels.",
+   "rule_id": "SV-222664r1051277_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003290"
+  },
+  "V-222665": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001167"
+   ],
+   "fortress_summary": "Application does not use uncategorized or emerging mobile code types without waiver.",
+   "rule_id": "SV-222665r961863_rule",
+   "severity": "medium",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003300"
+  },
+  "V-222666": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002478"
+   ],
+   "fortress_summary": "Data copied from production to test or dev is scrubbed of DBA credentials and sensitive records first.",
+   "rule_id": "SV-222666r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003310"
+  },
+  "V-222667": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002386"
+   ],
+   "fortress_summary": "DoS mitigations identified in the threat model are actually implemented.",
+   "rule_id": "SV-222667r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003320"
+  },
+  "V-222668": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001274"
+   ],
+   "fortress_summary": "Administrators are alerted automatically when the system runs low on resources.",
+   "rule_id": "SV-222668r961863_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003330"
+  },
+  "V-222669": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-001285"
+   ],
+   "fortress_summary": "At least one administrator is subscribed to update and security alerts for all components.",
+   "rule_id": "SV-222669r961863_rule",
+   "severity": "low",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003340"
+  },
+  "V-222670": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-001286"
+   ],
+   "fortress_summary": "Application notifies administrators when product updates or security patches become available.",
+   "rule_id": "SV-222670r961863_rule",
+   "severity": "low",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003345"
+  },
+  "V-222671": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-001119"
+   ],
+   "fortress_summary": "Traffic between the DoW enclave and public or commercial networks is routed through a DMZ.",
+   "rule_id": "SV-222671r1263624_rule",
+   "severity": "medium",
+   "static_review": "runtime",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003350"
+  },
+  "V-222672": {
+   "cat": "CAT III",
+   "ccis": [
+    "CCI-000172"
+   ],
+   "fortress_summary": "Concurrent logons by one user from different workstations generate audit records.",
+   "rule_id": "SV-222672r961833_rule",
+   "severity": "low",
+   "static_review": "code",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003360"
+  },
+  "V-222673": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002052"
+   ],
+   "fortress_summary": "Program managers, designers, developers and testers all get yearly role-specific security training.",
+   "rule_id": "SV-222673r961863_rule",
+   "severity": "medium",
+   "static_review": "process",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-003400"
+  },
+  "V-265634": {
+   "cat": "CAT II",
+   "ccis": [
+    "CCI-002450"
+   ],
+   "fortress_summary": "Classified data handled by the application is protected using NSA-approved cryptography.",
+   "rule_id": "SV-265634r1117183_rule",
+   "severity": "medium",
+   "static_review": "code+config",
+   "static_review_status": "proposed",
+   "stig_id": "APSC-DV-002010"
+  }
+ },
+ "provenance": {
+  "benchmark_date": "30 Sep 2026",
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py asd_stig",
+  "license": "DoD public release (Unclassified)",
+  "note": "Rule IDs, DISA severity/CAT and CCIs are DISA's. fortress_summary and static_review are FORTRESS's own wording and proposals (data/sources/asd_summaries.json).",
+  "refresh_days": 120,
+  "sha256": "b73e8a74d591982d49cdc9e0c5c0023b37ab87d91f3f3f150d6dab8baa23c435",
+  "source_title": "DISA Application Security and Development STIG",
+  "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_ASD_V6R5_STIG.zip",
+  "version": "V6R5"
+ }
+}

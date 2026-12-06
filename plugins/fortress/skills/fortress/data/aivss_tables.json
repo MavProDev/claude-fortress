@@ -1,0 +1,31 @@
+{
+ "provenance": {
+  "source_url": "https://docs.google.com/document/d/1b_eqql9bibxxfuAQEW6GNQiulGjhUPOot8LxqX7-Fx4/edit",
+  "source_title": "OWASP AIVSS v1.0 (Release Candidate), PDF export supplied by the project owner",
+  "version": "1.0-RC",
+  "fetched": "2026-12-06",
+  "sha256": "ed102588c0028785c3e952a0fa087e1cfe00561892ca76c1fa5802a2e42a7e06",
+  "license": "OWASP project content (PDF not redistributed here)",
+  "refresh_days": 31,
+  "generator": "manual: transcribed from §6.6 and Tables 5-6; tools/tests/test_data_pack.py checks scripts/aivss.py uses these exact values",
+  "artifact_note": "sha256 is of the owner-supplied PDF export of the Google Doc (exported by the owner, received 2026-12-06). The live Doc can change and its export cannot be re-fetched by this project's tooling, so the hash identifies the reviewed copy rather than offering a re-download check (audit B-6).",
+  "note": "Label as 'AIVSS v1.0 (Release Candidate)' until OWASP announces a final release. Tables 5 and 6 are policy settings pending expert calibration (§1)."
+ },
+ "effect_class_ladder": [
+  {"class": "A2", "when": "AP:L, or LC in {D,I} with CP:C, or LC in {D,I} with RH:D"},
+  {"class": "A1", "when": "LC in {D,I}, or CP in {S,C}, or AP:C, or RH:D"},
+  {"class": "AX", "when": "any of LC, CP, AP, RH is X (provisional)"},
+  {"class": "A0", "when": "otherwise"}
+ ],
+ "table_5_u": {
+  "columns": ["ES:N", "ES:M", "ES:W"],
+  "rows": {"A0": [0, 1, 2], "A1": [3, 5, 6], "A2": [7, 8, 9], "A2_RH_D": [8, 9, 10]},
+  "note": "Informative only. MUST NOT adjust CVSS-BTE. AX uses the A0 row; RH:X counts as RH != D; ES:X means U unknown."
+ },
+ "table_6_baseline": {
+  "columns": ["A1", "A2"],
+  "rows": {"Low": [5.5, 7.1], "Medium": [7.5, 8.9], "High": [8.7, 9.5], "Critical": [9.7, 10.0]},
+  "none_band": 0.0,
+  "rule": "For A1/A2, AIVSS = max(cell for the CVSS-BTE band, CVSS-BTE). For A0/AX, AIVSS = CVSS-BTE."
+ }
+}

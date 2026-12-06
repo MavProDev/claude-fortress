@@ -1,0 +1,114 @@
+{
+ "items": [
+  {
+   "cwe": "CWE-79",
+   "rank": 1
+  },
+  {
+   "cwe": "CWE-89",
+   "rank": 2
+  },
+  {
+   "cwe": "CWE-352",
+   "rank": 3
+  },
+  {
+   "cwe": "CWE-862",
+   "rank": 4
+  },
+  {
+   "cwe": "CWE-787",
+   "rank": 5
+  },
+  {
+   "cwe": "CWE-22",
+   "rank": 6
+  },
+  {
+   "cwe": "CWE-416",
+   "rank": 7
+  },
+  {
+   "cwe": "CWE-125",
+   "rank": 8
+  },
+  {
+   "cwe": "CWE-78",
+   "rank": 9
+  },
+  {
+   "cwe": "CWE-94",
+   "rank": 10
+  },
+  {
+   "cwe": "CWE-120",
+   "rank": 11
+  },
+  {
+   "cwe": "CWE-434",
+   "rank": 12
+  },
+  {
+   "cwe": "CWE-476",
+   "rank": 13
+  },
+  {
+   "cwe": "CWE-121",
+   "rank": 14
+  },
+  {
+   "cwe": "CWE-502",
+   "rank": 15
+  },
+  {
+   "cwe": "CWE-122",
+   "rank": 16
+  },
+  {
+   "cwe": "CWE-863",
+   "rank": 17
+  },
+  {
+   "cwe": "CWE-20",
+   "rank": 18
+  },
+  {
+   "cwe": "CWE-284",
+   "rank": 19
+  },
+  {
+   "cwe": "CWE-200",
+   "rank": 20
+  },
+  {
+   "cwe": "CWE-306",
+   "rank": 21
+  },
+  {
+   "cwe": "CWE-918",
+   "rank": 22
+  },
+  {
+   "cwe": "CWE-77",
+   "rank": 23
+  },
+  {
+   "cwe": "CWE-639",
+   "rank": 24
+  },
+  {
+   "cwe": "CWE-770",
+   "rank": 25
+  }
+ ],
+ "provenance": {
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py cwe_top25",
+  "license": "CWE Terms of Use",
+  "refresh_days": 400,
+  "sha256": "49a375800fa9519129a7beda6233dab499addfbe7952bfaedb9051654d2ab0db",
+  "source_title": "2025 CWE Top 25 Most Dangerous Software Weaknesses",
+  "source_url": "https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html",
+  "version": "2025"
+ }
+}

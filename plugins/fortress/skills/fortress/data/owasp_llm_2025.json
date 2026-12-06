@@ -1,0 +1,26 @@
+{
+ "items": {
+  "LLM01:2025": "Prompt Injection",
+  "LLM02:2025": "Sensitive Information Disclosure",
+  "LLM03:2025": "Supply Chain",
+  "LLM04:2025": "Data and Model Poisoning",
+  "LLM05:2025": "Improper Output Handling",
+  "LLM06:2025": "Excessive Agency",
+  "LLM07:2025": "System Prompt Leakage",
+  "LLM08:2025": "Vector and Embedding Weaknesses",
+  "LLM09:2025": "Misinformation",
+  "LLM10:2025": "Unbounded Consumption"
+ },
+ "provenance": {
+  "content_sha256": "9ede94d954b5f3a6e7b1e771f36d60cb0e3230d1d324359a3b17962be4534535",
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py owasp_llm_2025",
+  "license": "CC BY-SA 4.0",
+  "note": "HTML page; sha256 changes with page chrome even when the list doesn't. content_sha256 hashes the extracted list and is reproducible (audit B-6)",
+  "refresh_days": 400,
+  "sha256": "c7761ea579b2c80594a30488a9aa0f6f340dc73be99c4671996b63f681c72f57",
+  "source_title": "OWASP Top 10 for LLM Applications 2025",
+  "source_url": "https://genai.owasp.org/llm-top-10/",
+  "version": "2025"
+ }
+}
