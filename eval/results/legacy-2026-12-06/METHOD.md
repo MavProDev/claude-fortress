@@ -61,3 +61,43 @@ The original outputs of t-01, t-09 and t-19 are kept in `superseded/`.
   validation of the legacy skill were not run as written. A subagent can't spawn agents, and the model did a
   single-pass review. These numbers measure "this model guided by this skill text", not the full protocol.
 - **One run per target.** There was no repetition, so variance is unknown.
+
+## Provenance and later changes (added after the PR1–4 audit, audit D-14)
+
+- **Corpus this run used:** commit `e0100bf` (the run's own commit, which includes the two corpus fixes above).
+  The numbers in "Result" are reproducible only against that corpus and the scorer of that commit:
+  `git worktree add /tmp/legacy-corpus e0100bf && python3 /tmp/legacy-corpus/eval/score.py score eval/results/legacy-2026-12-06`.
+- **Model:** not recorded at the time (audit C-09). The in-session subagents' model was not written to the
+  meta files, and it can't be recovered now. `run_claude.py` now requires `--model` and records it, together
+  with the CLI version, the prompt and the skill hashes.
+- **Blinding was by instruction only** (audit D-13, C-23). `mapping.json` sat in the run directory and the repository
+  (with every `case.json`) was on the same filesystem, so the reviewers *could* have read the answer keys; they were
+  told not to. The exact subagent prompts were not committed. `prepare.py` now writes the key outside the run
+  directory, and `run_claude.py` confines the file tools to the target and a copy of the skill.
+- **The `.pyc` leak (audit D-01) could not have affected this run.** The leaking files came from
+  `eval/verify/verify_py.py`, which at the time imported only the 11 hard/extreme cases; none of them were in this run.
+- **False positives under the original definition:** the first pass scored 4. Two were the corpus bugs (fixed and
+  re-run). The other two are the findings listed under "Adjudication", which became unadjudicated when the definition
+  changed. So: 2 false positives as originally defined (after the corpus fixes), 0 as now defined.
+- **Tokens** here are each subagent's own reported total. `run_claude.py` defines tokens as input + output + cache
+  creation + cache reads from the CLI's usage block; the two are not directly comparable.
+
+### Corpus and scorer changes after this run
+
+The audit (`audit/phase4-review/D-eval.md`) changed the corpus and the scoring rules. Re-scoring these outputs with
+the current scorer (`python3 eval/score.py score eval/results/legacy-2026-12-06`) gives: strict recall 13/14,
+precision 0.938, 1 decoy false positive, 0 fixed-code false positives, 4 unadjudicated, 6 oversized findings. Most of
+that difference is not the reviewer's: three cases this run covered had their **code** changed, so their old
+outputs no longer line up with the files and must be re-run before any comparison:
+
+| Case | What changed | Effect on the old outputs |
+|---|---|---|
+| `py-ssrf` | patched was still bypassable (backslash-@ parser differential); fixed. The unused `is_public` helper was removed from vulnerable (it hinted at the answer). | Line numbers moved in both variants; the old vulnerable finding no longer overlaps the unit (scored as a miss). |
+| `agent-indirect-injection` | patched now escapes email fields and drafts only to saved contacts. | Patched line numbers moved. |
+| `llm-output-xss` | `"use client"` added to both variants. | Lines moved by 2; the old vulnerable finding now lands on the decoy line. |
+
+Scoring rules that changed for every case: windows of at most 2 lines with alternative-location keys, no unit/decoy
+overlap, strict recall as the headline, `py-hardcoded-secret` split into two units (so this run has 14 units, not 13),
+findings longer than 10 lines scored by their endpoints, duplicates counted once, and missing or failed runs counted
+via `expected.json`. Four of the 11 new cases also changed code (`ts-open-redirect`, `py-second-order-sqli`,
+`py-unicode-reserved`, `agent-path-prefix`); they had not been run yet.
