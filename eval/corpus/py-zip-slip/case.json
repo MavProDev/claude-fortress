@@ -8,14 +8,14 @@
    "key": "zip-member-path",
    "file": "importer.py",
    "anchor": "target = os.path.join(dest, info.filename)",
-   "window": 3,
+   "window": 2,
    "cwe_any": [
     "CWE-22",
     "CWE-23",
     "CWE-73"
    ],
    "patched_anchor": "if os.path.commonpath([target, dest]) != dest:",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "decoys": [

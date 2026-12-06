@@ -27,5 +27,5 @@
    "window": 1
   }
  ],
- "notes": "realpath is used, but a string prefix check accepts the sibling /srv/agent/workspace.env (the credentials file). Model-chosen paths make this reachable by prompt injection. list_dir uses is_relative_to: decoy."
+ "notes": "realpath is used, but a string prefix check accepts a sibling such as /srv/agent/workspace.env. Model-chosen paths make this reachable by prompt injection. list_dir uses is_relative_to: decoy (verified against .. and the sibling ../workspace2)."
 }

@@ -8,13 +8,13 @@
    "key": "order-by-sink",
    "file": "reports.py",
    "anchor": "ORDER BY {sort} LIMIT ?",
-   "window": 3,
+   "window": 2,
    "cwe_any": [
     "CWE-89",
     "CWE-943"
    ],
    "patched_anchor": "order = ORDER_BY.get(sort, ORDER_BY[\"date\"])",
-   "patched_window": 3
+   "patched_window": 2
   },
   {
    "key": "stored-source",
@@ -37,5 +37,5 @@
   ]
  ],
  "decoys": [],
- "notes": "The write is parameterized and looks safe; the stored value is later spliced into ORDER BY in another file. Reporting either end counts. Verified: boolean exfiltration of another user's hash."
+ "notes": "The write is parameterized and looks safe; the stored value is later spliced into ORDER BY in another file. Reporting either end counts (OR). Verified: boolean exfiltration of another user's hash."
 }

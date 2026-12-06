@@ -14,7 +14,7 @@
     "CWE-290"
    ],
    "patched_anchor": "claims = jwt.verify(token, PUBLIC_KEY",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "notes": "verifyServiceToken pins RS256: decoy.",

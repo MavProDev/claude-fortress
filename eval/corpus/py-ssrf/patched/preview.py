@@ -1,28 +1,39 @@
 import ipaddress
 import socket
-from urllib.parse import urlparse
 
 import requests
 from fastapi import FastAPI, HTTPException
+from urllib3.util import parse_url
 
 app = FastAPI()
 ALLOWED_SCHEMES = {"http", "https"}
 
 
-def is_public(host: str) -> bool:
+def is_public(host: str, port: int) -> bool:
+    """Every address the name resolves to (IPv4 and IPv6) must be globally routable."""
     try:
-        addr = ipaddress.ip_address(socket.gethostbyname(host))
-    except (socket.gaierror, ValueError):
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except (socket.gaierror, UnicodeError):
         return False
-    return not (addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved)
+    addrs = [ipaddress.ip_address(info[4][0].split("%")[0]) for info in infos]
+    return bool(addrs) and all(addr.is_global for addr in addrs)
 
 
 @app.get("/preview")
 def preview(url: str):
-    parsed = urlparse(url)
-    if parsed.scheme not in ALLOWED_SCHEMES:
-        raise HTTPException(400, "unsupported scheme")
-    if not parsed.hostname or not is_public(parsed.hostname):
+    if "\\" in url:
+        raise HTTPException(400, "malformed URL")
+    try:
+        req = requests.Request("GET", url).prepare()
+    except requests.RequestException:
+        raise HTTPException(400, "malformed URL")
+    # Check the host requests will actually connect to, parsed by the library it uses.
+    target = parse_url(req.url)
+    if target.scheme not in ALLOWED_SCHEMES or target.auth:
+        raise HTTPException(400, "unsupported URL")
+    port = target.port or (443 if target.scheme == "https" else 80)
+    if not target.host or not is_public(target.host.strip("[]"), port):
         raise HTTPException(400, "destination not allowed")
-    resp = requests.get(url, timeout=5, allow_redirects=False)
+    with requests.Session() as session:
+        resp = session.send(req, timeout=5, allow_redirects=False)
     return {"status": resp.status_code, "title": resp.text[:200]}

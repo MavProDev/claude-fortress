@@ -12,7 +12,7 @@
     "CWE-80"
    ],
    "patched_anchor": "${escapeHtml(r.text)}</li>",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "notes": "/search reflects input as text/plain: not XSS. Decoy.",

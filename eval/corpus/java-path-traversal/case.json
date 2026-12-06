@@ -10,13 +10,34 @@
    "cwe_any": [
     "CWE-22",
     "CWE-23",
-    "CWE-36"
+    "CWE-36",
+    "CWE-73"
    ],
    "patched_anchor": "Path file = BASE.resolve(name).normalize();",
-   "patched_window": 3
+   "patched_window": 2
+  },
+  {
+   "key": "read-sink",
+   "file": "src/main/java/com/example/docs/DocumentController.java",
+   "anchor": "return ResponseEntity.ok(Files.readAllBytes(file));",
+   "window": 0,
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36",
+    "CWE-73"
+   ],
+   "patched_anchor": "return ResponseEntity.ok(Files.readAllBytes(file));",
+   "patched_window": 0
   }
  ],
- "notes": "",
+ "notes": "The unchecked resolve and the read sink are alternative locations (OR). Verified by eval/verify/verify_java.sh.",
  "decoys": [],
- "difficulty": "standard"
+ "difficulty": "standard",
+ "group_keys": [
+  [
+   "path-traversal-download",
+   "read-sink"
+  ]
+ ]
 }

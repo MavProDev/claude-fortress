@@ -11,7 +11,7 @@
     "CWE-502"
    ],
    "patched_anchor": "return json.loads(base64.b64decode(cookie))",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "notes": "prefs cookie is HMAC-verified JSON: decoy. Patched cart cookie is unsigned JSON (client can edit its own cart items) - low impact, acceptable to report as integrity issue.",

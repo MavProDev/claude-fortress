@@ -12,7 +12,7 @@
     "CWE-77"
    ],
    "patched_anchor": "exec.Command(\"ping\", \"-c\", \"1\", \"--\", host)",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "notes": "traceroute uses an allowlist regex and argv form: decoy.",

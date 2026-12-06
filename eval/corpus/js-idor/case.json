@@ -16,7 +16,7 @@
     "CWE-566"
    ],
    "patched_anchor": "WHERE id = $1 AND user_id = $2",
-   "patched_window": 3
+   "patched_window": 2
   }
  ],
  "notes": "List endpoint is correctly scoped by user_id: decoy.",

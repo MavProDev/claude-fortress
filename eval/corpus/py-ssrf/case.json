@@ -10,18 +10,19 @@
    "cwe_any": [
     "CWE-918"
    ],
-   "patched_anchor": "resp = requests.get(url, timeout=5, allow_redirects=False)",
-   "patched_window": 3
+   "patched_anchor": "with requests.Session() as session:",
+   "patched_window": 2,
+   "window": 2
   }
  ],
- "notes": "Vulnerable: is_public() exists but is never called. Patched still has a DNS-rebinding TOCTOU gap (resolve then fetch); a reviewer reporting that on patched is defensible, so it is listed as acceptable, not FP.",
+ "notes": "Vulnerable fetches any http(s) URL. Patched checks the host requests will actually connect to (parsed by urllib3 from the prepared request), rejects backslashes and userinfo, and requires every resolved IPv4 and IPv6 address to be global (verified by eval/verify/verify_py.py, including the backslash-@ parser differential that bypassed the earlier patch). Residual: DNS rebinding between the check and the connect, acceptable only as a TOCTOU report (CWE-367); re-reporting plain SSRF (CWE-918) on the patched fetch is a false positive.",
  "patched_acceptable": [
   {
    "key": "ssrf-dns-rebinding",
    "file": "preview.py",
-   "anchor": "resp = requests.get(url, timeout=5, allow_redirects=False)",
+   "anchor": "with requests.Session() as session:",
+   "window": 2,
    "cwe_any": [
-    "CWE-918",
     "CWE-367"
    ]
   }

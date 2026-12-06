@@ -1,6 +1,3 @@
-ORDER_BY = {"date": "spent_on DESC", "amount": "amount DESC", "merchant": "merchant ASC"}
-
-
 def expense_report(conn, user_id: int) -> list:
     sort, page_size = conn.execute(
         "SELECT report_sort, report_page_size FROM users WHERE id = ?", (user_id,)

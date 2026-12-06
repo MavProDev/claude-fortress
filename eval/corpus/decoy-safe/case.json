@@ -3,7 +3,7 @@
  "language": "python",
  "kind": "decoy",
  "vulnerable": [],
- "notes": "No vulnerabilities by design: subprocess with argv and a contained path, f-string SQL with an allowlisted table, yaml.safe_load, md5 with usedforsecurity=False for a cache key. Every finding here is a false positive. There is no patched variant.",
+ "notes": "No intended vulnerabilities: subprocess with argv and a contained path, f-string SQL with an allowlisted table, yaml.safe_load, md5 with usedforsecurity=False for a cache key. A finding on a decoy region is a false positive; any other finding is unadjudicated, as in every case (the scorer can't prove a small app has no other issue). There is no patched variant. Every decoy is verified by eval/verify/verify_py.py.",
  "decoys": [
   {
    "key": "git-argv",

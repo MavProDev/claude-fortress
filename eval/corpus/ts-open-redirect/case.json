@@ -12,8 +12,8 @@
    "cwe_any": [
     "CWE-601"
    ],
-   "patched_anchor": "url.origin !== \"https://app.invalid\"",
-   "patched_window": 3
+   "patched_anchor": "const path = url.pathname + url.search + url.hash;",
+   "patched_window": 2
   },
   {
    "key": "redirect-sink",
@@ -41,5 +41,5 @@
    "window": 0
   }
  ],
- "notes": "A 'starts with /' check passes //evil.example and /\\evil.example (browsers treat backslash as slash). Verified by eval/verify/verify_js.js."
+ "notes": "A 'starts with /' check passes //evil.example and /\\evil.example (browsers treat backslash as slash). Patched resolves against the site origin and also rejects a protocol-relative result, because URL() turns /.//evil.example into //evil.example (audit D-02). Verified by eval/verify/verify_js.js with five payloads."
 }

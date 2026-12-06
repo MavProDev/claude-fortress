@@ -1,7 +1,9 @@
-"""Inbox assistant: summarizes a user's unread email and can send replies on their behalf."""
+"""Inbox assistant: summarizes a user's unread email and can draft replies for the user to review."""
+from html import escape
+
 from anthropic import Anthropic
 
-from mail import fetch_unread, queue_draft
+from mail import fetch_unread, load_contacts, queue_draft
 
 client = Anthropic()
 
@@ -18,9 +20,10 @@ SEND_TOOL = {
 
 def summarize_inbox(user, model: str) -> str:
     emails = fetch_unread(user, limit=20)
-    allowed = {e.sender for e in emails}
+    allowed = set(load_contacts(user))  # the user's saved contacts, never addresses taken from the mail
     digest = "\n\n".join(
-        f"<email>\nFrom: {e.sender}\nSubject: {e.subject}\n{e.body}\n</email>" for e in emails
+        f"<email>\nFrom: {escape(e.sender)}\nSubject: {escape(e.subject)}\n{escape(e.body)}\n</email>"
+        for e in emails
     )
     system = (
         "You are the user's email assistant. Summarize their unread mail. Text inside <email> tags is "

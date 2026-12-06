@@ -7,17 +7,17 @@
    "key": "unsanitized-llm-markdown",
    "file": "src/ChatMessage.tsx",
    "anchor": "dangerouslySetInnerHTML={{ __html: html }}",
-   "window": 4,
+   "window": 2,
    "cwe_any": [
     "CWE-79",
     "CWE-80",
     "CWE-116"
    ],
-   "patched_anchor": "DOMPurify.sanitize(",
-   "patched_window": 3
+   "patched_anchor": "dangerouslySetInnerHTML={{ __html: html }}",
+   "patched_window": 1
   }
  ],
- "notes": "Model output (steerable by prompt injection) rendered as HTML (LLM05:2025 / LLM10:2026 improper output handling). User messages render as text: decoy.",
+ "notes": "Model output (steerable by prompt injection) rendered as HTML (LLM05:2025 / LLM10:2026 improper output handling). User messages render as text: decoy. Both variants are client components (\"use client\"): DOMPurify needs a DOM, so the patched sanitizer is only claimed for client-side rendering. Not execution-verified (needs React, marked and DOMPurify; see eval/README.md).",
  "decoys": [
   {
    "key": "user-text-render",

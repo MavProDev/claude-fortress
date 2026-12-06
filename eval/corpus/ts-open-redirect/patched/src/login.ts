@@ -7,7 +7,10 @@ function safeNext(next: unknown): string {
   if (typeof next !== "string") return "/";
   const url = new URL(next, "https://app.invalid");
   if (url.origin !== "https://app.invalid") return "/";
-  return url.pathname + url.search + url.hash;
+  const path = url.pathname + url.search + url.hash;
+  // URL() collapses dot segments, so the result itself must not be protocol-relative ("//host", "/\host").
+  if (/^\/[\/\\]/.test(path)) return "/";
+  return path;
 }
 
 router.post("/login", async (req, res, next) => {

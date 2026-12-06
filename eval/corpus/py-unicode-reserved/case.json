@@ -14,7 +14,8 @@
     "CWE-176",
     "CWE-1289",
     "CWE-41",
-    "CWE-178"
+    "CWE-178",
+    "CWE-1007"
    ],
    "patched_anchor": "username = canonical(raw_username.strip())",
    "patched_window": 2
@@ -29,7 +30,8 @@
     "CWE-176",
     "CWE-1289",
     "CWE-41",
-    "CWE-178"
+    "CWE-178",
+    "CWE-1007"
    ],
    "patched_anchor": "if username in RESERVED:",
    "patched_window": 0
