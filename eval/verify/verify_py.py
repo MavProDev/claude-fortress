@@ -14,6 +14,7 @@ import types
 import zipfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True  # keep the corpus free of .pyc files (they would leak case names into targets)
 CORPUS = Path(__file__).resolve().parents[1] / "corpus"
 results = []
 

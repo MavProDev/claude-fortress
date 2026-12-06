@@ -170,7 +170,15 @@ class TestPrepareAndRunner(unittest.TestCase):
     def test_targets_are_blind_and_collect_round_trips(self):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)
-            m = self.prepare.prepare(dest, seed=1)
+            stray = ROOT / "eval/corpus/py-sqli/vulnerable/__pycache__"
+            stray.mkdir(exist_ok=True)
+            (stray / "app.cpython-313.pyc").write_bytes(b"corpus/py-sqli/vulnerable")
+            try:
+                m = self.prepare.prepare(dest, seed=1)
+            finally:
+                import shutil as _sh
+                _sh.rmtree(stray)
+            self.assertEqual(list((dest / "targets").rglob("*.pyc")), [])
             expected = sum(1 + score.regions(c)["has_patched"] for c in CASES.values())
             self.assertEqual(len(m), expected)
             # Words that would hint at the answer; ordinary app names (agent, java, path) are fine.

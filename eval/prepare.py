@@ -33,7 +33,8 @@ def prepare(dest: Path, seed: int = 0, corpus: Path = score.CORPUS, cases=None) 
     mapping = {}
     for n, (cid, v) in enumerate(pairs, 1):
         tid = f"t-{n:02d}"
-        shutil.copytree(corpus / cid / v, targets / tid)
+        # Never copy build or cache artifacts: .pyc files embed the source path (case name + variant).
+        shutil.copytree(corpus / cid / v, targets / tid, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
         mapping[tid] = {"case": cid, "variant": v}
     (dest / "mapping.json").write_text(json.dumps(mapping, indent=1, sort_keys=True) + "\n")
     return mapping
