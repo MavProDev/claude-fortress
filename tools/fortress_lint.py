@@ -8,7 +8,8 @@ Checks, with stable error codes:
   SKILL_DESC   description missing, over 1,024 chars, or contains XML tags
   SKILL_LINES  SKILL.md longer than 500 lines
   AGENT_FM     plugin subagent file missing name/description, or name has ':'
-  VOLATILE     hardcoded volatile fact (CVE/GHSA IDs, prices, dated model IDs, "as of")
+  VOLATILE     hardcoded volatile fact (CVE/GHSA IDs, prices, model IDs and version
+               names, calendar dates, "as of", "N% of" statistics)
   LINK         relative Markdown link that doesn't resolve inside its plugin
   JSON         JSON file that doesn't parse
   MANIFEST     marketplace/plugin manifest inconsistency
@@ -36,6 +37,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 from typing import List, Optional
+from urllib.parse import unquote
 
 try:
     import yaml
@@ -52,6 +54,9 @@ MAX_SKILL_LINES = 500
 MAX_DESC = 1024
 MAX_COMPAT = 500
 
+_MONTH = (r"(Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|June?|July?|Aug(ust)?|"
+          r"Sep(t(ember)?)?|Oct(ober)?|Nov(ember)?|Dec(ember)?)")
+
 # Volatile facts that go stale and must come from live lookups or data/ instead.
 VOLATILE_PATTERNS = [
     ("CVE ID (use live OSV/NVD lookups)", re.compile(r"\bCVE-\d{4}-\d{4,}\b")),
@@ -60,11 +65,24 @@ VOLATILE_PATTERNS = [
     ("dated model snapshot ID", re.compile(r"\bclaude-[a-z0-9.-]*-20\d{6}\b")),
     ("'as of <date>' claim", re.compile(
         r"\bas of\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b|\bas of\s+(19|20)\d{2}\b", re.I)),
+    # Audit C-02: the legacy skill's stale facts were mostly dated events, deadlines,
+    # vendor model versions and market statistics, none of which the first patterns caught.
+    ("model ID (use the platform's current model list)", re.compile(
+        r"\bclaude-(opus|sonnet|haiku|instant|fable)\b[a-z0-9.-]*|\bclaude-\d[a-z0-9.-]*", re.I)),
+    ("vendor model version name", re.compile(
+        r"\b(Opus|Sonnet|Haiku|Fable|Gemini|Llama|Mistral)\s+\d+(\.\d+)*\b|\bGPT-\d+(\.\d+)*\b|\bo[1-9]-(mini|pro)\b")),
+    ("calendar date (dated events and deadlines go stale)", re.compile(
+        r"\b" + _MONTH + r"\.?\s+\d{1,2}(st|nd|rd|th)?,?\s+(19|20)\d{2}\b"
+        r"|\b\d{1,2}\s+" + _MONTH + r"\.?,?\s+(19|20)\d{2}\b"
+        r"|\b" + _MONTH + r"\.?\s+(19|20)\d{2}\b")),
+    ("'N% of' statistic (cite data/ or a live source)", re.compile(r"\b\d+(\.\d+)?\s?%\s+of\b", re.I)),
 ]
 ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*--\s*(\S.*?)\s*-->")
 ALLOW_NO_REASON_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*-->")
 
-LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+# Inline links and images ([t](x), ![alt](x)) plus reference definitions ([ref]: x). Audit A13.
+LINK_RE = re.compile(r"!?\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+REF_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+[\"'(].*)?$")
 PROVENANCE_FIELDS = {
     "source_url": str, "source_title": str, "version": str, "fetched": str,
     "sha256": str, "license": str, "refresh_days": int, "generator": str,
@@ -140,7 +158,9 @@ def check_skill(root: Path, path: Path, res: Result):
         if len(name) > 64 or not NAME_RE.match(name):
             res.errors.append(Issue("SKILL_NAME", r,
                                     f"name '{name}' must be <=64 chars of a-z, 0-9 and single inner hyphens"))
-        if set(name.split("-")) & RESERVED_NAME_WORDS:
+        # Substring match (audit A26): the cited rule says only "no reserved words",
+        # so the conservative reading also rejects e.g. "claudefortress".
+        if any(w in name for w in RESERVED_NAME_WORDS):
             res.errors.append(Issue("SKILL_NAME", r, f"name '{name}' contains a reserved word"))
         if name != path.parent.name:
             res.errors.append(Issue("SKILL_NAME", r,
@@ -169,13 +189,25 @@ def check_agent(root: Path, path: Path, res: Result):
         res.errors.append(Issue("AGENT_FM", r, "description is required"))
 
 
+FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
 def iter_lines_outside_fences(text: str):
-    in_fence = False
+    """Yield (line_no, line, in_fence). A fence closes only on the same marker
+    character with at least the opening length (CommonMark), so ``` inside a
+    ~~~ block doesn't end it (audit A13)."""
+    fence = None
     for i, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith(("```", "~~~")):
-            in_fence = not in_fence
-            continue
-        yield i, line, in_fence
+        m = FENCE_RE.match(line)
+        if m:
+            mark = m.group(1)
+            if fence is None:
+                fence = mark
+                continue
+            if mark[0] == fence[0] and len(mark) >= len(fence) and not line.strip()[len(mark):].strip():
+                fence = None
+                continue
+        yield i, line, fence is not None
 
 
 def check_volatile(root: Path, path: Path, res: Result):
@@ -199,10 +231,14 @@ def check_links(root: Path, path: Path, boundary: Path, res: Result):
         if in_fence:
             continue
         line = re.sub(r"`[^`]*`", "", line)  # ignore inline code
-        for target in LINK_RE.findall(line):
+        targets = LINK_RE.findall(line)
+        m = REF_DEF_RE.match(line)
+        if m:
+            targets.append(m.group(1))
+        for target in targets:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("#"):
                 continue
-            t = target.split("#", 1)[0]
+            t = unquote(target.split("#", 1)[0].split("?", 1)[0])
             if not t:
                 continue
             dest = (path.parent / t).resolve()
@@ -228,10 +264,21 @@ def check_manifests(root: Path, res: Result, parsed: dict):
     mp = parsed.get(mp_path)
     if mp_path.exists() and mp is not None:
         r = rel(root, mp_path)
+        is_obj = isinstance(mp, dict)
+        if not is_obj:
+            res.errors.append(Issue("MANIFEST", r, "marketplace.json must be a JSON object"))
+            mp = {}
         for k in ("name", "owner", "plugins"):
-            if k not in mp:
+            if is_obj and k not in mp:
                 res.errors.append(Issue("MANIFEST", r, f"marketplace.json missing '{k}'"))
-        for entry in mp.get("plugins", []) or []:
+        plugins = mp.get("plugins", []) or []
+        if not isinstance(plugins, list):
+            res.errors.append(Issue("MANIFEST", r, "'plugins' must be a list"))
+            plugins = []
+        for entry in plugins:
+            if not isinstance(entry, dict):
+                res.errors.append(Issue("MANIFEST", r, f"plugin entry {entry!r} must be an object"))
+                continue
             src = entry.get("source")
             if isinstance(src, str):
                 if ".." in src or not src.startswith("./"):
@@ -241,14 +288,26 @@ def check_manifests(root: Path, res: Result, parsed: dict):
                 if not pdir.is_dir():
                     res.errors.append(Issue("MANIFEST", r, f"source '{src}' does not exist"))
                     continue
-                pj = parsed.get(pdir / ".claude-plugin" / "plugin.json")
+                pj_path = pdir / ".claude-plugin" / "plugin.json"
+                if not pj_path.is_file():
+                    res.errors.append(Issue("MANIFEST", r, f"source '{src}' has no .claude-plugin/plugin.json"))
+                    continue
+                if pj_path in parsed:
+                    pj = parsed[pj_path]
+                else:  # plugin outside plugins/: parse it here so its checks still run
+                    pj = parsed[pj_path] = load_json(root, pj_path, res)
+                if not isinstance(pj, dict):
+                    continue  # unparseable or non-object: reported by the plugin.json loop below
                 if pj and "version" in entry and pj.get("version") != entry["version"]:
                     res.errors.append(Issue("MANIFEST", r,
                                             f"entry version {entry['version']} != plugin.json {pj.get('version')}"))
                 if pj and pj.get("name") != entry.get("name"):
                     res.errors.append(Issue("MANIFEST", r, "entry name differs from plugin.json name"))
     for p, data in parsed.items():
-        if p.name == "plugin.json" and p.parent.name == ".claude-plugin" and isinstance(data, dict):
+        if p.name == "plugin.json" and p.parent.name == ".claude-plugin" and data is not None:
+            if not isinstance(data, dict):
+                res.errors.append(Issue("MANIFEST", rel(root, p), "plugin.json must be a JSON object"))
+                continue
             r = rel(root, p)
             if not data.get("name"):
                 res.errors.append(Issue("MANIFEST", r, "plugin.json needs 'name'"))

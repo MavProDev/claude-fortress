@@ -62,10 +62,13 @@ def nomenclature(vector: str) -> str:
 def score(vector: str) -> dict:
     """Return {vector, version, score, severity, nomenclature}. Raises ValueError if invalid."""
     CVSS4, Cvss4Error = _lib()
-    if not isinstance(vector, str) or not vector.startswith("CVSS:4.0/"):
+    if not isinstance(vector, str):
+        raise ValueError("vector must be a string")
+    vector = vector.strip()  # strip before the prefix check (audit A22)
+    if not vector.startswith("CVSS:4.0/"):
         raise ValueError("vector must start with 'CVSS:4.0/'")
     try:
-        c = CVSS4(vector.strip())
+        c = CVSS4(vector)
     except Cvss4Error as e:
         raise ValueError(f"invalid CVSS v4.0 vector: {e}") from e
     s = float(c.base_score)

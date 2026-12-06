@@ -1,5 +1,6 @@
 """D3: CVSS 4.0 and AIVSS scores come from scripts, checked against published examples."""
 import json
+from datetime import date
 import sys
 import unittest
 from pathlib import Path
@@ -63,7 +64,7 @@ class TestCvss4(unittest.TestCase):
         self.assertEqual(cvss4.main([]), 1)
 
 
-AGENTIC = dict(goal_pursuit=True, action_selection=True)
+AGENTIC = dict(goal_pursuit=True, action_selection=True, today=date(2026, 12, 6))  # fixed "today" so dated tests never rot
 
 
 class TestAivss(unittest.TestCase):
@@ -111,7 +112,11 @@ class TestAivss(unittest.TestCase):
             c = aivss.effect_class(m)
             lo, hi, _, _ = aivss.class_range(m)
             o = aivss.CLASS_ORDER
-            self.assertLessEqual(o[lo], o[c] if c != "AX" else o[lo])
+            if c == "AX":  # audit A25: AX has no rank of its own; check the range itself
+                self.assertLessEqual(o[lo], o[hi])
+                self.assertIn(lo, ("A0", "AX"))
+            else:
+                self.assertLessEqual(o[lo], o[c])
             self.assertLessEqual(o[c], o[hi])
             if "X" not in (lc, cp, ap, rh):
                 self.assertEqual(lo, hi)
@@ -164,6 +169,36 @@ class TestAivss(unittest.TestCase):
             with self.subTest(v=v):
                 with self.assertRaises(aivss.AivssError):
                     aivss.parse_vector(v)
+
+    def test_reassess_by_rules_a23(self):
+        v = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        with self.assertRaisesRegex(aivss.AivssError, "future"):
+            aivss.assess(v, "AIVSS:1.0/LC:X/CP:N/AP:N/RH:N/ES:M", reassess_by="2000-01-01", **AGENTIC)
+        with self.assertRaisesRegex(aivss.AivssError, "future"):
+            aivss.assess(v, "AIVSS:1.0/LC:X/CP:N/AP:N/RH:N/ES:M", reassess_by="2026-12-06", **AGENTIC)
+        with self.assertRaisesRegex(aivss.AivssError, "YYYY-MM-DD"):  # malformed, not provisional
+            aivss.assess(v, "AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M", reassess_by="garbage", **AGENTIC)
+        r = aivss.assess(v, "AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M", reassess_by="2027-01-01", **AGENTIC)
+        self.assertIsNone(r["reassess_by"])  # dropped when not provisional
+        r = aivss.assess(v, "AIVSS:1.0/LC:X/CP:N/AP:N/RH:N/ES:M", reassess_by="2026-12-07", **AGENTIC)
+        self.assertEqual(r["reassess_by"], "2026-12-07")
+
+    def test_rh_n_note_and_human_note_a17(self):
+        v = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        r = aivss.assess(v, "AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M", **AGENTIC)
+        self.assertTrue(any("rh_evidence" in n for n in r["notes"]))
+        r = aivss.assess(v, "AIVSS:1.0/LC:I/CP:N/AP:N/RH:P/ES:M", **AGENTIC)
+        self.assertFalse(any("rh_evidence" in n for n in r["notes"]))
+        r = aivss.assess(v, "AIVSS:1.0/LC:I/CP:N/AP:N/RH:P/ES:M", assigned_by="human", **AGENTIC)
+        self.assertFalse(any("§9.2" in n for n in r["notes"]))  # human-assigned, even unconfirmed
+
+    def test_whitespace_stripped_before_prefix_check_a22(self):
+        v = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+        self.assertEqual(cvss4.score("  " + v + " \n")["score"], 8.7)
+        self.assertEqual(cvss4.score("  " + v)["vector"], v)
+        self.assertEqual(aivss.parse_vector(" AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M ")["LC"], "I")
+        r = aivss.assess(v, " AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M ", **AGENTIC)
+        self.assertEqual(r["aivss_vector"], "AIVSS:1.0/LC:I/CP:N/AP:N/RH:N/ES:M")
 
     def test_cli(self):
         base = ["--cvss", "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
