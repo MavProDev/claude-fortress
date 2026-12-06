@@ -22067,7 +22067,7 @@
   "refresh_days": 365,
   "sha256": "64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
   "source_title": "NIST SP 800-53 Rev 5 controls and SP 800-53A assessment objectives (OSCAL)",
-  "source_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+  "source_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
   "version": "5.2.0"
  }
 }

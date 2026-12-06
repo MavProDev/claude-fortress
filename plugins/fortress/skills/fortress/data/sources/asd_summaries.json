@@ -6,6 +6,7 @@
   "note": "static_review says what evidence a repo-only review can give: code, code+config, runtime (needs a live system) or process (organizational). Proposals: a human must confirm before FORTRESS treats any rule as statically checkable.",
   "refresh_days": 120,
   "sha256": "b73e8a74d591982d49cdc9e0c5c0023b37ab87d91f3f3f150d6dab8baa23c435",
+  "sha256_of": "the DISA STIG zip these summaries were drafted from (source_url), not this authored file",
   "source_title": "FORTRESS-authored summaries of DISA ASD STIG rules (not DISA text)",
   "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_ASD_V6R5_STIG.zip",
   "version": "V6R5"
@@ -285,7 +286,7 @@
    "static_review": "code+config",
    "static_review_reason": "Lockout threshold and window live in auth code or config",
    "status": "proposed",
-   "summary": "Application locks the account after three failed logon attempts within 15 minutes."
+   "summary": "Application enforces a limit of three consecutive invalid logon attempts by a user within 15 minutes."
   },
   "V-222433": {
    "static_review": "process",
@@ -1407,7 +1408,7 @@
    "static_review": "process",
    "static_review_reason": "Check verifies a log retention process is in place",
    "status": "proposed",
-   "summary": "Audit trails are retained 30 months, or five years if the application holds SAMI data."
+   "summary": "Audit trails are retained at least 30 months (12 active + 18 cold), or five years if the application holds SAMI data."
   },
   "V-222622": {
    "static_review": "process",

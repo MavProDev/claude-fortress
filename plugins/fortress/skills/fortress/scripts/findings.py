@@ -167,6 +167,39 @@ def _check_scores(scores: dict) -> list:
     return errs
 
 
+def _mapping_ids(value, path="mappings"):
+    if isinstance(value, str):
+        yield path, value
+    elif isinstance(value, list):
+        for n, v in enumerate(value):
+            yield from _mapping_ids(v, f"{path}/{n}")
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from _mapping_ids(v, f"{path}/{k}")
+
+
+def standards_issues(f: dict):
+    """Audit A4/C-14: every standards ID a finding carries (cwe, and every string in mappings) must
+    pass standards.check. Returns (errors, warnings); validate() reports the errors."""
+    try:
+        import standards
+    except ImportError:  # pragma: no cover - ships alongside this script
+        return ["standards: scripts/standards.py is missing; cannot check IDs"], []
+    errs, warns = [], []
+    ids = ([("cwe", f["cwe"])] if f.get("cwe") else []) + list(_mapping_ids(f.get("mappings") or {}))
+    for path, sid in ids:
+        try:
+            r = standards.check(sid)
+        except FileNotFoundError as e:
+            errs.append(f"{path}: {sid}: data file missing ({e.filename})")
+            continue
+        if r["level"] == "error":
+            errs.append(f"{path}: {sid}: {r['message']}")
+        elif r["level"] == "warn":
+            warns.append(f"{path}: {sid}: {r['message']}")
+    return errs, warns
+
+
 def _validate_semantics(f: dict) -> list:
     """Rules JSON Schema can't express. Assumes `f` already passed the schema."""
     errs = []
@@ -189,6 +222,7 @@ def _validate_semantics(f: dict) -> list:
             errs.append(f"location: {e}")
     if isinstance(f.get("scores"), dict):
         errs += _check_scores(f["scores"])
+    errs += standards_issues(f)[0]
     ver = f.get("verification") if isinstance(f, dict) else None
     if isinstance(ver, dict) and ver.get("verdict") == "confirmed" and ver.get("confidence") == "high" \
             and not str(ver.get("rationale", "")).strip():
@@ -327,9 +361,13 @@ def main(argv=None) -> int:
             print(f"error: {e}", file=sys.stderr)
             return 1
         for i, f in enumerate(records, 1):
-            for e in validate(f):
+            errs = validate(f)
+            for e in errs:
                 print(f"{a.file}#{i}: {e}")
                 bad += 1
+            if not errs:
+                for w in standards_issues(f)[1]:
+                    print(f"{a.file}#{i}: warning: {w}")
         print(f"{bad} error(s)")
         return 1 if bad else 0
     if a.cmd == "merge":

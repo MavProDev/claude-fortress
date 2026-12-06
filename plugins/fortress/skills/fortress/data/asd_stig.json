@@ -551,7 +551,7 @@
    "ccis": [
     "CCI-000044"
    ],
-   "fortress_summary": "Application locks the account after three failed logon attempts within 15 minutes.",
+   "fortress_summary": "Application enforces a limit of three consecutive invalid logon attempts by a user within 15 minutes.",
    "rule_id": "SV-222432r960840_rule",
    "severity": "high",
    "static_review": "code+config",
@@ -2821,7 +2821,7 @@
    "ccis": [
     "CCI-000167"
    ],
-   "fortress_summary": "Audit trails are retained 30 months, or five years if the application holds SAMI data.",
+   "fortress_summary": "Audit trails are retained at least 30 months (12 active + 18 cold), or five years if the application holds SAMI data.",
    "rule_id": "SV-222621r1136913_rule",
    "severity": "medium",
    "static_review": "process",

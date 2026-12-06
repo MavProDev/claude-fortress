@@ -41,8 +41,8 @@ def check_cwe(i):
     if not item:
         return _r(i, "cwe", "error", "not in the CWE list", "cwe")
     if item["kind"] != "weakness":
-        return _r(i, "cwe", "error", f"CWE {item['kind']} entries must not be used for mapping (usage: Prohibited)",
-                  "cwe", name=item["name"])
+        return _r(i, "cwe", "error", f"CWE {item['kind']} entries must not be used for mapping "
+                  f"(usage: {item.get('mapping_usage') or 'Prohibited'})", "cwe", name=item["name"])
     if item.get("status") == "Deprecated":
         return _r(i, "cwe", "error", "deprecated CWE entry", "cwe", name=item["name"])
     usage = item.get("mapping_usage")
@@ -105,14 +105,22 @@ def check_stig(i):
     item = rules.get(vid) if vid else None
     if not item:
         return _r(i, "disa-asd-stig", "error", "not a rule in the ASD STIG", "asd_stig")
-    return _r(i, "disa-asd-stig", "ok", item["fortress_summary"], "asd_stig", vuln_id=vid, rule_id=item["rule_id"],
-              stig_id=item["stig_id"], cat=item["cat"], severity=item["severity"], ccis=item["ccis"])
+    # Audit B-2: the summary is FORTRESS's AI-drafted wording, not DISA's rule title. Say so wherever
+    # it surfaces; rule ID, CAT and CCIs are DISA's.
+    status = item.get("static_review_status", "proposed")
+    return _r(i, "disa-asd-stig", "ok", f"[FORTRESS summary, {status}; not DISA text] {item['fortress_summary']}",
+              "asd_stig", vuln_id=vid, rule_id=item["rule_id"], stig_id=item["stig_id"], cat=item["cat"],
+              severity=item["severity"], ccis=item["ccis"],
+              summary_author="FORTRESS (AI-drafted; data/sources/asd_summaries.json)",
+              static_review=item.get("static_review"), static_review_status=status)
 
 
 def check_cci(i):
     item = load("cci")["items"].get(i)
     if not item:
         return _r(i, "disa-cci", "error", "not in the DISA CCI list", "cci")
+    if item["status"] == "deprecated":  # audit A7: the docstring promises deprecated IDs are errors
+        return _r(i, "disa-cci", "error", "deprecated CCI", "cci", status=item["status"])
     return _r(i, "disa-cci", "ok", "", "cci", nist_800_53_rev5=item["nist_800_53_rev5"], status=item["status"])
 
 
@@ -126,7 +134,11 @@ def check_owasp(i, file, type_):
 def check_atlas(i):
     d = load("atlas")
     if i in d["items"]:
-        return _r(i, "mitre-atlas", "ok", d["items"][i]["name"], "atlas")
+        item = d["items"][i]
+        parent = item.get("subtechnique_of")
+        # Audit B-1: a sub-technique's own name ("Models") means little without its parent.
+        name = f"{d['items'][parent]['name']}: {item['name']}" if parent else item["name"]
+        return _r(i, "mitre-atlas", "ok", name, "atlas", subtechnique_of=parent, tactics=item.get("tactics", []))
     if i in d["tactics"]:
         return _r(i, "mitre-atlas-tactic", "ok", d["tactics"][i]["name"], "atlas")
     return _r(i, "mitre-atlas", "error", "not in this ATLAS release", "atlas")
@@ -196,8 +208,24 @@ def check(i: str) -> dict:
     return _r(i, "unknown", "error", "unrecognized ID format")
 
 
+# Audit A11: bare "3.11.4" (a version number) or "T1000" (a model name) look like SP 800-171 or
+# ATT&CK IDs. In free text those two families count only with a nearby context word.
+_CONTEXT = [
+    (re.compile(r"^3\.\d{1,2}\.\d{1,2}$"), re.compile(r"800-171|171A|CMMC|requirement", re.I)),
+    (re.compile(r"^T\d{4}(\.\d{3})?$"), re.compile(r"ATT&CK|ATTACK|technique|attack\.mitre", re.I)),
+]
+CONTEXT_CHARS = 60
+
+
 def find_ids(text: str) -> list:
-    return [m.group(1) for m in TEXT_RX.finditer(text)]
+    out = []
+    for m in TEXT_RX.finditer(text):
+        sid = m.group(1)
+        ctx = next((c for rx, c in _CONTEXT if rx.match(sid)), None)
+        if ctx and not ctx.search(text[max(0, m.start() - CONTEXT_CHARS):m.start()]):
+            continue
+        out.append(sid)
+    return out
 
 
 def main(argv=None) -> int:

@@ -19,7 +19,17 @@ and described by [`_schema/provenance.schema.json`](_schema/provenance.schema.js
 | `refresh_days` | Expected refresh cadence; CI warns (`STALE`) when exceeded |
 | `generator` | Command that regenerates this file, e.g. `scripts/refresh_data.py cwe` |
 
-Anyone can re-download `source_url`, check the hash, and rerun `generator` to reproduce the file.
+For most files, anyone can re-download `source_url`, check the hash, and rerun `generator` to reproduce
+the file (URLs are pinned to versioned files or commits). Exceptions (audit B-6):
+
+- The three genai.owasp.org pages (`owasp_llm_*`, `owasp_agentic`) are HTML whose bytes change with page
+  chrome, so `sha256` won't match a fresh download. `content_sha256` hashes the extracted list
+  (canonical JSON) and does reproduce.
+- `aivss_tables.json`: `sha256` is of the owner-supplied PDF export of a live Google Doc. It identifies
+  the copy that was reviewed; the Doc can change and can't be re-exported by this tooling.
+- `sources/asd_summaries.json` is authored, not downloaded: its `sha256` is of the STIG zip the
+  summaries were drafted from (`sha256_of` says so).
+- A cached download records its own download date in `fetched`, not the date of the refresh run.
 
 ## Contents
 
@@ -48,10 +58,16 @@ Anyone can re-download `source_url`, check the hash, and rerun `generator` to re
 - **CWE**: map only to `weakness` entries. CWE 5.0 renamed Categories to *Groupings*; every Grouping and View is
   marked `Prohibited` for mapping by CWE itself. `standards.py` turns CWE's own `Mapping_Notes/Usage` into
   ok / warn (Allowed-with-Review, Discouraged) / error (Prohibited).
-- **ASD STIG**: CAT comes from DISA's per-rule severity, never from CVSS. Controls come from DISA's CCI list
-  (`standards.stig_controls`). 34 of the STIG's CCIs have no Rev 5 reference there and are reported as unmapped.
+- **ASD STIG**: CAT comes from DISA's per-rule severity, never from CVSS. The XCCDF stores severity as
+  high / medium / low; mapping those to CAT I / II / III is the standard STIG convention (the counts
+  match: 34 / 230 / 22), but no document in the V6R5 package states the mapping itself (audit B-12). Controls come from DISA's CCI list
+  (`standards.stig_controls`). 33 distinct CCIs (referenced by 34 rules) have no Rev 5 reference there and are reported as unmapped.
 - **ASD summaries and `static_review`** are FORTRESS's own AI-drafted wording and proposals (`status: proposed`).
-  A human must review them before FORTRESS treats a rule as checkable from source code.
+  A human must review them before FORTRESS treats a rule as checkable from source code. `standards.py`
+  prefixes every summary with "[FORTRESS summary, proposed; not DISA text]" and returns the author and
+  review status with it (audit B-2).
+- **ATLAS**: sub-technique parents and technique tactics come from the v6 `specializes` and `achieves`
+  relationships (audit B-1).
 - **SP 800-171 Rev 2** is withdrawn by NIST but incorporated by reference in 32 CFR 170 (CMMC).
 - **SSDF 1.2** is a draft and isn't included.
 

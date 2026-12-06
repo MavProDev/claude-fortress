@@ -12,10 +12,11 @@
   "LLM10:2025": "Unbounded Consumption"
  },
  "provenance": {
+  "content_sha256": "9ede94d954b5f3a6e7b1e771f36d60cb0e3230d1d324359a3b17962be4534535",
   "fetched": "2026-12-06",
   "generator": "scripts/refresh_data.py owasp_llm_2025",
   "license": "CC BY-SA 4.0",
-  "note": "HTML page; hash changes with page chrome even when the list doesn't",
+  "note": "HTML page; sha256 changes with page chrome even when the list doesn't. content_sha256 hashes the extracted list and is reproducible (audit B-6)",
   "refresh_days": 400,
   "sha256": "c7761ea579b2c80594a30488a9aa0f6f340dc73be99c4671996b63f681c72f57",
   "source_title": "OWASP Top 10 for LLM Applications 2025",

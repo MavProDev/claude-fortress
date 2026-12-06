@@ -78,6 +78,7 @@ VOLATILE_PATTERNS = [
     ("'N% of' statistic (cite data/ or a live source)", re.compile(r"\b\d+(\.\d+)?\s?%\s+of\b", re.I)),
 ]
 ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*--\s*(\S.*?)\s*-->")
+STD_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow std-id\s*--\s*(\S.*?)\s*-->")
 ALLOW_NO_REASON_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*-->")
 
 # Inline links and images ([t](x), ![alt](x)) plus reference definitions ([ref]: x). Audit A13.
@@ -364,7 +365,11 @@ def check_std_ids(root: Path, skill_dir: Path, res: Result):
     targets = [p for p in skill_dir.rglob("*.md") if "data" not in p.relative_to(skill_dir).parts]
     targets += list((skill_dir / "assets" / "examples").rglob("*.json")) if (skill_dir / "assets" / "examples").is_dir() else []
     for p in sorted(targets):
-        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        lines = p.read_text(encoding="utf-8").splitlines()
+        for i, line in enumerate(lines, 1):
+            prev = lines[i - 2] if i >= 2 else ""
+            if STD_ALLOW_RE.search(line) or STD_ALLOW_RE.search(prev):
+                continue
             for sid in std.find_ids(line):
                 try:
                     r = std.check(sid)

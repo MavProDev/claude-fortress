@@ -5,7 +5,9 @@ Maintainer tool. Run from the skill folder:
   python3 scripts/refresh_data.py all            # every target
   python3 scripts/refresh_data.py cwe atlas      # selected targets
   python3 scripts/refresh_data.py --list
-Options: --cache DIR (reuse/keep downloads), --today YYYY-MM-DD (provenance date).
+Options: --cache DIR (reuse/keep downloads), --today YYYY-MM-DD (provenance date),
+         --max-cache-age DAYS (default 7; older cache entries are re-downloaded).
+A cached download keeps its own download date in provenance.fetched, never "today" (audit A8).
 
 Every output file gets a `provenance` block (source URL, version, fetch date, sha256 of the
 downloaded artifact, licence/terms, refresh cadence, generator). Parsers fail loudly when a
@@ -20,11 +22,13 @@ import html
 import io
 import json
 import re
+import os
 import sys
+import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -43,11 +47,18 @@ def expect(cond, msg):
 
 # --------------------------------------------------------------------------- fetching
 
+MAX_CACHE_AGE_DAYS = 7
+FETCHED = {}  # url -> YYYY-MM-DD the bytes were actually downloaded (cache hits keep their date)
+
+
 def fetch(url: str, cache: Path | None) -> bytes:
     if cache:
         p = cache / hashlib.sha256(url.encode()).hexdigest()[:24]
         if p.exists():
-            return p.read_bytes()
+            got = datetime.fromtimestamp(p.stat().st_mtime).date()
+            if (date.today() - got).days <= MAX_CACHE_AGE_DAYS:
+                FETCHED[url] = got.isoformat()
+                return p.read_bytes()
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=180) as r:
         body = r.read()
@@ -109,15 +120,20 @@ def parse_cwe(xml_bytes: bytes):
 
 
 def parse_top25(raw: bytes):
-    t = strip_tags(raw.decode("utf-8", errors="replace"))
-    ids = []
-    for m in re.findall(r"CWE-\d+", t):
-        if m not in ids:
-            ids.append(m)
-        if len(ids) == 25:
-            break
-    expect(len(ids) == 25, f"found {len(ids)} CWE IDs on the Top 25 page")
-    return [{"rank": i + 1, "cwe": c} for i, c in enumerate(ids)]
+    """Read the ranked table (id="Detail"; columns Rank, ID, ...), not loose CWE mentions (audit A9)."""
+    t = raw.decode("utf-8", errors="replace")
+    m = re.search(r'<table[^>]*\bid="Detail"[^>]*>(.*?)</table>', t, re.S)
+    expect(m is not None, "Top 25 page has no table id=Detail")
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1), re.S):
+        cells = [strip_tags(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+        if cells:
+            expect(len(cells) >= 2 and cells[0].isdigit() and re.fullmatch(r"CWE-\d+", cells[1]),
+                   f"unexpected Top 25 row {cells[:3]}")
+            rows.append({"rank": int(cells[0]), "cwe": cells[1]})
+    expect([r["rank"] for r in rows] == list(range(1, 26)), f"Top 25 ranks {[r['rank'] for r in rows]}")
+    expect(len({r["cwe"] for r in rows}) == 25, "duplicate CWE in the Top 25 table")
+    return rows
 
 
 def parse_owasp_top10_2025(md: bytes):
@@ -157,11 +173,26 @@ def parse_atlas(yaml_bytes: bytes):
     d = yaml.safe_load(yaml_bytes)
     version = str(d["collection"]["version"])
     tactics = {k: {"name": v["name"]} for k, v in d["tactics"].items()}
+    # Format v6 links objects through relationships (atlas-data README): a sub-technique
+    # "specializes" its parent and techniques reach tactics through "achieves" (audit B-1).
+    rels = [r for by_type in d["relationships"].values() for lst in by_type.values() for r in lst]
+    parent, achieves = {}, {}
+    for r in rels:
+        if r["relationship-type"] == "specializes":
+            expect(r["source"] not in parent, f"{r['source']} specializes more than one technique")
+            parent[r["source"]] = r["target"]
+        elif r["relationship-type"] == "achieves":
+            achieves.setdefault(r["source"], []).append(r["target"])
     techniques = {}
     for k, v in d["techniques"].items():
         techniques[k] = {"name": v["name"], "maturity": v.get("maturity"),
-                         "subtechnique_of": v.get("subtechnique-of")}
+                         "subtechnique_of": parent.get(k), "tactics": sorted(set(achieves.get(k, [])))}
     expect(len(techniques) > 100 and all(k.startswith("AML.T") for k in techniques), "ATLAS techniques shape")
+    for k, v in techniques.items():
+        is_sub = re.fullmatch(r"AML\.T\d{4}\.\d{3}", k) is not None
+        expect(is_sub == (v["subtechnique_of"] is not None), f"{k}: sub-technique/parent mismatch")
+        expect(not is_sub or k.startswith(v["subtechnique_of"] + "."), f"{k}: parent {v['subtechnique_of']}")
+        expect(set(v["tactics"]) <= set(tactics), f"{k}: unknown tactic in {v['tactics']}")
     return version, d.get("format-version"), tactics, techniques
 
 
@@ -308,18 +339,31 @@ def parse_asd_stig(xccdf: bytes, summaries: dict):
 
 # --------------------------------------------------------------------------- targets
 
+def content_sha256(items) -> str:
+    """Hash of the extracted list (canonical JSON), for sources whose raw bytes churn."""
+    return sha256(json.dumps(items, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+
+
 def prov(url, title, version, raw, license_, refresh_days, target, today, **extra):
-    p = {"source_url": url, "source_title": title, "version": version, "fetched": today,
+    p = {"source_url": url, "source_title": title, "version": version, "fetched": FETCHED.get(url, today),
          "sha256": sha256(raw), "license": license_, "refresh_days": refresh_days,
          "generator": f"scripts/refresh_data.py {target}"}
     p.update(extra)
     return p
 
 
+def with_content_hash(payload: dict) -> dict:
+    if "content_sha256" in payload["provenance"]:
+        payload["provenance"]["content_sha256"] = content_sha256(payload["items"])
+    return payload
+
+
 def t_cwe(cache, today):
-    url = "https://cwe.mitre.org/data/xml/cwec_latest.xml.zip"
+    release = "5.0"  # versioned URL, so the recorded sha256 stays reproducible after 5.1 (audit B-7)
+    url = f"https://cwe.mitre.org/data/xml/cwec_v{release}.xml.zip"
     raw = fetch(url, cache)
     version, rel_date, items = parse_cwe(one_from_zip(raw, ".xml"))
+    expect(version == release, f"CWE file says {version}, expected {release}")
     return {"provenance": prov(url, "CWE List (XML)", version, raw, "CWE Terms of Use (https://cwe.mitre.org/about/termsofuse.html)",
                                120, "cwe", today, release_date=rel_date), "items": items}
 
@@ -349,7 +393,9 @@ def t_owasp_llm_2026(cache, today):
     url = "https://genai.owasp.org/top-10-for-llm-applications-2026/"
     raw = fetch(url, cache)
     return {"provenance": prov(url, "OWASP Top 10 for LLM Applications 2026", "2026", raw, "CC BY-SA 4.0", 400,
-                               "owasp_llm_2026", today, note="HTML page; hash changes with page chrome even when the list doesn't"),
+                               "owasp_llm_2026", today, note="HTML page; sha256 changes with page chrome even when the list doesn't. "
+                                    "content_sha256 hashes the extracted list and is reproducible (audit B-6)",
+                               content_sha256=None),
             "items": parse_genai_list(raw, "LLM", "2026")}
 
 
@@ -357,7 +403,9 @@ def t_owasp_llm_2025(cache, today):
     url = "https://genai.owasp.org/llm-top-10/"
     raw = fetch(url, cache)
     return {"provenance": prov(url, "OWASP Top 10 for LLM Applications 2025", "2025", raw, "CC BY-SA 4.0", 400,
-                               "owasp_llm_2025", today, note="HTML page; hash changes with page chrome even when the list doesn't"),
+                               "owasp_llm_2025", today, note="HTML page; sha256 changes with page chrome even when the list doesn't. "
+                                    "content_sha256 hashes the extracted list and is reproducible (audit B-6)",
+                               content_sha256=None),
             "items": parse_genai_list(raw, "LLM", "2025")}
 
 
@@ -365,7 +413,9 @@ def t_owasp_agentic(cache, today):
     url = "https://genai.owasp.org/top-10-for-agentic-applications-2026/"
     raw = fetch(url, cache)
     return {"provenance": prov(url, "OWASP Top 10 for Agentic Applications for 2026", "2026", raw, "CC BY-SA 4.0", 400,
-                               "owasp_agentic", today, note="HTML page; hash changes with page chrome even when the list doesn't"),
+                               "owasp_agentic", today, note="HTML page; sha256 changes with page chrome even when the list doesn't. "
+                                    "content_sha256 hashes the extracted list and is reproducible (audit B-6)",
+                               content_sha256=None),
             "items": parse_genai_list(raw, "ASI", None)}
 
 
@@ -393,7 +443,9 @@ def t_attack(cache, today):
 
 
 def t_sp800_53(cache, today):
-    url = ("https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/"
+    # Pinned commit, not `main`, so the recorded sha256 stays reproducible (audit B-7).
+    commit = "f0de6d8d8c059d374f15e0ae07508d82e370fc1d"
+    url = (f"https://raw.githubusercontent.com/usnistgov/oscal-content/{commit}/nist.gov/SP800-53/rev5/json/"
            "NIST_SP-800-53_rev5_catalog.json")
     raw = fetch(url, cache)
     version, oscal_v, controls, objectives = parse_sp800_53(raw)
@@ -467,9 +519,19 @@ TARGETS = {
 
 
 def write(name: str, payload: dict):
+    """Atomic write (audit A10): a crash mid-write never leaves a truncated data file."""
     DATA.mkdir(parents=True, exist_ok=True)
     out = DATA / f"{name}.json"
-    out.write_text(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+    fd, tmp = tempfile.mkstemp(dir=str(DATA), prefix=f".{name}-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, out)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
     return out
 
 
@@ -479,7 +541,9 @@ def main(argv=None) -> int:
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--cache", type=Path)
     ap.add_argument("--today", default=date.today().isoformat())
+    ap.add_argument("--max-cache-age", type=int, default=MAX_CACHE_AGE_DAYS)
     a = ap.parse_args(argv)
+    globals()["MAX_CACHE_AGE_DAYS"] = a.max_cache_age
     if a.list or not a.targets:
         print("\n".join(TARGETS))
         return 0
@@ -491,9 +555,9 @@ def main(argv=None) -> int:
     failed = 0
     for n in names:
         try:
-            out = write(n, TARGETS[n](a.cache, a.today))
+            out = write(n, with_content_hash(TARGETS[n](a.cache, a.today)))
             print(f"ok   {n:16s} -> {out.relative_to(DATA.parent)}")
-        except (SourceChanged, OSError, ValueError, KeyError) as e:
+        except Exception as e:  # noqa: BLE001 - one bad source (BadZipFile, ParseError, ...) must not stop the rest (A10)
             failed += 1
             print(f"FAIL {n:16s} {type(e).__name__}: {e}", file=sys.stderr)
     return 1 if failed else 0
