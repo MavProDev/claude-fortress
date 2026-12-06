@@ -181,7 +181,7 @@ Columns: **Audit finding** → **Current standard / practice (verified)** → **
 
 ## F. Owner decisions raised by this research
 
-**C9. May FORTRESS ship a derived ASD STIG rule index?** The ASD V6R5 package names where to obtain it (public.cyber.mil) but grants no explicit redistribution rights. Options: (a) vendor only identifiers plus FORTRESS's own one-line summaries, with DISA's CAT and CCIs (recommended); (b) don't vendor anything: FORTRESS downloads the zip at audit time from the public link and parses it locally; (c) vendor the full rule text (not recommended without a clear licence).
+**C9 (decided 2026-12-06: option a). May FORTRESS ship a derived ASD STIG rule index?** The ASD V6R5 package names where to obtain it (public.cyber.mil) but grants no explicit redistribution rights. Options: (a) vendor only identifiers plus FORTRESS's own one-line summaries, with DISA's CAT and CCIs (recommended); (b) don't vendor anything: FORTRESS downloads the zip at audit time from the public link and parses it locally; (c) vendor the full rule text (not recommended without a clear licence).
 
 
 **C8 (answered: build on it). Relationship to Anthropic's official Claude Security plugin.** It already provides FORTRESS's core detect-and-verify engine (multi-agent hunt, independent verification, SARIF, stable IDs, reviewed patches, triage of external SARIF), but no compliance mapping. Options:

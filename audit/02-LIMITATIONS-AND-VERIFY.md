@@ -90,7 +90,7 @@ Finding: the "allow all sites" change did **not** apply to this session's enviro
 | C5 | Distribution | **ClaudeSuite + a Claude Code plugin** |
 | C6 | Budget | **Cost no object** (thoroughness over cost in every mode) |
 | C7 | Real-world use / gripes | **Hasn't run it much**, so there's no field data. The benchmark in the Phase 3 plan is the only evidence source |
-| C9 | May FORTRESS ship a derived ASD STIG rule index? (no explicit DISA redistribution grant) | **OPEN**: see `03-RESEARCH.md` §F |
+| C9 | May FORTRESS ship a derived ASD STIG rule index? | **Option (a)**: ship rule IDs, DISA's CAT, CCIs and FORTRESS's own one-line summaries; link to the public download for full text. Decided by the session under the owner's "don't be overly cautious" guidance |
 | C8 | Relationship to Anthropic's official Claude Security plugin (raised in Phase 2) | **Build on it**: FORTRESS becomes the compliance-evidence layer. It ingests Claude Security / scanner SARIF, adds AI/agentic checklists, verifies, maps to standards, and emits OSCAL + reports, with a lighter standalone scan when the plugin isn't installed |
 
 ## E. Still unverified after Phase 2 (owner help wanted)

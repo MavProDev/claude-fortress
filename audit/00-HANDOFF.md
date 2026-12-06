@@ -1,14 +1,14 @@
 # FORTRESS overhaul — session handoff (read this first)
 
 **Project:** Modernize FORTRESS (`SKILL.md`, a Claude Code security-audit skill) to legitimate, current standards.
-**Owner's rules:** No assumptions, no corner-cutting. Anything that can't be verified from a primary source goes on the limitations list, and the owner gets asked (they can provide PDFs, links, screenshots). Nothing is changed in `SKILL.md`/`README.md` until the owner approves the Phase 3 plan.
+**Owner's rules:** No assumptions, no corner-cutting. **Working style (owner, 2026-12-06):** be cautious, but don't be overbearing about safety. Make sensible low-risk calls yourself and record them; ask only about decisions that really are the owner's (scope, product direction, anything hard to undo). Anything that can't be verified from a primary source goes on the limitations list, and the owner gets asked (they can provide PDFs, links, screenshots). Nothing is changed in `SKILL.md`/`README.md` until the owner approves the Phase 3 plan.
 
 ## Phases
 | Phase | Status | Output |
 |---|---|---|
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
-| 3. Upgrade plan (owner approves) | **NEXT**. C1–C8 answered; C9 (STIG rule-index redistribution) open | `04-PLAN.md` |
+| 3. Upgrade plan (owner approves) | **NEXT**. All decisions C1–C9 settled | `04-PLAN.md` |
 | 4. Rollout in reviewable PRs | NOT STARTED | PRs |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
