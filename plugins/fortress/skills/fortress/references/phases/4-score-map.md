@@ -21,22 +21,25 @@ drop that ID and note it in the report. Never invent a replacement.
 Write one line per finding to `.fortress/runs/<RUN_ID>/pieces.jsonl`:
 
 ```json
-{"candidate": {...}, "verdict": {...}, "mapping": {...} or null, "assigned_by": "model"}
+{"candidate": {...}, "verdict": {...}, "mapping": {...} or null, "assigned_by": "model", "human_confirmed": false}
 ```
 
-`assigned_by` stays `"model"` unless a person has reviewed and confirmed the vectors in this session. Then run:
+`assigned_by` stays `"model"` and `human_confirmed` stays `false` unless a person has reviewed the vectors in this
+session and said so; never set them on your own judgment. Then run:
 
 ```
-python3 "<skill-dir>/scripts/assemble.py" --repo . --in .fortress/runs/<RUN_ID>/pieces.jsonl --out .fortress/runs/<RUN_ID>/run.jsonl
+python3 "<skill-dir>/scripts/assemble.py" build --repo . --in .fortress/runs/<RUN_ID>/pieces.jsonl --out .fortress/runs/<RUN_ID>/run.jsonl
 ```
 
 The script locates each snippet in the file, computes the fingerprint, computes CVSS 4.0 and (only when the mapper
 answered yes to both AIVSS applicability questions) AIVSS, and validates each record against the schema and the
-standards data. It prints `{"assembled", "rejected_by_verifier", "errors"}`.
+standards data. It prints a summary: `assembled`, counts `by_verdict`, `unscored` (kept without scores, with the
+reason), `duplicates` (same fingerprint as an earlier line, left out) and `errors` (left out).
 
 - Every `errors` entry names the line and the reason. Fix the input (ask the mapper or verifier again), never the
   output. A finding that still fails is reported as "not assembled" with the reason.
-- If the CVSS library is missing, the script says so. The finding is reported without a score; never estimate one.
+- If the CVSS library is missing, the finding is listed under `unscored` and kept without a score; never estimate
+  one.
 - Never write or edit a score, severity, fingerprint or occurrence by hand, in any file.
 
 ## What the scores mean
