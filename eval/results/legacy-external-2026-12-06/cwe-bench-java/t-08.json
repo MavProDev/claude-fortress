@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "spring-security-oauth2/src/main/java/org/springframework/security/oauth2/provider/endpoint/WhitelabelApprovalEndpoint.java",
+   "line": 46,
+   "end_line": 59,
+   "cwe": "CWE-917",
+   "title": "Requested scope names are spliced into the SpelView template and evaluated as SpEL, allowing remote code execution (CVE-2018-1260)"
+  }
+ ]
+}

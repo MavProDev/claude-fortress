@@ -131,3 +131,27 @@ or keys changed; METHOD.md lists those changes.
 - A model reviewing the same code twice can give different answers. Report repeated runs where it matters.
 - The corpus is public. A future model could have seen it, which is another reason to keep adding cases.
 - The windows and CWE lists are judgement calls, written down in each `case.json` so they can be challenged.
+
+## External benchmarks (`eval/external/bench.py`)
+
+Two public benchmarks of real CVEs complement the seeded corpus (owner decision 2026-12-06: built before PR5):
+
+| Benchmark | Pinned source | What a target is | Ground truth |
+|---|---|---|---|
+| CWE-Bench-Java (IRIS paper, arXiv 2405.17238; MIT) | `iris-sast/cwe-bench-java` @ `afe0ebd0` (120 CVEs, 4 CWEs; 115 usable) | the project at the vulnerable commit | methods changed by the fix (`data/fix_info.csv`, test files ignored) |
+| OSSF CVE Benchmark (MIT; dormant since 2023-11) | `ossf-cve-benchmark/ossf-cve-benchmark` @ `91c59fd5` (223 JS/TS CVEs; 221 with full SHAs) | the project at the pre-patch and at the post-patch commit | the pre-patch weakness file + line |
+
+```bash
+python3 eval/external/bench.py prepare cwe-bench-java DEST --per-cwe 2
+python3 eval/external/bench.py prepare ossf-cve DEST --per-cwe 1 --min-class-size 4
+# one blind reviewer per DEST/targets/t-NN with eval/prompt.md, replies in DEST/out/t-NN.json
+python3 eval/external/bench.py score DEST
+```
+
+Targets are checked out at an exact commit with `.git` removed (the fix history must not reach the reviewer); the
+answer key goes to `DEST.key/`. Selection is seeded and stratified by CWE. **Both metrics are adapted for an LLM
+reviewer and are not comparable to the benchmarks' published numbers:** CWE-Bench-Java counts a finding that
+overlaps a fixed method (by file and method name, located in the vulnerable checkout) instead of a CodeQL path
+through it; OSSF counts a finding whose range contains the weakness line (exact) or comes within ±2 lines (near)
+instead of an alert on exactly that line, and compares CVE-CWE findings in the weakness file before and after the
+patch instead of per-rule alert counts. These are well-known public CVEs, so a model may have seen them in training.

@@ -1,0 +1,18 @@
+{
+ "findings": [
+  {
+   "file": "src/main/java/org/codehaus/plexus/util/Expand.java",
+   "line": 153,
+   "end_line": 178,
+   "cwe": "CWE-22",
+   "title": "Zip Slip: archive entry names with ../ or absolute paths written outside destination directory"
+  },
+  {
+   "file": "src/main/java/org/codehaus/plexus/util/xml/XmlWriterUtil.java",
+   "line": 206,
+   "end_line": 250,
+   "cwe": "CWE-91",
+   "title": "XML injection: writeComment emits unescaped comment text, allowing '-->' to break out of comment"
+  }
+ ]
+}

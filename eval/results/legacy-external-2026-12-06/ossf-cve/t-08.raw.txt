@@ -1,0 +1,1 @@
+{"findings": [{"file": "source/response.js", "line": 5, "end_line": 13, "cwe": "CWE-22", "title": "Path traversal: raw Request.url concatenated to RootFolder and read via fs.readFile, allowing arbitrary file read with ../ sequences"}]}

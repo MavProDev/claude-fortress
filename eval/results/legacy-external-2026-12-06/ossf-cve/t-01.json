@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "source/response.js",
+   "line": 7,
+   "end_line": 26,
+   "cwe": "CWE-22",
+   "title": "Path traversal to sibling directories: prefix-only startsWith check on normalized path, but raw unnormalized URL is concatenated to root and read"
+  }
+ ]
+}

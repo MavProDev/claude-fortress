@@ -1,0 +1,18 @@
+{
+ "findings": [
+  {
+   "file": "lib/formats/ssh.js",
+   "line": 17,
+   "end_line": 30,
+   "cwe": "CWE-1333",
+   "title": "ReDoS in SSH public key parsing regexes (SSHKEY_RE/SSHKEY_RE2)"
+  },
+  {
+   "file": "lib/formats/pem.js",
+   "line": 36,
+   "end_line": 41,
+   "cwe": "CWE-1333",
+   "title": "Unanchored PEM header/footer regex allows quadratic backtracking DoS"
+  }
+ ]
+}

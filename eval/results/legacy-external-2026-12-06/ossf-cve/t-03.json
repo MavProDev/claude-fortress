@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "lib/query/compiler.js",
+   "line": 654,
+   "end_line": 664,
+   "cwe": "CWE-89",
+   "title": "Object/array values in where() reach the MySQL driver unchecked, so it expands them into SQL (type-confusion injection, CVE-2016-20018)"
+  }
+ ]
+}

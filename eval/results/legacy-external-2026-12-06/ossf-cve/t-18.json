@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "lib/dialects/mssql/index.js",
+   "line": 209,
+   "end_line": 211,
+   "cwe": "CWE-89",
+   "title": "MSSQL wrapIdentifierImpl does not escape closing bracket, enabling SQL injection via identifiers"
+  }
+ ]
+}

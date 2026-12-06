@@ -29,10 +29,19 @@
 - **Open owner questions** (`04-PLAN.md` §7): (1) build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before
   PR5, or defer them; (2) keep or drop `contents: write` in the legacy `claude.yml`. Owner action still pending:
   push the `v1-legacy` tag (command below).
-- **Next steps (owner decisions 2026-12-06, `04-PLAN.md` §7):** (1) CWE-Bench-Java and OpenSSF CVE Benchmark
-  runners + legacy baseline on them (on pr4); (2) PR5 per the approved `audit/05-PR5-DESIGN.md`; the "after" run uses a
-  separate cloud session without the repository. A real Claude Security sample is being captured by a child cloud
-  session onto branch `fortress-v2/csec-sample` (`tools/tests/fixtures/claude-security-sample/`); review it before use.
+- **External benchmarks: done** (`eval/external/bench.py`; results and METHOD.md in
+  `eval/results/legacy-external-2026-12-06/`). Legacy skill: CWE-Bench-Java 4/8 fixed methods found (5/8 adjudicated;
+  CVE-2018-1260's ground truth is wrong in the dataset), OSSF 6/10 exact weakness lines. Reviewers named CVE IDs, so
+  these public CVEs are partly memorized; the seeded corpus stays the main benchmark.
+- **Next step: PR5** per the approved `audit/05-PR5-DESIGN.md`, on branch `fortress-v2/pr5-orchestration` (based on
+  pr4; the generic SARIF ingest adapter is already committed there locally, not yet pushed). The "after" run uses a
+  separate cloud session without the repository.
+- **Claude Security sample:** child cloud session "Claude Security sample scan for FORTRESS ingest fixtures" is waiting
+  for the owner to approve the plugin install in that session; it pushes to `fortress-v2/csec-sample`
+  (`tools/tests/fixtures/claude-security-sample/`). Review the files before adding the adapter entry.
+- **Owner preferences (2026-12-06):** commits are authored as `MavProDev <253381753+MavProDev@users.noreply.github.com>`
+  (set in the repo's git config); no AI co-author trailers or "generated with" footers in commits and PR text; never
+  create artificial activity.
 - **Environment notes:** the bare session Python lacks `cvss`/`jsonschema`: create a venv and
   `pip install --require-hashes -r tools/requirements-ci.txt` (add `eval/verify/requirements-ci.txt` for the
   verifiers) before running tests, or about 84 tests error. Node, Java and Go are preinstalled for `eval/verify/`.

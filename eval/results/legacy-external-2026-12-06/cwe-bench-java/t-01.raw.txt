@@ -1,0 +1,1 @@
+{"findings": [{"file": "management/server/src/main/java/org/apache/karaf/management/ConnectorServerFactory.java", "line": 396, "end_line": 401, "cwe": "CWE-502", "title": "JMX RMI connector built with custom RMIJRMPServerImpl without credential type filter allows pre-auth deserialization"}]}
