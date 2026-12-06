@@ -9,7 +9,7 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 design approved; benchmark runners next, then PR5; PR6–PR9 not started | PRs #5–#8 |
+| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 core done (#10), after-run eval pending; PR6–PR9 not started | PRs #5–#8, #10 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
 ## Phase 4 progress (updated 2026-12-06, after the audit fixes)
@@ -33,28 +33,25 @@
   `eval/results/legacy-external-2026-12-06/`). Legacy skill: CWE-Bench-Java 4/8 fixed methods found (5/8 adjudicated;
   CVE-2018-1260's ground truth is wrong in the dataset), OSSF 6/10 exact weakness lines. Reviewers named CVE IDs, so
   these public CVEs are partly memorized; the seeded corpus stays the main benchmark.
-- **PR5 in progress** on `fortress-v2/pr5-orchestration` (pushed; draft PR not opened yet). Done and tested
-  (py3.9 + 3.13, lint clean): `scripts/ingest_sarif.py` (generic SARIF adapter, `KNOWN_TOOLS` still empty),
-  `scripts/render_views.py` + generated `references/standards/*.md` (lint code VIEWS), the four agents in
-  `plugins/fortress/agents/`, seed `references/checklists/`, `scripts/preflight.py`, `scripts/osv_lookup.py`, tests in
-  `tools/tests/test_ingest.py` and `tools/tests/test_pr5_scripts.py`.
-  **Draft, NOT yet tested:** `scripts/assemble.py` (agent outputs → fortressFinding/v1; scores and fingerprints from
-  scripts only). Check its field names against the schema and `findings.validate` before relying on it.
+- **PR5 in progress** on `fortress-v2/pr5-orchestration`, draft PR MavProDev/claude-fortress#10 (base
+  `fortress-v2/pr4-eval`). Done and tested (py3.9 + 3.13, 323 tests, lint clean): `scripts/ingest_sarif.py` (generic
+  SARIF adapter, `KNOWN_TOOLS` still empty), `scripts/render_views.py` + generated `references/standards/*.md`, the
+  four agents, seed `references/checklists/`, `scripts/preflight.py`, `scripts/osv_lookup.py`, and (this session):
+  1. `SKILL.md` (124 lines) + `references/phases/` (phases 0, 1, 2, 3, 4, 6, 8 and `mode-quick/full/verify/diff.md`).
+     `${CLAUDE_SKILL_DIR}` is substituted only in SKILL.md, so phase files say `<skill-dir>`.
+  2. ASD static-review gate in `findings.standards_issues` (all 286 rules are `proposed`, so no STIG rule can be
+     cited until a person reviews it); `TestAsdStaticReviewGate`.
+  3. Lint codes MODES (P1), COUNTS (C-15), TIMING (M6), with tests.
+  4. `scripts/assemble.py` rewritten and tested (`candidates` locate + dedupe; `build` scores via scripts, keeps
+     rejected and unscored findings, validates everything); `fingerprint.end_line`; `findings.py diff`;
+     `tools/tests/test_assemble.py` incl. the P4 two-run end-to-end test through the real CLIs.
+  PR5 design calls made this session are listed in `04-PLAN.md` §7 ("Decisions taken while building PR5").
   **Remaining PR5 work, in order:**
-  1. Write `SKILL.md` (≤500 lines; frontmatter only name, description, license, compatibility, metadata,
-     allowed-tools) and `references/phases/*.md` for phases 0 preflight, 1 ingest, 2 hunt, 3 verify, 4 score/map,
-     6 report, 8 persist, plus one procedure per mode (`quick`, `full`, `verify`, `diff`). Scripts are called as
-     `"${CLAUDE_SKILL_DIR}/scripts/x.py"` (substituted in SKILL.md text, not in the Bash env; see
-     `audit/evidence/A8-claude-code-plugin-format.md`).
-  2. ASD static-review gate (C-19): `findings.standards_issues` rejects an `asd_stig` mapping unless the rule's
-     `static_review_status` is `reviewed`; add a unit test.
-  3. Lint: counts lint (C-15), every mode named in SKILL.md has a procedure file (P1), no fabricated timing (M6).
-  4. Test and finish `assemble.py`; end-to-end two-run fixture test (P4: new / re-confirmed / not-re-confirmed /
-     fixed) through assemble → findings merge → sarif.
-  5. Push, open a draft PR based on `fortress-v2/pr4-eval` (mirror any PR template; no AI footer in the PR body per
-     owner preference), subscribe to its activity, watch CI.
+  5. Watch CI on #10 (`review-with-tracking` fails only on the empty `CLAUDE_CODE_OAUTH_TOKEN` secret).
   6. After-run (P7) via a separate cloud session holding only the blind targets and the plugin (no repo), plus a
-     legacy re-run under the same harness; score; write METHOD.md.
+     legacy re-run under the same harness; score; write METHOD.md. Needs the owner's OK to create that session.
+     The eval harness's v2 mode (plugin via `--plugin-dir`, Bash limited to the plugin's scripts, findings read
+     from `.fortress/findings.jsonl`) is not built yet: check `eval/run_claude.py` before starting.
 - **Claude Security sample:** child cloud session "Claude Security sample scan for FORTRESS ingest fixtures" is waiting
   for the owner to approve the plugin install in that session; it pushes to `fortress-v2/csec-sample`
   (`tools/tests/fixtures/claude-security-sample/`). Review the files before adding the adapter entry.

@@ -132,6 +132,25 @@ Dynamic testing / DAST; issuing compliance determinations (Met/Not Met, SPRS sco
 - **Skill name reserved words (A26):** matched as substrings (the conservative reading of "no reserved words").
 - **STIG CAT (B-12):** XCCDF high/medium/low → CAT I/II/III is documented as the STIG convention, not as a cited DISA mapping.
 
+*Decisions taken while building PR5 (2026-12-06; low-risk calls, flag if you disagree):*
+- **`quick` mode hunts its scope.** The plan lists quick as "ingest + verify + score". Without a hunt, a repo with no
+  scanner output would get no new findings, so quick runs one hunter over the named paths or diff (no recon). The
+  user must name the scope; FORTRESS doesn't pick one.
+- **OSV hits are reported, not stored.** OSV doesn't give a CVSS 4.0 vector FORTRESS can check, so dependency
+  advisories get their own report section (with osv.dev links) and stay out of `.fortress/findings.jsonl` for now.
+  Revisit with the SBOM work in PR6.
+- **`.fortress/.gitignore` is `*`** (written on the first run if absent): findings quote code and may quote secrets.
+  The user can choose to commit the store.
+- **`allowed-tools: Read Grep Glob`** only. A Bash pre-approval for the scripts is left out until its rule matching
+  is tested in a real session (`allowed-tools` only pre-approves; it doesn't restrict).
+- **Persist before report.** SARIF and the report are built from the merged store, so phase 8 runs before phase 6.
+- **Run IDs come from `date -u`** (M6), and each run keeps a snapshot of the merged store (`store.jsonl`) so `diff`
+  mode compares runs by fingerprint with `findings.py diff`.
+- **Same issue under two rule IDs isn't merged.** Hunters name rules freely, so repeat passes can report one weakness
+  under two `rule_id`s; dedupe is by fingerprint only (no judgment calls). Noted as a known limit.
+- **TIMING lint covers seconds to hours** in shipped Markdown, not days (review cadences, deadlines); generated
+  standards views are exempt because they quote requirement values.
+
 *Owner decisions, 2026-12-06 (answered in session):*
 - **PR5 design (`05-PR5-DESIGN.md`): approved as-is.**
 - **External benchmarks (C-04): build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before PR5** (a PR4 follow-up on `fortress-v2/pr4-eval`), with a legacy baseline on them.
