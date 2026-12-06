@@ -59,7 +59,9 @@ class TestViews(unittest.TestCase):
             view.write_text(view.read_text() + "edited\n")
             self.assertEqual([e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors], ["VIEWS"])
             view.unlink()
-            self.assertEqual([e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors], ["VIEWS"])
+            # SKILL.md links to the view, so deleting it is also a broken link.
+            self.assertEqual(sorted(e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors),
+                             ["LINK", "VIEWS"])
 
 
 
