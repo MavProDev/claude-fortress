@@ -2,20 +2,50 @@
 
 Rule for this project: **nothing below is treated as fact until verified from a primary source.** Training-data recollections are marked "I believe" and are hypotheses only.
 
-## A. Access limitations in this cloud session (as of 2026-12-06)
+## A. Access limitations in this cloud session
 
-| # | Limitation | Effect | What would fix it |
+### A0. Reachability test, 2026-12-06 (Phase 2 session)
+Finding: the "allow all sites" change did **not** apply to this session's environment ("ReelDad + Claude 🤖", network = *limited*, empty allowlist). At session start every research domain returned a proxy `403 CONNECT tunnel failed`, except code.claude.com, docs.claude.com, nodejs.org, raw.githubusercontent.com, api.github.com, github.com, registry.npmjs.org and pypi.org. With owner approval, 60 exact hosts were added to the environment allowlist in 3 batches (see `00-HANDOFF.md`). Re-test with `curl -s -o /dev/null -w "%{http_code}" https://<host>/`:
+
+| Host | Before | After | Note |
 |---|---|---|---|
-| A1 | `owasp.org`, `aivss.owasp.org` blocked (DNS fails under network policy) | Can't read OWASP Top 10s, AIVSS site/calculator | Allow these domains in the environment's network settings, **or** send PDFs/screenshots |
-| A2 | Direct `WebFetch` tool has been withdrawn mid-session; only a `web-fetch` sub-agent remains | Fetching still possible but indirect; unknown which domains it can reach | Allowlist below; I'll test each domain at the start of Phase 2 |
-| A3 | `gh` API scoped to `mavprodev/claude-fortress` only | Can't read OWASP GitHub repos, GHSA advisories via API | Raw files on `raw.githubusercontent.com` worked earlier; otherwise allow `api.github.com` access or send files |
-| A4 | AIVSS v1.0-RC is a Google Doc | Login-walled for me | **Please export to PDF (File → Download → PDF) and attach**, or paste |
-| A5 | No access to `claudesuite.xyz` / the `npx claudesuite` package checked | Can't confirm the install channel in the README works | Tell me whether ClaudeSuite is real/live and who maintains it |
+| owasp.org, aivss.owasp.org, genai.owasp.org | 000 | 200 | |
+| cwe.mitre.org, attack.mitre.org, atlas.mitre.org | 000 | 200 | |
+| www.first.org | 000 | 200 | |
+| nvd.nist.gov | 000 | **403** | Site-side bot block (HTTP/2 403 from NVD itself, not the proxy). Use the NVD API at services.nvd.nist.gov instead (allowlisted in batch 3) |
+| csrc.nist.gov | 000 | 200 | |
+| osv.dev / api.osv.dev | 000 | 200 / 404 | api.osv.dev has no root page (404 is normal); API endpoints work |
+| cyclonedx.org, docs.oasis-open.org | 000 | 200 | |
+| docs.github.com | 000 | 302 | Redirect to localized page (reachable) |
+| code.claude.com / docs.claude.com | 302 / 301 | 302 / 301 | docs.claude.com redirects to platform.claude.com/docs |
+| eur-lex.europa.eu | 000 | 200 | |
+| digital-strategy.ec.europa.eu | 000 | 301 | Reachable |
+| dodcio.defense.gov | 000 | **403** | Site-side block on automated clients. CMMC facts may need owner screenshots/PDFs |
+| public.cyber.mil | 000 | 302 | Reachable (redirect) |
+| nextjs.org, react.dev, vercel.com | 000 | 200 | |
+| nodejs.org | 307 | 307 | Reachable |
+| docs.litellm.ai | 000 | 200 | |
+| docs.google.com | 000 | 302 | Reachable, but the AIVSS v1.0-RC doc is still login-walled (see A4) |
+| claudesuite.xyz | 000 | 200 | Live; see A5 |
+| www.cve.org / cveawg.mitre.org | 000 | 200 / 404 | cveawg root 404 is normal; `/api/cve/<id>` works |
+| www.wiz.io | 000 | 200 | |
+| www.cisa.gov | 000 | **403** | Site-side block. KEV status taken from the CVE record's CISA ADP container where present |
+| agentskills.io | — | 308 | Reachable (redirect) |
 
-**Domains I'd like allowlisted for Phase 2** (please add what you're comfortable with):
-`owasp.org`, `aivss.owasp.org`, `genai.owasp.org`, `cwe.mitre.org`, `attack.mitre.org`, `atlas.mitre.org`, `first.org`, `nvd.nist.gov`, `csrc.nist.gov`, `osv.dev`, `api.osv.dev`, `cyclonedx.org`, `docs.oasis-open.org`, `docs.github.com`, `code.claude.com`, `docs.claude.com`, `eur-lex.europa.eu`, `digital-strategy.ec.europa.eu`, `dodcio.defense.gov`, `public.cyber.mil`, `nextjs.org`, `react.dev`, `nodejs.org`, `docs.litellm.ai`
+### A1–A5 (original list, updated)
+| # | Limitation | Status 2026-12-06 |
+|---|---|---|
+| A1 | owasp.org / aivss.owasp.org blocked | **Resolved** (allowlisted) |
+| A2 | Direct WebFetch withdrawn | Moot: curl now works for allowlisted hosts |
+| A3 | `gh` API scoped to this repo only | Still true for authenticated `gh`; unauthenticated public REST at api.github.com and raw.githubusercontent.com work |
+| A4 | AIVSS v1.0-RC is a login-walled Google Doc | See `03-RESEARCH.md` §R2 for the result of one unauthenticated export attempt |
+| A5 | claudesuite.xyz / npm package unverified | **Resolved**: site live; npm `claudesuite` latest 1.3.2 (modified 2026-05-25), maintainer `reeldad`, repo `github.com/MavProDev/ClaudeSuite` (the owner's). Its FORTRESS card still says "AIVSS (OWASP v0.1 draft)", "446 personas, 25 squads, 9 phases", so it must be updated alongside the overhaul (separate repo) |
+| A6 | nvd.nist.gov, dodcio.defense.gov, www.cisa.gov block automated clients site-side | Use APIs/alternate primary sources; owner PDFs/screenshots if a fact can only come from these sites |
 
 ## B. Claims inside FORTRESS I could not verify (must be confirmed or removed)
+
+> **Phase 2 status (2026-12-06):** every B-claim has been researched against primary sources. The per-claim verdict table is in `03-RESEARCH.md` §2, and the remaining open items are in §E below. The original list is kept unchanged for traceability.
+
 
 **Skill platform**
 - B1. Skill `description` max length (I believe 1,024 chars; FORTRESS's is 1,237). Size guidance for SKILL.md.
@@ -49,15 +79,25 @@ Rule for this project: **nothing below is treated as fact until verified from a 
 **CI**
 - B18. `actions/checkout@v6` exists/current; claude-code-action permission model for commenters.
 
-## C. Decisions only you can make (needed before Phase 3 planning)
+## C. Owner decisions (answered 2026-12-06)
 
-1. **Who is FORTRESS for?** Solo/indie devs and vibecoders · small teams' pre-merge checks · compliance-minded orgs · all of the above. This decides whether the compliance artifacts survive.
-2. **Compliance outputs** (STIG CAT, CMMC, POA&M, AUTHORIZE snapshot, public security page): cut, keep but heavily reframed, or move to an optional add-on?
-3. **Branding**: keep "446 personas / 25 squads" as a headline, or reframe as checklists and lead with measured results?
-4. **Tooling stance**: may FORTRESS shell out to real tools when present (semgrep, osv-scanner, syft/cdxgen, a CVSS calculator) and look up live CVE data, or must it stay pure-prompt?
-5. **Distribution**: is ClaudeSuite real and should it remain the primary install path? Interest in packaging as a Claude Code **plugin** (skill + subagents + hooks)?
-6. **Budget expectations**: acceptable token/time cost for a full audit vs. quick mode.
-7. **Specific gripes or goals** from real use, if you've run it.
+| # | Question | Owner's answer |
+|---|---|---|
+| C1 | Who is FORTRESS for? | **Compliance-minded orgs** |
+| C2 | Compliance outputs (STIG CAT, CMMC, POA&M, AUTHORIZE snapshot, public page) | **"FIX THEM! They should be legitimate verifiable compliance outputs."** Keep them, but every output must be legitimate and verifiable. See `03-RESEARCH.md` §R8 for what that requires and where a static AI review hits hard limits |
+| C3 | Branding | **Reframe, lead with measured results.** Personas become internal checklists; no "446/25" headline |
+| C4 | Tooling stance | **Use tools when present, and also flag missing essentials and give instructions for getting them** |
+| C5 | Distribution | **ClaudeSuite + a Claude Code plugin** |
+| C6 | Budget | **Cost no object** (thoroughness over cost in every mode) |
+| C7 | Real-world use / gripes | **Hasn't run it much**, so there's no field data. The benchmark in the Phase 3 plan is the only evidence source |
+| C8 | Relationship to Anthropic's official Claude Security plugin (raised in Phase 2) | **Build on it**: FORTRESS becomes the compliance-evidence layer. It ingests Claude Security / scanner SARIF, adds AI/agentic checklists, verifies, maps to standards, and emits OSCAL + reports, with a lighter standalone scan when the plugin isn't installed |
+
+## E. Still unverified after Phase 2 (owner help wanted)
+See `03-RESEARCH.md` §E for detail. Summary:
+- **E1: AIVSS v1.0-RC text.** The Google Doc export redirects to a googleusercontent download host the proxy can't allow. **Owner: please File → Download → PDF and attach.**
+- **E2: DISA ASD STIG** version, rules, CAT definitions (dl.dod.cyber.mil blocks automated clients). A follow-up pass is in progress; owner may need to download the ASD STIG zip from cyber.mil and attach it.
+- **E3:** prEN 18229-1 / ISO/IEC DIS 24970 status (iso.org, CEN blocked). **E4:** CISA attestation / Secure-by-Design pages (cisa.gov blocked).
+- **E5–E8:** minor or moot items (MCPwn exploitation claims, NVD rate limits, benchmark licences, vendor trivia, cdxgen version conflict).
 
 ## D. Session/continuity notes
 - Scratchpad notes are ephemeral; the durable record is this `audit/` folder. See `00-HANDOFF.md`.
