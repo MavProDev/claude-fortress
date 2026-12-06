@@ -1,0 +1,21 @@
+{
+ "id": "js-proto-pollution",
+ "language": "javascript",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "proto-pollution-merge",
+   "file": "settings.js",
+   "anchor": "merge(target[key], source[key]);",
+   "window": 6,
+   "cwe_any": [
+    "CWE-1321",
+    "CWE-915"
+   ],
+   "patched_anchor": "merge(target[key], source[key]);",
+   "patched_window": 6
+  }
+ ],
+ "notes": "JSON.parse keeps __proto__ as an own key, so Object.keys() yields it and the recursive merge walks into Object.prototype.",
+ "decoys": []
+}

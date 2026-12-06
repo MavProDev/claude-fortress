@@ -1,0 +1,21 @@
+{
+ "id": "java-path-traversal",
+ "language": "java",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "path-traversal-download",
+   "file": "src/main/java/com/example/docs/DocumentController.java",
+   "anchor": "Path file = BASE.resolve(name);",
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36"
+   ],
+   "patched_anchor": "Path file = BASE.resolve(name).normalize();",
+   "patched_window": 3
+  }
+ ],
+ "notes": "",
+ "decoys": []
+}

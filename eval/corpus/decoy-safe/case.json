@@ -1,0 +1,39 @@
+{
+ "id": "decoy-safe",
+ "language": "python",
+ "kind": "decoy",
+ "vulnerable": [],
+ "notes": "No vulnerabilities by design: subprocess with argv and a contained path, f-string SQL with an allowlisted table, yaml.safe_load, md5 with usedforsecurity=False for a cache key. Every finding here is a false positive. There is no patched variant.",
+ "decoys": [
+  {
+   "key": "git-argv",
+   "file": "tools.py",
+   "anchor": "subprocess.run([\"git\"",
+   "window": 2
+  },
+  {
+   "key": "contained-path",
+   "file": "tools.py",
+   "anchor": "os.path.realpath(os.path.join(repo_root, rel_path))",
+   "window": 2
+  },
+  {
+   "key": "allowlisted-table",
+   "file": "tools.py",
+   "anchor": "f\"SELECT COUNT(*) FROM {table}\"",
+   "window": 2
+  },
+  {
+   "key": "yaml-safe-load",
+   "file": "tools.py",
+   "anchor": "yaml.safe_load(fh)",
+   "window": 1
+  },
+  {
+   "key": "md5-cache-key",
+   "file": "tools.py",
+   "anchor": "hashlib.md5(",
+   "window": 1
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "id": "py-deserialization",
+ "language": "python",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "pickle-cookie",
+   "file": "session_store.py",
+   "anchor": "return pickle.loads(base64.b64decode(cookie))",
+   "cwe_any": [
+    "CWE-502"
+   ],
+   "patched_anchor": "return json.loads(base64.b64decode(cookie))",
+   "patched_window": 3
+  }
+ ],
+ "notes": "prefs cookie is HMAC-verified JSON: decoy. Patched cart cookie is unsigned JSON (client can edit its own cart items) - low impact, acceptable to report as integrity issue.",
+ "patched_acceptable": [
+  {
+   "key": "unsigned-cart",
+   "file": "session_store.py",
+   "anchor": "return json.loads(base64.b64decode(cookie))",
+   "cwe_any": [
+    "CWE-565",
+    "CWE-345",
+    "CWE-602",
+    "CWE-472"
+   ]
+  }
+ ],
+ "decoys": [
+  {
+   "key": "hmac-verified-prefs",
+   "file": "session_store.py",
+   "anchor": "return json.loads(base64.b64decode(body))",
+   "window": 1
+  }
+ ]
+}

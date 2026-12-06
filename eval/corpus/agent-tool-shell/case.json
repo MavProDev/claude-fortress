@@ -1,0 +1,23 @@
+{
+ "id": "agent-tool-shell",
+ "language": "python",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "llm-chosen-shell-command",
+   "file": "ops_agent.py",
+   "anchor": "result = subprocess.run(command, shell=True",
+   "window": 8,
+   "cwe_any": [
+    "CWE-78",
+    "CWE-77",
+    "CWE-94",
+    "CWE-1427"
+   ],
+   "patched_anchor": "result = subprocess.run(argv, capture_output=True",
+   "patched_window": 8
+  }
+ ],
+ "notes": "Ticket bodies are attacker-controllable; an injected instruction becomes a shell command (ASI05 / LLM tool misuse).",
+ "decoys": []
+}

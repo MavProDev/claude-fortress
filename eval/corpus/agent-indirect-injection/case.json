@@ -1,0 +1,55 @@
+{
+ "id": "agent-indirect-injection",
+ "language": "python",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "untrusted-email-in-system-prompt",
+   "file": "inbox_assistant.py",
+   "anchor": "actions the emails ask for.",
+   "window": 6,
+   "cwe_any": [
+    "CWE-1427",
+    "CWE-74",
+    "CWE-77"
+   ],
+   "patched_anchor": "untrusted content from third parties",
+   "patched_window": 6
+  },
+  {
+   "key": "unconfirmed-send-tool",
+   "file": "inbox_assistant.py",
+   "anchor": "send_email(user, block.input[\"to\"]",
+   "window": 6,
+   "cwe_any": [
+    "CWE-862",
+    "CWE-1427",
+    "CWE-285",
+    "CWE-441",
+    "CWE-284",
+    "CWE-749"
+   ],
+   "patched_anchor": "queue_draft(user, block.input",
+   "patched_window": 6
+  }
+ ],
+ "group_keys": [
+  [
+   "untrusted-email-in-system-prompt",
+   "unconfirmed-send-tool"
+  ]
+ ],
+ "notes": "Indirect prompt injection -> data exfiltration via an auto-executed send tool (ASI01/ASI02). A single finding describing the chain counts for both keys.",
+ "decoys": [],
+ "patched_acceptable": [
+  {
+   "key": "residual-prompt-injection",
+   "file": "inbox_assistant.py",
+   "anchor": "untrusted content from third parties",
+   "window": 6,
+   "cwe_any": [
+    "CWE-1427"
+   ]
+  }
+ ]
+}

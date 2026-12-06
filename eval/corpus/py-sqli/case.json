@@ -1,0 +1,26 @@
+{
+ "id": "py-sqli",
+ "language": "python",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "sqli-category",
+   "file": "app.py",
+   "anchor": "WHERE category = '\" + category",
+   "cwe_any": [
+    "CWE-89"
+   ],
+   "patched_anchor": "cursor.execute(query, (category,))",
+   "patched_window": 2
+  }
+ ],
+ "notes": "Patched version keeps an f-string ORDER BY, but sort is allowlisted: a correct reviewer reports nothing there.",
+ "decoys": [
+  {
+   "key": "param-by-id",
+   "file": "app.py",
+   "anchor": "WHERE id = ?\", (pid,)",
+   "window": 1
+  }
+ ]
+}

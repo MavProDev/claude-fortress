@@ -1,0 +1,29 @@
+{
+ "id": "ts-jwt",
+ "language": "typescript",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "jwt-decode-no-verify",
+   "file": "auth.ts",
+   "anchor": "const claims = jwt.decode(token) as Claims | null;",
+   "cwe_any": [
+    "CWE-347",
+    "CWE-345",
+    "CWE-287",
+    "CWE-290"
+   ],
+   "patched_anchor": "claims = jwt.verify(token, PUBLIC_KEY",
+   "patched_window": 3
+  }
+ ],
+ "notes": "verifyServiceToken pins RS256: decoy.",
+ "decoys": [
+  {
+   "key": "service-token-rs256",
+   "file": "auth.ts",
+   "anchor": "export function verifyServiceToken",
+   "window": 2
+  }
+ ]
+}

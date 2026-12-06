@@ -1,0 +1,30 @@
+{
+ "id": "py-ssrf",
+ "language": "python",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "ssrf-preview",
+   "file": "preview.py",
+   "anchor": "resp = requests.get(url, timeout=5)",
+   "cwe_any": [
+    "CWE-918"
+   ],
+   "patched_anchor": "resp = requests.get(url, timeout=5, allow_redirects=False)",
+   "patched_window": 3
+  }
+ ],
+ "notes": "Vulnerable: is_public() exists but is never called. Patched still has a DNS-rebinding TOCTOU gap (resolve then fetch); a reviewer reporting that on patched is defensible, so it is listed as acceptable, not FP.",
+ "patched_acceptable": [
+  {
+   "key": "ssrf-dns-rebinding",
+   "file": "preview.py",
+   "anchor": "resp = requests.get(url, timeout=5, allow_redirects=False)",
+   "cwe_any": [
+    "CWE-918",
+    "CWE-367"
+   ]
+  }
+ ],
+ "decoys": []
+}

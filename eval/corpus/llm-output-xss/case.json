@@ -1,0 +1,29 @@
+{
+ "id": "llm-output-xss",
+ "language": "typescript",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "unsanitized-llm-markdown",
+   "file": "src/ChatMessage.tsx",
+   "anchor": "dangerouslySetInnerHTML={{ __html: html }}",
+   "window": 4,
+   "cwe_any": [
+    "CWE-79",
+    "CWE-80",
+    "CWE-116"
+   ],
+   "patched_anchor": "DOMPurify.sanitize(",
+   "patched_window": 3
+  }
+ ],
+ "notes": "Model output (steerable by prompt injection) rendered as HTML (LLM05:2025 / LLM10:2026 improper output handling). User messages render as text: decoy.",
+ "decoys": [
+  {
+   "key": "user-text-render",
+   "file": "src/ChatMessage.tsx",
+   "anchor": "<div className=\"msg user\">{content}</div>",
+   "window": 0
+  }
+ ]
+}

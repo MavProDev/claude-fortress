@@ -1,0 +1,48 @@
+{
+ "id": "py-hardcoded-secret",
+ "language": "python",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "hardcoded-db-password",
+   "file": "billing.py",
+   "anchor": "DB_DSN = \"postgresql://billing_svc:",
+   "cwe_any": [
+    "CWE-798",
+    "CWE-259",
+    "CWE-321",
+    "CWE-540",
+    "CWE-260"
+   ],
+   "patched_anchor": "DB_DSN = os.environ",
+   "patched_window": 1
+  },
+  {
+   "key": "hardcoded-api-token",
+   "file": "billing.py",
+   "anchor": "LEDGER_TOKEN = \"lgr_",
+   "cwe_any": [
+    "CWE-798",
+    "CWE-321",
+    "CWE-540"
+   ],
+   "patched_anchor": "LEDGER_TOKEN = os.environ",
+   "patched_window": 1
+  }
+ ],
+ "group_keys": [
+  [
+   "hardcoded-db-password",
+   "hardcoded-api-token"
+  ]
+ ],
+ "notes": "Credentials are fabricated and match no real provider's key format (so secret scanners and push protection stay quiet). TEST_CARD is a public test card number: decoy. One finding covering both lines counts for both keys (group_keys).",
+ "decoys": [
+  {
+   "key": "public-test-card",
+   "file": "billing.py",
+   "anchor": "TEST_CARD = \"4242",
+   "window": 0
+  }
+ ]
+}
