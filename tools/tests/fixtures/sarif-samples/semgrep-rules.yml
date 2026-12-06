@@ -1,0 +1,24 @@
+rules:
+  - id: python-sql-string-concat
+    languages: [python]
+    severity: ERROR
+    message: SQL query built by string concatenation reaches execute()
+    metadata:
+      cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"]
+      category: security
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute("..." + $X, ...)
+          - pattern: |
+              $Q = "..." + $X + ...
+              ...
+              $CUR.execute($Q, ...)
+          - pattern: $CUR.execute(f"...", ...)
+  - id: python-pickle-loads
+    languages: [python]
+    severity: WARNING
+    message: pickle.loads on data that may be untrusted
+    metadata:
+      cwe: ["CWE-502: Deserialization of Untrusted Data"]
+      category: security
+    pattern: pickle.loads(...)
