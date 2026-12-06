@@ -3,61 +3,380 @@
   "$id": "https://github.com/MavProDev/claude-fortress/schemas/fortress-finding-v1.schema.json",
   "title": "FORTRESS finding (fortressFinding/v1)",
   "type": "object",
-  "required": ["schema", "id", "fingerprint", "rule_id", "title", "description", "location", "source", "verification"],
+  "required": [
+    "schema",
+    "id",
+    "fingerprint",
+    "rule_id",
+    "title",
+    "description",
+    "location",
+    "source",
+    "verification"
+  ],
   "properties": {
-    "schema": {"const": "fortressFinding/v1"},
-    "id": {"type": "string", "pattern": "^FTR-[0-9]{4,}$"},
-    "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-    "rule_id": {"type": "string", "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$", "maxLength": 128},
-    "title": {"type": "string", "minLength": 1, "maxLength": 255},
-    "description": {"type": "string", "minLength": 1},
-    "cwe": {"type": ["string", "null"], "pattern": "^CWE-[1-9][0-9]*$"},
+    "schema": {
+      "const": "fortressFinding/v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^FTR-[0-9]{4,}$"
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rule_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "maxLength": 128
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cwe": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^CWE-[1-9][0-9]*$"
+    },
     "location": {
       "type": "object",
-      "required": ["path", "start_line", "snippet"],
+      "required": [
+        "path",
+        "start_line",
+        "snippet"
+      ],
       "properties": {
-        "path": {"type": "string", "minLength": 1},
-        "start_line": {"type": "integer", "minimum": 1},
-        "end_line": {"type": "integer", "minimum": 1},
-        "occurrence": {"type": "integer", "minimum": 0, "description": "0-based index among identical snippets in the file; part of the fingerprint"},
-        "snippet": {"type": "string", "minLength": 1}
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurrence": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "0-based index among identical snippets in the file; part of the fingerprint"
+        },
+        "snippet": {
+          "type": "string",
+          "minLength": 1
+        }
       },
       "additionalProperties": false
     },
     "source": {
       "type": "object",
-      "required": ["tool"],
+      "required": [
+        "tool"
+      ],
       "properties": {
-        "tool": {"type": "string", "minLength": 1},
-        "tool_version": {"type": ["string", "null"]},
-        "external_id": {"type": ["string", "null"]}
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "external_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "verification": {
       "type": "object",
-      "required": ["verdict", "confidence", "rationale"],
+      "required": [
+        "verdict",
+        "confidence",
+        "rationale"
+      ],
       "properties": {
-        "verdict": {"enum": ["confirmed", "needs-review", "rejected", "unverified"]},
-        "confidence": {"enum": ["high", "medium", "low"]},
-        "rationale": {"type": "string"},
-        "verifier": {"type": ["string", "null"]}
+        "verdict": {
+          "enum": [
+            "confirmed",
+            "needs-review",
+            "rejected",
+            "unverified"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
       "additionalProperties": false
     },
     "scores": {
       "type": "object",
       "properties": {
-        "cvss": {"type": ["object", "null"]},
-        "aivss": {"type": ["object", "null"]}
+        "cvss": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/cvss"
+            }
+          ]
+        },
+        "aivss": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/aivss"
+            }
+          ]
+        }
       },
       "additionalProperties": false
     },
-    "mappings": {"type": "object"},
-    "remediation": {"type": ["string", "null"]},
-    "re_run_status": {"enum": ["new", "re-confirmed", "not-re-confirmed", "fixed"]},
-    "first_seen": {"type": "string"},
-    "last_seen": {"type": "string"}
+    "mappings": {
+      "type": "object"
+    },
+    "remediation": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "re_run_status": {
+      "enum": [
+        "new",
+        "re-confirmed",
+        "not-re-confirmed",
+        "fixed"
+      ]
+    },
+    "first_seen": {
+      "type": "string"
+    },
+    "last_seen": {
+      "type": "string"
+    }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "cvss": {
+      "type": "object",
+      "description": "Output of scripts/cvss4.py score(); validation recomputes it from the vector.",
+      "required": [
+        "vector",
+        "version",
+        "score",
+        "severity",
+        "nomenclature"
+      ],
+      "properties": {
+        "vector": {
+          "type": "string",
+          "pattern": "^CVSS:4\\.0/"
+        },
+        "version": {
+          "const": "4.0"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "severity": {
+          "enum": [
+            "None",
+            "Low",
+            "Medium",
+            "High",
+            "Critical"
+          ]
+        },
+        "nomenclature": {
+          "enum": [
+            "CVSS-B",
+            "CVSS-BT",
+            "CVSS-BE",
+            "CVSS-BTE"
+          ]
+        },
+        "calculator": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "aivss": {
+      "type": "object",
+      "description": "Output of scripts/aivss.py assess(); validation recomputes it from the vectors.",
+      "required": [
+        "spec",
+        "aivss_table",
+        "agentic_applicability",
+        "cvss_vector",
+        "cvss_score",
+        "aivss_vector",
+        "agentic_effect_class",
+        "agentic_effect_class_min",
+        "agentic_effect_class_max",
+        "provisional",
+        "x_metrics",
+        "reassess_by",
+        "aivss_u",
+        "aivss",
+        "aivss_min",
+        "aivss_max",
+        "values_assigned_by",
+        "human_confirmed"
+      ],
+      "properties": {
+        "spec": {
+          "type": "string"
+        },
+        "aivss_table": {
+          "type": "string"
+        },
+        "agentic_applicability": {
+          "const": true
+        },
+        "cvss_vector": {
+          "type": "string",
+          "pattern": "^CVSS:4\\.0/"
+        },
+        "cvss_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "cvss_nomenclature": {
+          "type": "string"
+        },
+        "cvss_band": {
+          "type": "string"
+        },
+        "aivss_vector": {
+          "type": "string",
+          "pattern": "^AIVSS:1\\.0/"
+        },
+        "metrics": {
+          "type": "object"
+        },
+        "agentic_effect_class": {
+          "enum": [
+            "A0",
+            "AX",
+            "A1",
+            "A2"
+          ]
+        },
+        "agentic_effect_class_min": {
+          "enum": [
+            "A0",
+            "AX",
+            "A1",
+            "A2"
+          ]
+        },
+        "agentic_effect_class_max": {
+          "enum": [
+            "A0",
+            "AX",
+            "A1",
+            "A2"
+          ]
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "x_metrics": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "LC",
+              "CP",
+              "AP",
+              "RH"
+            ]
+          }
+        },
+        "reassess_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "aivss_u": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10
+        },
+        "aivss": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "aivss_min": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "aivss_max": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "values_assigned_by": {
+          "enum": [
+            "model",
+            "human"
+          ]
+        },
+        "human_confirmed": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
 }

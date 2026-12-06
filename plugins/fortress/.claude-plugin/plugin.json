@@ -2,7 +2,7 @@
   "name": "fortress",
   "displayName": "FORTRESS",
   "version": "2.0.0-alpha.1",
-  "description": "Security review with independently verified findings, script-computed CVSS 4.0 / AIVSS scores, and standards-traceable compliance evidence.",
+  "description": "Development build of FORTRESS 2.0 (not functional yet). Planned: AI-assisted security review with script-computed scores and standards-traceable evidence.",
   "author": {
     "name": "MavProDev",
     "url": "https://github.com/MavProDev"

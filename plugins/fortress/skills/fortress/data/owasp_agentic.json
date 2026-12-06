@@ -12,10 +12,11 @@
   "ASI10": "Rogue Agents"
  },
  "provenance": {
+  "content_sha256": "0f3581423d09ef3172c0b3c4d796aa24684b4d386e1fb92db384a3467fada34e",
   "fetched": "2026-12-06",
   "generator": "scripts/refresh_data.py owasp_agentic",
   "license": "CC BY-SA 4.0",
-  "note": "HTML page; hash changes with page chrome even when the list doesn't",
+  "note": "HTML page; sha256 changes with page chrome even when the list doesn't. content_sha256 hashes the extracted list and is reproducible (audit B-6)",
   "refresh_days": 400,
   "sha256": "c7d2ed6886ddb94ccc026a2e6a861c2ddc25eb86e63eb0b295d507c098361f28",
   "source_title": "OWASP Top 10 for Agentic Applications for 2026",

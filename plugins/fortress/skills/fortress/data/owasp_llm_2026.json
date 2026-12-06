@@ -12,10 +12,11 @@
   "LLM10:2026": "Improper Output Handling"
  },
  "provenance": {
+  "content_sha256": "974b8cd3e70db052b0001a085d88f5d67fc5f4818e9ca3c1447a3a81a8005678",
   "fetched": "2026-12-06",
   "generator": "scripts/refresh_data.py owasp_llm_2026",
   "license": "CC BY-SA 4.0",
-  "note": "HTML page; hash changes with page chrome even when the list doesn't",
+  "note": "HTML page; sha256 changes with page chrome even when the list doesn't. content_sha256 hashes the extracted list and is reproducible (audit B-6)",
   "refresh_days": 400,
   "sha256": "ab410150ce2748e793db4d22179a2747491d7f0c95db6e7dd043f0433886483e",
   "source_title": "OWASP Top 10 for LLM Applications 2026",

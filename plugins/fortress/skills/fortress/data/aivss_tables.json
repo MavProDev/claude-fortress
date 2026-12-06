@@ -8,6 +8,7 @@
   "license": "OWASP project content (PDF not redistributed here)",
   "refresh_days": 31,
   "generator": "manual: transcribed from §6.6 and Tables 5-6; tools/tests/test_data_pack.py checks scripts/aivss.py uses these exact values",
+  "artifact_note": "sha256 is of the owner-supplied PDF export of the Google Doc (exported by the owner, received 2026-12-06). The live Doc can change and its export cannot be re-fetched by this project's tooling, so the hash identifies the reviewed copy rather than offering a re-download check (audit B-6).",
   "note": "Label as 'AIVSS v1.0 (Release Candidate)' until OWASP announces a final release. Tables 5 and 6 are policy settings pending expert calibration (§1)."
  },
  "effect_class_ladder": [

@@ -9855,7 +9855,7 @@
   "release_date": "2026-10-28",
   "sha256": "bcda44c9abf61ff977f50c3c6649eea5a97a7b0626b0396c2c3ec4bfb973a3dc",
   "source_title": "CWE List (XML)",
-  "source_url": "https://cwe.mitre.org/data/xml/cwec_latest.xml.zip",
+  "source_url": "https://cwe.mitre.org/data/xml/cwec_v5.0.xml.zip",
   "version": "5.0"
  }
 }
