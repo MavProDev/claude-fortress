@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""FORTRESS repository lint (CI gate for done-criteria D1, D2 and D4-provenance).
+
+Checks, with stable error codes:
+  SKILL_FM     SKILL.md has no parseable YAML frontmatter
+  SKILL_KEY    frontmatter key outside the Agent Skills spec, or a bad value
+  SKILL_NAME   name breaks the spec (charset, length, hyphens, reserved word, dir match)
+  SKILL_DESC   description missing, over 1,024 chars, or contains XML tags
+  SKILL_LINES  SKILL.md longer than 500 lines
+  AGENT_FM     plugin subagent file missing name/description, or name has ':'
+  VOLATILE     hardcoded volatile fact (CVE/GHSA IDs, prices, model IDs and version
+               names, calendar dates, "as of", "N% of" statistics)
+  LINK         relative Markdown link that doesn't resolve inside its plugin
+  JSON         JSON file that doesn't parse
+  MANIFEST     marketplace/plugin manifest inconsistency
+  PROVENANCE   data/ file without valid provenance block
+  STALE        (warning) data/ file older than its refresh_days
+
+Sources for the rules (fetched 2026-12; see audit/evidence/A1-claude-ci-models.md):
+  agentskills.io/specification: name <=64, lowercase/digits/hyphens, no leading,
+  trailing or consecutive hyphens, matches parent dir; description 1..1024;
+  compatibility <=500; allowed keys name, description, license, compatibility,
+  metadata, allowed-tools. platform.claude.com best practices: no XML tags,
+  reserved words "anthropic"/"claude", SKILL.md body under 500 lines.
+
+The legacy root SKILL.md (v1) is frozen and deliberately not linted.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from pathlib import Path
+from typing import List, Optional
+from urllib.parse import unquote
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover - CI installs it
+    sys.exit("fortress_lint needs PyYAML: pip install -r tools/requirements.txt")
+
+SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+RESERVED_NAME_WORDS = {"anthropic", "claude"}
+NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+XML_TAG_RE = re.compile(r"</?[A-Za-z][^>]*>")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+MAX_SKILL_LINES = 500
+MAX_DESC = 1024
+MAX_COMPAT = 500
+
+_MONTH = (r"(Jan(uary)?|Feb(ruary)?|Mar(ch)?|Apr(il)?|May|June?|July?|Aug(ust)?|"
+          r"Sep(t(ember)?)?|Oct(ober)?|Nov(ember)?|Dec(ember)?)")
+
+# Volatile facts that go stale and must come from live lookups or data/ instead.
+VOLATILE_PATTERNS = [
+    ("CVE ID (use live OSV/NVD lookups)", re.compile(r"\bCVE-\d{4}-\d{4,}\b")),
+    ("GHSA ID (use live lookups)", re.compile(r"\bGHSA(-[a-z0-9]{4}){3}\b")),
+    ("price", re.compile(r"\$\s?\d+(\.\d+)?\s*(/|per)\s*(1?M\b|million|MTok|1K|thousand)", re.I)),
+    ("dated model snapshot ID", re.compile(r"\bclaude-[a-z0-9.-]*-20\d{6}\b")),
+    ("'as of <date>' claim", re.compile(
+        r"\bas of\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}\b|\bas of\s+(19|20)\d{2}\b", re.I)),
+    # Audit C-02: the legacy skill's stale facts were mostly dated events, deadlines,
+    # vendor model versions and market statistics, none of which the first patterns caught.
+    ("model ID (use the platform's current model list)", re.compile(
+        r"\bclaude-(opus|sonnet|haiku|instant|fable)\b[a-z0-9.-]*|\bclaude-\d[a-z0-9.-]*", re.I)),
+    ("vendor model version name", re.compile(
+        r"\b(Opus|Sonnet|Haiku|Fable|Gemini|Llama|Mistral)\s+\d+(\.\d+)*\b|\bGPT-\d+(\.\d+)*\b|\bo[1-9]-(mini|pro)\b")),
+    ("calendar date (dated events and deadlines go stale)", re.compile(
+        r"\b" + _MONTH + r"\.?\s+\d{1,2}(st|nd|rd|th)?,?\s+(19|20)\d{2}\b"
+        r"|\b\d{1,2}\s+" + _MONTH + r"\.?,?\s+(19|20)\d{2}\b"
+        r"|\b" + _MONTH + r"\.?\s+(19|20)\d{2}\b")),
+    ("'N% of' statistic (cite data/ or a live source)", re.compile(r"\b\d+(\.\d+)?\s?%\s+of\b", re.I)),
+]
+ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*--\s*(\S.*?)\s*-->")
+ALLOW_NO_REASON_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*-->")
+
+# Inline links and images ([t](x), ![alt](x)) plus reference definitions ([ref]: x). Audit A13.
+LINK_RE = re.compile(r"!?\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
+REF_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s+[\"'(].*)?$")
+PROVENANCE_FIELDS = {
+    "source_url": str, "source_title": str, "version": str, "fetched": str,
+    "sha256": str, "license": str, "refresh_days": int, "generator": str,
+}
+
+
+@dataclass
+class Issue:
+    code: str
+    path: str
+    msg: str
+    line: Optional[int] = None
+
+    def __str__(self):
+        loc = f"{self.path}:{self.line}" if self.line else self.path
+        return f"{self.code} {loc}: {self.msg}"
+
+
+@dataclass
+class Result:
+    errors: List[Issue] = field(default_factory=list)
+    warnings: List[Issue] = field(default_factory=list)
+
+
+def rel(root: Path, p: Path) -> str:
+    return p.relative_to(root).as_posix()
+
+
+def split_frontmatter(text: str):
+    """Return (frontmatter_dict, error_message). Frontmatter must open on line 1."""
+    if not text.startswith("---\n") and not text.startswith("---\r\n"):
+        return None, "file must start with '---' frontmatter"
+    lines = text.splitlines()
+    for i in range(1, len(lines)):
+        if lines[i].strip() == "---":
+            try:
+                data = yaml.safe_load("\n".join(lines[1:i])) or {}
+            except yaml.YAMLError as e:
+                return None, f"frontmatter is not valid YAML: {e}"
+            if not isinstance(data, dict):
+                return None, "frontmatter must be a mapping"
+            return data, None
+    return None, "frontmatter is not closed with '---'"
+
+
+def check_skill(root: Path, path: Path, res: Result):
+    r = rel(root, path)
+    text = path.read_text(encoding="utf-8")
+    n_lines = len(text.splitlines())
+    if n_lines > MAX_SKILL_LINES:
+        res.errors.append(Issue("SKILL_LINES", r, f"{n_lines} lines > {MAX_SKILL_LINES}"))
+    fm, err = split_frontmatter(text)
+    if err:
+        res.errors.append(Issue("SKILL_FM", r, err))
+        return
+    for k in fm:
+        if k not in SPEC_KEYS:
+            res.errors.append(Issue("SKILL_KEY", r, f"key '{k}' is not in the Agent Skills spec"))
+    comp = fm.get("compatibility")
+    if comp is not None and (not isinstance(comp, str) or len(comp) > MAX_COMPAT):
+        res.errors.append(Issue("SKILL_KEY", r, "compatibility must be a string <= 500 chars"))
+    meta = fm.get("metadata")
+    if meta is not None and not isinstance(meta, dict):
+        res.errors.append(Issue("SKILL_KEY", r, "metadata must be a mapping"))
+    at = fm.get("allowed-tools")
+    if at is not None and not isinstance(at, str):
+        res.errors.append(Issue("SKILL_KEY", r, "allowed-tools must be a space-separated string"))
+
+    name = fm.get("name")
+    if not isinstance(name, str) or not name:
+        res.errors.append(Issue("SKILL_NAME", r, "name is required"))
+    else:
+        if len(name) > 64 or not NAME_RE.match(name):
+            res.errors.append(Issue("SKILL_NAME", r,
+                                    f"name '{name}' must be <=64 chars of a-z, 0-9 and single inner hyphens"))
+        # Substring match (audit A26): the cited rule says only "no reserved words",
+        # so the conservative reading also rejects e.g. "claudefortress".
+        if any(w in name for w in RESERVED_NAME_WORDS):
+            res.errors.append(Issue("SKILL_NAME", r, f"name '{name}' contains a reserved word"))
+        if name != path.parent.name:
+            res.errors.append(Issue("SKILL_NAME", r,
+                                    f"name '{name}' must match directory '{path.parent.name}'"))
+
+    desc = fm.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        res.errors.append(Issue("SKILL_DESC", r, "description is required"))
+    else:
+        if len(desc) > MAX_DESC:
+            res.errors.append(Issue("SKILL_DESC", r, f"description is {len(desc)} chars > {MAX_DESC}"))
+        if XML_TAG_RE.search(desc):
+            res.errors.append(Issue("SKILL_DESC", r, "description must not contain XML tags"))
+
+
+def check_agent(root: Path, path: Path, res: Result):
+    r = rel(root, path)
+    fm, err = split_frontmatter(path.read_text(encoding="utf-8"))
+    if err:
+        res.errors.append(Issue("AGENT_FM", r, err))
+        return
+    name, desc = fm.get("name"), fm.get("description")
+    if not isinstance(name, str) or not name or len(name) > 256 or ":" in name:
+        res.errors.append(Issue("AGENT_FM", r, "name is required, <=256 chars, no ':'"))
+    if not isinstance(desc, str) or not desc.strip():
+        res.errors.append(Issue("AGENT_FM", r, "description is required"))
+
+
+FENCE_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
+def iter_lines_outside_fences(text: str):
+    """Yield (line_no, line, in_fence). A fence closes only on the same marker
+    character with at least the opening length (CommonMark), so ``` inside a
+    ~~~ block doesn't end it (audit A13)."""
+    fence = None
+    for i, line in enumerate(text.splitlines(), 1):
+        m = FENCE_RE.match(line)
+        if m:
+            mark = m.group(1)
+            if fence is None:
+                fence = mark
+                continue
+            if mark[0] == fence[0] and len(mark) >= len(fence) and not line.strip()[len(mark):].strip():
+                fence = None
+                continue
+        yield i, line, fence is not None
+
+
+def check_volatile(root: Path, path: Path, res: Result):
+    r = rel(root, path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines, 1):
+        hits = [label for label, rx in VOLATILE_PATTERNS if rx.search(line)]
+        if not hits:
+            continue
+        prev = lines[i - 2] if i >= 2 else ""
+        if ALLOW_RE.search(line) or ALLOW_RE.search(prev):
+            continue
+        hint = " (allow comment needs '-- reason')" if ALLOW_NO_REASON_RE.search(line + prev) else ""
+        res.errors.append(Issue("VOLATILE", r, f"{', '.join(hits)}{hint}", i))
+
+
+def check_links(root: Path, path: Path, boundary: Path, res: Result):
+    r = rel(root, path)
+    text = path.read_text(encoding="utf-8")
+    for i, line, in_fence in iter_lines_outside_fences(text):
+        if in_fence:
+            continue
+        line = re.sub(r"`[^`]*`", "", line)  # ignore inline code
+        targets = LINK_RE.findall(line)
+        m = REF_DEF_RE.match(line)
+        if m:
+            targets.append(m.group(1))
+        for target in targets:
+            if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("#"):
+                continue
+            t = unquote(target.split("#", 1)[0].split("?", 1)[0])
+            if not t:
+                continue
+            dest = (path.parent / t).resolve()
+            try:
+                dest.relative_to(boundary.resolve())
+            except ValueError:
+                res.errors.append(Issue("LINK", r, f"link '{target}' leaves {rel(root, boundary)}", i))
+                continue
+            if not dest.exists():
+                res.errors.append(Issue("LINK", r, f"link '{target}' does not resolve", i))
+
+
+def load_json(root: Path, path: Path, res: Result):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        res.errors.append(Issue("JSON", rel(root, path), f"invalid JSON: {e}"))
+        return None
+
+
+def check_manifests(root: Path, res: Result, parsed: dict):
+    mp_path = root / ".claude-plugin" / "marketplace.json"
+    mp = parsed.get(mp_path)
+    if mp_path.exists() and mp is not None:
+        r = rel(root, mp_path)
+        is_obj = isinstance(mp, dict)
+        if not is_obj:
+            res.errors.append(Issue("MANIFEST", r, "marketplace.json must be a JSON object"))
+            mp = {}
+        for k in ("name", "owner", "plugins"):
+            if is_obj and k not in mp:
+                res.errors.append(Issue("MANIFEST", r, f"marketplace.json missing '{k}'"))
+        plugins = mp.get("plugins", []) or []
+        if not isinstance(plugins, list):
+            res.errors.append(Issue("MANIFEST", r, "'plugins' must be a list"))
+            plugins = []
+        for entry in plugins:
+            if not isinstance(entry, dict):
+                res.errors.append(Issue("MANIFEST", r, f"plugin entry {entry!r} must be an object"))
+                continue
+            src = entry.get("source")
+            if isinstance(src, str):
+                if ".." in src or not src.startswith("./"):
+                    res.errors.append(Issue("MANIFEST", r, f"source '{src}' must be ./relative without '..'"))
+                    continue
+                pdir = root / src
+                if not pdir.is_dir():
+                    res.errors.append(Issue("MANIFEST", r, f"source '{src}' does not exist"))
+                    continue
+                pj_path = pdir / ".claude-plugin" / "plugin.json"
+                if not pj_path.is_file():
+                    res.errors.append(Issue("MANIFEST", r, f"source '{src}' has no .claude-plugin/plugin.json"))
+                    continue
+                if pj_path in parsed:
+                    pj = parsed[pj_path]
+                else:  # plugin outside plugins/: parse it here so its checks still run
+                    pj = parsed[pj_path] = load_json(root, pj_path, res)
+                if not isinstance(pj, dict):
+                    continue  # unparseable or non-object: reported by the plugin.json loop below
+                if pj and "version" in entry and pj.get("version") != entry["version"]:
+                    res.errors.append(Issue("MANIFEST", r,
+                                            f"entry version {entry['version']} != plugin.json {pj.get('version')}"))
+                if pj and pj.get("name") != entry.get("name"):
+                    res.errors.append(Issue("MANIFEST", r, "entry name differs from plugin.json name"))
+    for p, data in parsed.items():
+        if p.name == "plugin.json" and p.parent.name == ".claude-plugin" and data is not None:
+            if not isinstance(data, dict):
+                res.errors.append(Issue("MANIFEST", rel(root, p), "plugin.json must be a JSON object"))
+                continue
+            r = rel(root, p)
+            if not data.get("name"):
+                res.errors.append(Issue("MANIFEST", r, "plugin.json needs 'name'"))
+            v = data.get("version")
+            if v is not None and not (isinstance(v, str) and SEMVER_RE.match(v)):
+                res.errors.append(Issue("MANIFEST", r, f"version '{v}' is not semver"))
+
+
+def check_provenance(root: Path, path: Path, data, today: date, res: Result):
+    r = rel(root, path)
+    prov = data.get("provenance") if isinstance(data, dict) else None
+    if not isinstance(prov, dict):
+        res.errors.append(Issue("PROVENANCE", r, "top-level 'provenance' object required"))
+        return
+    for k, typ in PROVENANCE_FIELDS.items():
+        if not isinstance(prov.get(k), typ) or (typ is str and not prov[k].strip()):
+            res.errors.append(Issue("PROVENANCE", r, f"provenance.{k} must be a non-empty {typ.__name__}"))
+    url = prov.get("source_url")
+    if isinstance(url, str) and not url.startswith("https://"):
+        res.errors.append(Issue("PROVENANCE", r, "source_url must be https"))
+    sha = prov.get("sha256")
+    if isinstance(sha, str) and not SHA256_RE.match(sha):
+        res.errors.append(Issue("PROVENANCE", r, "sha256 must be 64 lowercase hex chars"))
+    fetched = prov.get("fetched")
+    if isinstance(fetched, str):
+        try:
+            d = datetime.strptime(fetched, "%Y-%m-%d").date()
+        except ValueError:
+            res.errors.append(Issue("PROVENANCE", r, "fetched must be YYYY-MM-DD"))
+            return
+        if d > today:
+            res.errors.append(Issue("PROVENANCE", r, f"fetched {fetched} is in the future"))
+        rd = prov.get("refresh_days")
+        if isinstance(rd, int) and (today - d).days > rd:
+            res.warnings.append(Issue("STALE", r, f"fetched {fetched}, older than refresh_days={rd}"))
+
+
+def lint(root: Path, today: Optional[date] = None) -> Result:
+    today = today or date.today()
+    root = root.resolve()
+    res = Result()
+    plugins_dir = root / "plugins"
+
+    json_files = sorted(set((root / ".claude-plugin").glob("*.json")) | set(plugins_dir.rglob("*.json")))
+    parsed = {p: load_json(root, p, res) for p in json_files}
+    check_manifests(root, res, parsed)
+
+    for skill in sorted(plugins_dir.glob("*/skills/*/SKILL.md")):
+        check_skill(root, skill, res)
+    for agent in sorted(plugins_dir.glob("*/agents/**/*.md")):
+        check_agent(root, agent, res)
+
+    for md in sorted(plugins_dir.rglob("*.md")):
+        parts = md.relative_to(plugins_dir).parts
+        boundary = plugins_dir / parts[0]
+        check_links(root, md, boundary, res)
+        if "data" not in parts and "fixtures" not in parts:
+            check_volatile(root, md, res)
+
+    for p, data in parsed.items():
+        parts = p.relative_to(root).parts
+        if "data" in parts and "_schema" not in parts and data is not None and p.parts[-2] != "fixtures":
+            check_provenance(root, p, data, today, res)
+    return res
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    ap.add_argument("--today", help="override today's date (YYYY-MM-DD), for tests")
+    args = ap.parse_args(argv)
+    today = datetime.strptime(args.today, "%Y-%m-%d").date() if args.today else None
+    res = lint(Path(args.root), today)
+    for w in res.warnings:
+        print(f"warning: {w}")
+    for e in res.errors:
+        print(f"error: {e}")
+    print(f"fortress-lint: {len(res.errors)} error(s), {len(res.warnings)} warning(s)")
+    return 1 if res.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
