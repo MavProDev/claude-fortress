@@ -8,7 +8,7 @@
 |---|---|---|
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
-| 3. Upgrade plan (owner approves) | **NEXT**. All decisions C1–C9 settled | `04-PLAN.md` |
+| 3. Upgrade plan (owner approves) | **DRAFT WRITTEN 2026-12-06, awaiting owner approval** | `04-PLAN.md` |
 | 4. Rollout in reviewable PRs | NOT STARTED | PRs |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
@@ -17,12 +17,13 @@
 - `01-PHASE1-AUDIT.md`: verdict, mechanics, component scorecard, findings C1–C6 / H1–H9 / M1–M7 / L1–L4, what to keep, research agenda R1–R11
 - `02-LIMITATIONS-AND-VERIFY.md`: access limits + reachability test (A), original unverified claims (B1–B18), owner decisions **answered** (C1–C8), still-unverified items (E)
 - `03-RESEARCH.md`: Phase 2 gap matrix (finding → verified current standard → recommended change → source + date), B-claim status table, open items E1–E8, decision C8
+- `04-PLAN.md`: Phase 3 upgrade plan (architecture, outputs, done criteria D1–D8, PR sequence 1–9)
 - `evidence/`: raw research notes with verbatim quotes for every fact (the record behind `03-RESEARCH.md`)
 
 ## How to resume in a new session
 Paste this as the first message in a new Claude Code session on this repo:
 
-> Continue the FORTRESS overhaul. Run `git fetch origin fortress-overhaul && git checkout fortress-overhaul`. Read `audit/00-HANDOFF.md`, `audit/01-PHASE1-AUDIT.md`, `audit/02-LIMITATIONS-AND-VERIFY.md` and `audit/03-RESEARCH.md` in full before doing anything. Then write Phase 3, `audit/04-PLAN.md`: an upgrade plan built on owner decisions C1–C8 and the gap matrix, split into reviewable PRs, with the evaluation harness (R9/H9) early. Pause for owner approval before touching `SKILL.md` or `README.md`. Do not rely on training data for any standard, ID, date or CVE; verify from primary sources or ask me.
+> Continue the FORTRESS overhaul. Run `git fetch origin fortress-overhaul && git checkout fortress-overhaul`. Read `audit/00-HANDOFF.md`, `audit/01-PHASE1-AUDIT.md`, `audit/02-LIMITATIONS-AND-VERIFY.md` and `audit/03-RESEARCH.md` in full before doing anything. Also read `audit/04-PLAN.md`. If the owner has approved it, start Phase 4 with PR 1 from the plan; otherwise apply the owner's requested changes to the plan first. Do not rely on training data for any standard, ID, date or CVE; verify from primary sources or ask me.
 
 ## Network status
 - 2026-12-06 (Phase 2 session): the "allow all sites" change had **not** applied to this environment ("ReelDad + Claude 🤖": limited network, empty allowlist). With owner approval, 80 exact hosts were added in 4 batches (standards bodies, NIST, MITRE, OWASP, EU, DoD, vendor docs, OSCAL/FedRAMP/RFC). Still blocked site-side for automated clients: nvd.nist.gov (use services.nvd.nist.gov), dl.dod.cyber.mil, www.cisa.gov, www.iso.org, dodcio.defense.gov, standards.cencenelec.eu; api.github.com is refused for repos outside this session's GitHub scope (use raw.githubusercontent.com / `git clone`). Full table in `02-LIMITATIONS-AND-VERIFY.md` §A0.

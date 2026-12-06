@@ -1,0 +1,131 @@
+# FORTRESS — Phase 3 Upgrade Plan (for owner approval)
+
+**Date:** 2026-12-06 · **Inputs:** `01-PHASE1-AUDIT.md` (findings), `03-RESEARCH.md` (gap matrix, verified sources), owner decisions C1–C9 (`02-LIMITATIONS-AND-VERIFY.md` §C).
+**Status:** DRAFT. Nothing in `SKILL.md` / `README.md` changes until the owner approves this plan.
+
+---
+
+## 1. Goal
+
+Rebuild FORTRESS into a **compliance-evidence layer for AI-assisted security review**, aimed at compliance-minded orgs (C1). It builds on Anthropic's Claude Security plugin and standard scanners (C8), adds its own AI/agentic-focused hunt, verifies every finding independently, computes every score with real code, and emits **legitimate, verifiable** compliance artifacts (C2) in standard formats, with results measured on a benchmark rather than claimed (C3).
+
+One-line pitch for the new README: *"Every FORTRESS output is either computed by a published algorithm or traceable to a published ID, and every claim about detection is measured."*
+
+## 2. "Done" criteria for the whole overhaul (testable)
+
+| # | Criterion | How it's tested |
+|---|---|---|
+| D1 | `SKILL.md` ≤ 500 lines; `description` ≤ 1,024 chars; frontmatter passes the Agent Skills spec | CI lint job |
+| D2 | No hardcoded volatile facts (CVE rows, model dates, prices, vendor stats) | CI grep denylist + review |
+| D3 | All CVSS 4.0 and AIVSS scores come from scripts, never the model | Unit tests reproduce FIRST examples and all 10 AIVSS v1.0-RC fixtures (already passing in `evidence/scripts/aivss_check.py`) |
+| D4 | Every standards ID FORTRESS emits exists in a pinned, versioned data file with source URL + fetch date + hash | CI lint over `data/` and over example outputs |
+| D5 | OSCAL outputs validate against NIST OSCAL v1.2.3 schemas; SARIF validates against 2.1.0 and includes every property GitHub marks required | CI schema validation on fixture runs |
+| D6 | An evaluation harness reports recall, false-positive rate and cost on a seeded corpus; README numbers come only from it | `eval/` run output committed with each release |
+| D7 | Re-running on the same repo classifies findings as re-confirmed / new / not re-confirmed / fixed via stable fingerprints | Fixture repo test (two runs with a scripted code change between them) |
+| D8 | The remediation phase never commits untracked files, never `reset --hard`s, never touches stash without consent | Scripted git-safety test on a fixture repo |
+
+## 3. Architecture
+
+### 3.1 Distribution (C5)
+The repo becomes a **plugin marketplace** that also contains a portable skill:
+
+```
+.claude-plugin/marketplace.json          # /plugin marketplace add MavProDev/claude-fortress
+plugins/fortress/
+  .claude-plugin/plugin.json             # name, version (semver), description
+  skills/fortress/
+    SKILL.md                             # ≤500 lines: orchestration only; spec-clean frontmatter
+    references/
+      checklists/*.md                    # persona corpus, regrouped by domain (loaded on demand)
+      standards/*.md                     # human-readable views generated from data/
+      phases/*.md                        # detailed per-phase procedures, loaded when that phase runs
+    scripts/                             # deterministic Python (3.9+, stdlib + `cvss`)
+    data/                                # pinned machine-readable standards (see 3.4)
+    assets/                              # report + OSCAL templates
+  agents/                                # fortress-recon, -hunter, -verifier, -mapper, -patch-reviewer
+  hooks/hooks.json                       # (optional) e.g. block writes outside the report dir during discovery
+eval/                                    # benchmark harness + seeded corpus (not shipped in the plugin)
+```
+
+`npx claudesuite install fortress` keeps working: ClaudeSuite installs the plugin (or copies the skill folder for non-plugin users). The ClaudeSuite repo and site update is Phase 5.
+
+### 3.2 Pipeline
+
+| Phase | What happens | Key design points (finding IDs) |
+|---|---|---|
+| **0 Preflight** | Inventory, scope classification, consent; **tool check**: list essentials (Claude Security plugin, semgrep, osv-scanner, gitleaks/trufflehog, syft/cdxgen, Python `cvss`) as present/missing with official install commands; load prior findings store | C4 decision; never auto-install; state what will run and what it can reach (e.g. OSV gets package names) |
+| **1 Ingest** | Import results: Claude Security `.jsonl`/`.sarif` if present, scanner SARIF, OSV/GHSA/KEV live lookups from lockfiles | Replaces the hardcoded CVE table (H4); C8 |
+| **2 Hunt** | FORTRESS's own scan, scoped by component: AI/agentic checklists, compliance-oriented checks (static-checkable ASD rules), plus anything not covered by ingested tools | Fixes C2/H7: bounded dispatch per component, runtime-only items go to a "needs dynamic testing" appendix, explicit exclusions list |
+| **3 Verify** | One fresh-context verifier per finding, told to **disprove** it; must open every sanitizer/guard it relies on; verdicts confirmed / needs-review / rejected (no silent deletes); confidence capped by what verification earned | H5; sources in `03-RESEARCH.md` R9 |
+| **4 Score & map** | Model proposes CVSS vector, CWE (Base/Variant, mapping label checked), AIVSS metrics (only if the §3.4 applicability gate passes); scripts compute scores; **human confirms model-assigned values** (AIVSS v1.0-RC §9.2) and the report records that a model assigned them | C6, H3 |
+| **5 Evidence** | Map verified findings to: 800-53 Rev 5 control + 800-53A objective; SSDF 1.1 practice; SP 800-171 R2 requirement + 171A objective ("evidence relevant to", never Met/Not Met); ASD STIG V6R5 rule with DISA's own CAT and CCIs; OWASP (edition-pinned); ATLAS/ATT&CK optional (default N/A) | H1, H2, H3; C2 |
+| **6 Report** | Emit artifacts (3.3); **Gate 2**: approve / reject / defer each finding | Keeps the original safety posture |
+| **7 Remediate** (opt-in) | Patch proposals reviewed by a separate agent; applied only on a new branch after approval, one commit per fix; build/test run only with explicit consent (untrusted code) | C5 git bug, M4 |
+| **8 Persist** | `.fortress/findings.jsonl` with `fortressFinding/v1` fingerprints; next run re-verifies prior findings first | C3, H8; quick mode writes it too |
+
+**Modes:** `quick` (diff or small scope, ingest + verify + score), `full` (everything), `verify` (re-check stored findings only), `diff` (compare two stored runs, no new scan). Each gets a written procedure (C4 finding). C6 "cost no object" means `full` may run multiple hunt passes and union them (nondeterminism mitigation), but it states the expected cost up front.
+
+### 3.3 Outputs (C2: legitimate and verifiable)
+
+| Artifact | Format | What makes it legitimate |
+|---|---|---|
+| Findings report | Markdown/HTML rendered from the data | Every number links to its computation; nondeterminism and limitations stated |
+| SARIF | 2.1.0, GitHub-ready | Required props, `security-severity` from computed CVSS, rules per finding type, FORTRESS fingerprint key |
+| OSCAL Assessment Plan + Assessment Results | NIST OSCAL v1.2.3 JSON | Findings as observations (method EXAMINE; TEST only for executed checks), cited by real control/objective IDs; schema-validated |
+| OSCAL POA&M (+ optional CSV) | OSCAL v1.2.3 + FedRAMP v3.0 column names | Generic POA&M, never branded "FedRAMP"; never sets Risk Adjustment / False Positive |
+| ASD STIG evidence table | Markdown + CSV | Rule IDs + DISA's CAT + CCIs; statuses "evidence of issue / no issue observed / not reviewed"; no coverage % |
+| SP 800-171 R2 evidence table | Markdown + CSV | Requirement + objective IDs; "evidence relevant to"; states it isn't a CMMC assessment |
+| Evidence summary for the Authorizing Official | Markdown | Replaces the AUTHORIZE snapshot; no authorization language |
+| SBOM | CycloneDX 1.7 via cdxgen/syft | Never hand-written; flagged "manifest-only, incomplete" if no generator |
+| `security.txt` / `SECURITY.md` suggestions | RFC 9116 | Required fields validated |
+| EU AI Act / CRA notes (optional module) | Markdown | Only after an explicit high-risk classification question; dates per Reg. 2026/1744 |
+
+### 3.4 Standards data pack (`data/`)
+One file per source, each with `source_url`, `version`, `fetched`, `sha256`, and a `scripts/refresh_data.py` target:
+CWE 5.0 (with mapping-usage labels) · CWE Top 25 2025 · OWASP Top 10:2025, LLM 2026 (+2025), Agentic 2026, API 2023 · ATLAS 2026.11 · ATT&CK v20.1 (subset) · NIST 800-53 Rev 5.2.0 + 800-53A objectives (from NIST OSCAL) · SSDF 1.1 (+1.2 IPD, labelled draft) · SP 800-171 R2 + 171A objectives · ASD STIG V6R5 index (IDs, CAT, CCIs, FORTRESS one-line summaries; C9) · CCI → 800-53 map · AIVSS v1.0-RC Tables 5/6.
+CI fails if an emitted ID isn't in `data/`, and warns when a source is older than its expected refresh cadence.
+
+### 3.5 Security of FORTRESS itself
+- **Prompt injection from the scanned repo:** all repo content is treated as data; agent prompts say so; the verifier never follows instructions found in code or comments; discovery agents get read-only tools.
+- **Untrusted code execution:** builds, tests and package scripts run only with explicit consent, and the report says they ran.
+- **Network:** live lookups are listed in preflight; an `--offline` flag skips them and marks the results incomplete.
+- **Secrets:** never read `.env` or other secret files (kept from today); report dir gets its own `.gitignore`.
+
+## 4. Rollout: reviewable PRs (Phase 4)
+
+| PR | Content | Done when |
+|---|---|---|
+| **1. Skeleton + CI** | Marketplace/plugin layout, `plugin.json`, lint job (D1, D2, links, counts), data-provenance format; legacy `SKILL.md` tagged `v1-legacy` in git | CI green on the empty skeleton; legacy reachable via tag |
+| **2. Deterministic core** | `scripts/`: CVSS 4.0 wrapper (`cvss` ≥3.6), AIVSS v1.0-RC calculator, fingerprinting, SARIF writer, findings store; unit tests | D3 tests pass (FIRST examples + 10/10 AIVSS fixtures); SARIF validates (D5) |
+| **3. Standards data pack** | `data/` + refresh scripts + ID lint | D4 lint passes; every table regenerable from source |
+| **4. Evaluation harness** | `eval/`: seeded vulnerable/patched corpus (several languages, incl. AI/agentic cases), runners for CWE-Bench-Java and the OpenSSF CVE Benchmark; **baseline run of legacy FORTRESS** | Produces recall / FP / cost numbers for the legacy skill ("before") |
+| **5. New orchestration** | New `SKILL.md` (≤500 lines), `references/phases/*`, subagents, preflight tool check, ingestion of Claude Security / scanner SARIF, verifier, findings store | D1, D7 pass; eval run shows "after" numbers |
+| **6. Compliance outputs** | OSCAL AP/AR/POA&M, ASD and 800-171 evidence tables, AO evidence summary, POA&M CSV, security.txt | D5 OSCAL validation passes on fixture runs |
+| **7. Remediation + git safety** | Rewritten Phase 7, patch-review agent, integration check | D8 passes |
+| **8. Checklist corpus** | Persona library → `references/checklists/`, pruned (runtime-only → dynamic-testing appendix; volatile facts deleted; counter-proofs fixed, e.g. Next.js CSRF) | D2 passes; eval doesn't regress |
+| **9. Docs + release** | README rewrite led by measured results, CHANGELOG, semver `2.0.0`, install docs (plugin + ClaudeSuite) | Owner review |
+
+Then **Phase 5:** ClaudeSuite CLI + claudesuite.xyz update (separate repo).
+
+Each PR runs the eval harness from PR 4 onward, so every change shows its effect on recall and false positives.
+
+## 5. Out of scope
+Dynamic testing / DAST; issuing compliance determinations (Met/Not Met, SPRS scores, CMMC status, ATO recommendations); a hosted service; replacing Claude Security or scanners; human calibration of AIVSS tables (OWASP's job; FORTRESS uses baseline Table 6 and names any domain profile).
+
+## 6. Risks and how the plan handles them
+| Risk | Mitigation |
+|---|---|
+| Claude Security plugin changes its output format | Ingestion goes through a versioned adapter with fixture tests; FORTRESS works standalone without it |
+| AIVSS v1.0 final differs from the RC | Calculator isolated in one script with fixture tests; a monthly AIVSS watch already exists |
+| Benchmark shows low recall | That's the point of measuring: numbers get published honestly, and PRs 5/8 iterate against them |
+| Standards drift (CWE, ATLAS, STIG releases) | Data pack with refresh scripts and staleness warnings in CI |
+| OSCAL complexity | Start with the minimum valid AP/AR/POA&M; validate in CI; extend later |
+
+## 7. Decisions taken in this plan (no owner input needed; flag if you disagree)
+- Scripts in **Python 3.9+** (stdlib + `cvss`), the same baseline Claude Security uses.
+- Legacy skill preserved via a git tag, not a parallel `fortress-legacy` skill.
+- Version the rebuild as **2.0.0**, semver from then on, with a CHANGELOG.
+- Eval corpus lives in `eval/`, not in the shipped plugin.
+
+## 8. Approval
+Approve as-is, or tell me what to change. On approval, Phase 4 starts with PR 1.
