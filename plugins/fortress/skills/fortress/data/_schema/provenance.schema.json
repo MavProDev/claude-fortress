@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MavProDev/claude-fortress/plugins/fortress/skills/fortress/data/_schema/provenance.schema.json",
+  "title": "FORTRESS data-pack provenance block",
+  "type": "object",
+  "required": ["source_url", "source_title", "version", "fetched", "sha256", "license", "refresh_days", "generator"],
+  "properties": {
+    "source_url": {"type": "string", "pattern": "^https://"},
+    "source_title": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "fetched": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "license": {"type": "string", "minLength": 1},
+    "refresh_days": {"type": "integer", "minimum": 1},
+    "generator": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": true
+}

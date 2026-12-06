@@ -1,0 +1,14 @@
+{
+  "name": "fortress",
+  "displayName": "FORTRESS",
+  "version": "2.0.0-alpha.1",
+  "description": "Security review with independently verified findings, script-computed CVSS 4.0 / AIVSS scores, and standards-traceable compliance evidence.",
+  "author": {
+    "name": "MavProDev",
+    "url": "https://github.com/MavProDev"
+  },
+  "homepage": "https://github.com/MavProDev/claude-fortress",
+  "repository": "https://github.com/MavProDev/claude-fortress",
+  "license": "MIT",
+  "keywords": ["security", "compliance", "oscal", "sarif", "stig", "cvss", "aivss"]
+}
