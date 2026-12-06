@@ -41,5 +41,30 @@ class TestViews(unittest.TestCase):
             self.assertEqual([e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors], ["VIEWS"])
 
 
+
+class TestChecklists(unittest.TestCase):
+    def test_owasp_names_match_the_data_pack(self):
+        # Labels written next to an OWASP ID must be that ID's official name in the pinned edition.
+        import json
+        import re
+        names = {}
+        for f in ("owasp_top10", "owasp_api", "owasp_llm_2026", "owasp_agentic"):
+            names.update(json.loads((SKILL / "data" / f"{f}.json").read_text())["items"])
+        rx = re.compile(r"\b(A\d{2}:2025|API\d{1,2}:2023|LLM\d{2}:2026|ASI\d{2}) ([A-Z][A-Za-z &()-]+?)(?=[,;.]| and |$)")
+        checked = 0
+        for md in (SKILL / "references" / "checklists").glob("*.md"):
+            for m in rx.finditer(md.read_text()):
+                with self.subTest(file=md.name, id=m.group(1)):
+                    self.assertTrue(names[m.group(1)].startswith(m.group(2).strip()), (m.group(2), names[m.group(1)]))
+                    checked += 1
+        self.assertGreaterEqual(checked, 8)
+
+    def test_every_checklist_is_listed_in_the_readme(self):
+        d = SKILL / "references" / "checklists"
+        readme = (d / "README.md").read_text()
+        for md in d.glob("*.md"):
+            if md.name != "README.md":
+                self.assertIn(f"({md.name})", readme)
+
 if __name__ == "__main__":
     unittest.main()
