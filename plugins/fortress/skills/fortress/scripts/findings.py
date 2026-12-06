@@ -195,6 +195,13 @@ def standards_issues(f: dict):
             continue
         if r["level"] == "error":
             errs.append(f"{path}: {sid}: {r['message']}")
+        elif r.get("type") == "disa-asd-stig" and \
+                (r.get("data") or {}).get("static_review_status") != "reviewed":
+            # Audit C-19 / PR5 P3: a STIG rule's static-review classification is FORTRESS's own draft
+            # until a person marks it `reviewed`; until then no finding may cite the rule as evidence.
+            status = (r.get("data") or {}).get("static_review_status") or "missing"
+            errs.append(f"{path}: {sid}: static_review_status is '{status}', not 'reviewed'; "
+                        "a STIG rule can be cited only after a person reviews it")
         elif r["level"] == "warn":
             warns.append(f"{path}: {sid}: {r['message']}")
     return errs, warns
