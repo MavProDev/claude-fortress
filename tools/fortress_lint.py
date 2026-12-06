@@ -15,6 +15,7 @@ Checks, with stable error codes:
   MANIFEST     marketplace/plugin manifest inconsistency
   PROVENANCE   data/ file without valid provenance block
   STALE        (warning) data/ file older than its refresh_days
+  VIEWS        references/standards/*.md differ from a fresh `scripts/render_views.py` render
   STD_ID       standards ID in shipped Markdown/examples that the data pack rejects (D4);
                IDs the data pack only warns about are reported as warnings
 
@@ -358,11 +359,27 @@ def _standards_module(skill_dir: Path):
     return mod
 
 
+def check_views(root: Path, skill_dir: Path, res: Result):
+    mod_path = skill_dir / "scripts" / "render_views.py"
+    if not mod_path.exists():
+        return
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_views_{abs(hash(str(skill_dir)))}", mod_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name in mod.stale(skill_dir / "references" / "standards"):
+        res.errors.append(Issue("VIEWS", rel(root, skill_dir / "references" / "standards" / name),
+                                "out of date or missing; run scripts/render_views.py"))
+
+
 def check_std_ids(root: Path, skill_dir: Path, res: Result):
     std = _standards_module(skill_dir)
     if std is None:
         return
-    targets = [p for p in skill_dir.rglob("*.md") if "data" not in p.relative_to(skill_dir).parts]
+    # Generated views mirror data/ (already validated there) and list Discouraged CWEs on purpose.
+    gen = skill_dir / "references" / "standards"
+    targets = [p for p in skill_dir.rglob("*.md")
+               if "data" not in p.relative_to(skill_dir).parts and gen not in p.parents]
     targets += list((skill_dir / "assets" / "examples").rglob("*.json")) if (skill_dir / "assets" / "examples").is_dir() else []
     for p in sorted(targets):
         lines = p.read_text(encoding="utf-8").splitlines()
@@ -394,6 +411,7 @@ def lint(root: Path, today: Optional[date] = None) -> Result:
     for skill in sorted(plugins_dir.glob("*/skills/*/SKILL.md")):
         check_skill(root, skill, res)
         check_std_ids(root, skill.parent, res)
+        check_views(root, skill.parent, res)
     for agent in sorted(plugins_dir.glob("*/agents/**/*.md")):
         check_agent(root, agent, res)
 
