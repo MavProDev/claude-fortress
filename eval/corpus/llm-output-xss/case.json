@@ -25,5 +25,6 @@
    "anchor": "<div className=\"msg user\">{content}</div>",
    "window": 0
   }
- ]
+ ],
+ "difficulty": "standard"
 }

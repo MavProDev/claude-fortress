@@ -146,6 +146,13 @@ class TestAdaptersAndDir(unittest.TestCase):
             self.assertEqual(score._norm_file(raw), "app.py", raw)
         self.assertEqual(score._norm_file("src/app.py"), "src/app.py")
 
+    def test_summary_breaks_down_by_difficulty(self):
+        c = CASES["py-sqli"]
+        unit = score.regions(c)["units"][0][0]
+        row = score.score_case(c, {"vulnerable": [f("app.py", mid(unit["vulnerable"]), "CWE-89")]})
+        s = score.summarize([row], [])
+        self.assertEqual(s["by_difficulty"]["standard"], {"units": 1, "detected": 1, "detected_strict": 1})
+
     def test_cli_validate(self):
         self.assertEqual(score.main(["validate"]), 0)
 
@@ -164,9 +171,15 @@ class TestPrepareAndRunner(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             dest = Path(d)
             m = self.prepare.prepare(dest, seed=1)
-            self.assertEqual(len(m), 27)
+            expected = sum(1 + score.regions(c)["has_patched"] for c in CASES.values())
+            self.assertEqual(len(m), expected)
+            # Words that would hint at the answer; ordinary app names (agent, java, path) are fine.
+            leaky = ("vulnerab|patched|case\\.json|decoy|sqli|xss|cmdi|ssrf|idor|redos|xxe|inject|travers|"
+                     "pollut|deserial|truncat|race|slip|redirect|unicode|timing|hardcod|mass.?assign|exploit")
             for p in (dest / "targets").rglob("*"):
-                self.assertNotRegex(str(p.relative_to(dest)), r"(?i)vulnerab|patched|case\.json|sqli|xss")
+                self.assertNotRegex(str(p.relative_to(dest / "targets")), f"(?i)({leaky})")
+            only = self.prepare.prepare(dest / "subset", seed=1, cases={"py-sqli", "decoy-safe"})
+            self.assertEqual(sorted(x["case"] for x in only.values()), ["decoy-safe", "py-sqli", "py-sqli"])
             tid, info = next(iter(m.items()))
             (dest / "out").mkdir()
             (dest / "out" / f"{tid}.json").write_text('{"findings": []}')

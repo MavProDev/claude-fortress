@@ -35,5 +35,6 @@
    "anchor": "return json.loads(base64.b64decode(body))",
    "window": 1
   }
- ]
+ ],
+ "difficulty": "standard"
 }

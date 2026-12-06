@@ -146,7 +146,7 @@ def _overlaps(f, file, rng) -> bool:
 def score_case(case: dict, findings: dict) -> dict:
     """findings: {"vulnerable": [...], "patched": [...]} (missing variant = not run)."""
     reg = regions(case)
-    res = {"id": case["id"], "kind": case["kind"], "units": len(reg["units"]), "detected": 0, "detected_strict": 0,
+    res = {"id": case["id"], "kind": case["kind"], "difficulty": case.get("difficulty", "standard"), "units": len(reg["units"]), "detected": 0, "detected_strict": 0,
            "fp_fixed": 0, "fp_decoy": 0, "unadjudicated": [], "missed": [], "fixed_units_flagged": 0}
     vuln = findings.get("vulnerable")
     if vuln is not None:
@@ -200,6 +200,11 @@ def summarize(rows: list, meta: list) -> dict:
     s["recall"] = round(s["detected"] / units, 3) if units else None
     s["recall_strict"] = round(s["detected_strict"] / units, 3) if units else None
     s["fixed_flag_rate"] = round(s["fixed_units_flagged"] / patched_units, 3) if patched_units else None
+    s["by_difficulty"] = {}
+    for r in rows:
+        b = s["by_difficulty"].setdefault(r.get("difficulty", "standard"), {"units": 0, "detected": 0, "detected_strict": 0})
+        for k in b:
+            b[k] += r[k]
     for k in ("tokens", "seconds", "cost_usd"):
         vals = [m[k] for m in meta if isinstance(m.get(k), (int, float))]
         s[k] = round(sum(vals), 2) if vals else None

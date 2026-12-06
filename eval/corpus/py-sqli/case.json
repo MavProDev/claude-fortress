@@ -22,5 +22,6 @@
    "anchor": "WHERE id = ?\", (pid,)",
    "window": 1
   }
- ]
+ ],
+ "difficulty": "standard"
 }

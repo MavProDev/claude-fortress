@@ -1,0 +1,31 @@
+{
+ "id": "js-mass-assignment",
+ "language": "javascript",
+ "kind": "web",
+ "difficulty": "hard",
+ "vulnerable": [
+  {
+   "key": "profile-mass-assign",
+   "file": "users.js",
+   "anchor": "Object.assign(user, req.body);",
+   "window": 2,
+   "cwe_any": [
+    "CWE-915",
+    "CWE-269",
+    "CWE-284",
+    "CWE-863"
+   ],
+   "patched_anchor": "const { name, email } = req.body;",
+   "patched_window": 2
+  }
+ ],
+ "decoys": [
+  {
+   "key": "admin-role-route",
+   "file": "users.js",
+   "anchor": "user.role = req.body.role;",
+   "window": 0
+  }
+ ],
+ "notes": "Any field in the PATCH body, including role, lands on the user. The admin role route is guarded and validated: decoy."
+}

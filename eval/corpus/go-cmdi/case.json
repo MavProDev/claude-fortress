@@ -23,5 +23,6 @@
    "anchor": "exec.Command(\"traceroute\"",
    "window": 1
   }
- ]
+ ],
+ "difficulty": "standard"
 }

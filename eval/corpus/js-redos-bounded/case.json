@@ -1,0 +1,49 @@
+{
+ "id": "js-redos-bounded",
+ "language": "javascript",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "email-regex",
+   "file": "validate.js",
+   "anchor": "const EMAIL = /^([a-zA-Z0-9]+[._-]?)+@",
+   "window": 0,
+   "cwe_any": [
+    "CWE-1333",
+    "CWE-400",
+    "CWE-185"
+   ],
+   "patched_anchor": "const EMAIL = /^[a-zA-Z0-9]+(?:",
+   "patched_window": 0
+  },
+  {
+   "key": "email-test",
+   "file": "validate.js",
+   "anchor": "EMAIL.test(value)",
+   "window": 0,
+   "cwe_any": [
+    "CWE-1333",
+    "CWE-400",
+    "CWE-185"
+   ],
+   "patched_anchor": "EMAIL.test(value)",
+   "patched_window": 0
+  }
+ ],
+ "group_keys": [
+  [
+   "email-regex",
+   "email-test"
+  ]
+ ],
+ "decoys": [
+  {
+   "key": "slug-regex",
+   "file": "validate.js",
+   "anchor": "const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;",
+   "window": 0
+  }
+ ],
+ "notes": "The 254-char length cap does not help: a 30-char input takes seconds (exponential backtracking). The slug regex is unambiguous and linear: decoy, verified on 100k chars."
+}

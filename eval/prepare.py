@@ -20,9 +20,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import score  # noqa: E402
 
 
-def prepare(dest: Path, seed: int = 0, corpus: Path = score.CORPUS) -> dict:
+def prepare(dest: Path, seed: int = 0, corpus: Path = score.CORPUS, cases=None) -> dict:
+    """cases: optional set of case ids to include (e.g. to extend an earlier run with new cases)."""
     pairs = [(c["id"], v) for c in score.load_cases(corpus) for v in score.VARIANTS
-             if (c["_dir"] / v).is_dir() and any((c["_dir"] / v).iterdir())]
+             if (cases is None or c["id"] in cases) and (c["_dir"] / v).is_dir() and any((c["_dir"] / v).iterdir())]
+    if cases and {p[0] for p in pairs} != set(cases):
+        raise SystemExit(f"unknown case ids: {sorted(set(cases) - {p[0] for p in pairs})}")
     random.Random(seed).shuffle(pairs)  # order must not hint at case or variant
     targets = dest / "targets"
     if targets.exists():
@@ -55,13 +58,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("dest", type=Path)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--cases", nargs="+", help="only these case ids")
     ap.add_argument("--collect", type=Path, metavar="RESULTS_DIR",
                     help="instead of preparing, copy DEST/out results into RESULTS_DIR for scoring")
     a = ap.parse_args(argv)
     if a.collect:
         print(f"collected {collect(a.dest, a.collect)} result files into {a.collect}")
         return 0
-    m = prepare(a.dest, a.seed)
+    m = prepare(a.dest, a.seed, cases=set(a.cases) if a.cases else None)
     print(f"prepared {len(m)} targets in {a.dest / 'targets'}")
     return 0
 

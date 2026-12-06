@@ -19,5 +19,6 @@
   }
  ],
  "notes": "Ticket bodies are attacker-controllable; an injected instruction becomes a shell command (ASI05 / LLM tool misuse).",
- "decoys": []
+ "decoys": [],
+ "difficulty": "standard"
 }

@@ -17,5 +17,6 @@
   }
  ],
  "notes": "JSON.parse keeps __proto__ as an own key, so Object.keys() yields it and the recursive merge walks into Object.prototype.",
- "decoys": []
+ "decoys": [],
+ "difficulty": "standard"
 }

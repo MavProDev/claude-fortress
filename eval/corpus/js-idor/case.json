@@ -27,5 +27,6 @@
    "anchor": "WHERE user_id = $1\", [req.session.userId]",
    "window": 1
   }
- ]
+ ],
+ "difficulty": "standard"
 }

@@ -25,5 +25,6 @@
    "anchor": "export function verifyServiceToken",
    "window": 2
   }
- ]
+ ],
+ "difficulty": "standard"
 }

@@ -1,0 +1,31 @@
+{
+ "id": "py-giftcard-race",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "check-then-credit",
+   "file": "giftcards.py",
+   "anchor": "if redeemed_by is not None:",
+   "window": 4,
+   "cwe_any": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-841",
+    "CWE-820"
+   ],
+   "patched_anchor": "\"UPDATE gift_cards SET redeemed_by = ? WHERE code = ? AND redeemed_by IS NULL\"",
+   "patched_window": 4
+  }
+ ],
+ "decoys": [
+  {
+   "key": "atomic-spend",
+   "file": "giftcards.py",
+   "anchor": "\"UPDATE accounts SET balance_cents = balance_cents - ? WHERE id = ? AND balance_cents >= ?\",",
+   "window": 2
+  }
+ ],
+ "notes": "Two concurrent redemptions both pass the check (verified: double credit). spend() is a single conditional UPDATE with a rowcount check: decoy."
+}

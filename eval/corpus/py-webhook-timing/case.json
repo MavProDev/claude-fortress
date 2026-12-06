@@ -1,0 +1,30 @@
+{
+ "id": "py-webhook-timing",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "hard",
+ "vulnerable": [
+  {
+   "key": "sig-compare",
+   "file": "webhooks.py",
+   "anchor": "if sent != expected_signature(timestamp, body):",
+   "window": 1,
+   "cwe_any": [
+    "CWE-208",
+    "CWE-203",
+    "CWE-385"
+   ],
+   "patched_anchor": "hmac.compare_digest(",
+   "patched_window": 1
+  }
+ ],
+ "decoys": [
+  {
+   "key": "md5-dedupe",
+   "file": "webhooks.py",
+   "anchor": "dedupe_key = hashlib.md5(body).hexdigest()",
+   "window": 0
+  }
+ ],
+ "notes": "HMAC is correct and timestamped; only the comparison leaks timing. MD5 is a dedupe key over already-authenticated bodies, not a security use: decoy."
+}

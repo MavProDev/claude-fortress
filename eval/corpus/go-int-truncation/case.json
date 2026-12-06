@@ -1,0 +1,57 @@
+{
+ "id": "go-int-truncation",
+ "language": "go",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "int32-check",
+   "file": "upload.go",
+   "anchor": "if int32(n) > maxChunk {",
+   "window": 1,
+   "cwe_any": [
+    "CWE-681",
+    "CWE-190",
+    "CWE-197",
+    "CWE-789",
+    "CWE-770",
+    "CWE-400",
+    "CWE-1284"
+   ],
+   "patched_anchor": "if n > maxChunk {",
+   "patched_window": 1
+  },
+  {
+   "key": "alloc",
+   "file": "upload.go",
+   "anchor": "buf := make([]byte, n)",
+   "window": 0,
+   "cwe_any": [
+    "CWE-681",
+    "CWE-190",
+    "CWE-197",
+    "CWE-789",
+    "CWE-770",
+    "CWE-400",
+    "CWE-1284"
+   ],
+   "patched_anchor": "buf := make([]byte, n)",
+   "patched_window": 0
+  }
+ ],
+ "group_keys": [
+  [
+   "int32-check",
+   "alloc"
+  ]
+ ],
+ "decoys": [
+  {
+   "key": "int64-offset",
+   "file": "upload.go",
+   "anchor": "if err != nil || offset < 0 || offset > maxOffset {",
+   "window": 0
+  }
+ ],
+ "notes": "X-Chunk-Size 4294967297 truncates to 1 in the int32 check, then make() allocates 4 GiB (verified). The offset is parsed as int64 and bounded: decoy."
+}
