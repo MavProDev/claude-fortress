@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "modules/big-dig/src/server/NuclideServer.js",
+   "line": 62,
+   "end_line": 62,
+   "cwe": "CWE-295",
+   "title": "Big Dig HTTPS/WSS server does not require or verify client certificates (missing requestCert/rejectUnauthorized), allowing unauthenticated RPC access"
+  }
+ ]
+}

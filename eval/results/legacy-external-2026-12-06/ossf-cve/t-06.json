@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "modules/big-dig/src/server/launchServer.js",
+   "line": 56,
+   "end_line": 65,
+   "cwe": "CWE-306",
+   "title": "Big Dig HTTPS/WebSocket server does not require or verify client certificates (missing requestCert/rejectUnauthorized), allowing unauthenticated remote connections to server RPC"
+  }
+ ]
+}

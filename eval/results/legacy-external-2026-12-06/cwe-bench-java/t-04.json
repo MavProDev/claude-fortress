@@ -1,0 +1,39 @@
+{
+ "findings": [
+  {
+   "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+   "line": 129,
+   "end_line": 139,
+   "cwe": "CWE-78",
+   "title": "OS command injection: user identity passed into shell command in getUserByIdentity / getGroup (ShellUserGroupProvider)"
+  },
+  {
+   "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/NssShellCommands.java",
+   "line": 44,
+   "end_line": 80,
+   "cwe": "CWE-78",
+   "title": "Unescaped user/group names interpolated into sh -c getent commands"
+  },
+  {
+   "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/OsxShellCommands.java",
+   "line": 46,
+   "end_line": 74,
+   "cwe": "CWE-78",
+   "title": "Unescaped user/group names interpolated into sh -c dscl/id commands"
+  },
+  {
+   "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+   "line": 131,
+   "end_line": 141,
+   "cwe": "CWE-78",
+   "title": "NiFi Registry ShellUserGroupProvider: OS command injection via user identity lookup"
+  },
+  {
+   "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/NssShellCommands.java",
+   "line": 43,
+   "end_line": 79,
+   "cwe": "CWE-78",
+   "title": "NiFi Registry: unescaped identity interpolated into sh -c getent commands"
+  }
+ ]
+}

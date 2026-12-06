@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "simple-markdown.js",
+   "line": 1570,
+   "end_line": 1570,
+   "cwe": "CWE-1333",
+   "title": "ReDoS in strikethrough (del) regex via nested \\s+ quantifier inside repeated group, reachable from /api/babelmark text param"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "findings": [
+  {
+   "file": "simple-markdown.js",
+   "line": 556,
+   "end_line": 574,
+   "cwe": "CWE-79",
+   "title": "sanitizeUrl blocks only javascript: and lets data: and vbscript: URLs into link href and image src"
+  },
+  {
+   "file": "simple-markdown.js",
+   "line": 854,
+   "end_line": 854,
+   "cwe": "CWE-1333",
+   "title": "Heading regex has overlapping space quantifiers, so a long heading line can make it backtrack for a very long time (ReDoS); reachable from the babelmark HTTP endpoint"
+  }
+ ]
+}
