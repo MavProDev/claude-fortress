@@ -10,8 +10,29 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / "plugins/fortress/skills/fortress"
 sys.path.insert(0, str(SKILL / "scripts"))
 sys.path.insert(0, str(ROOT / "tools"))
+import fingerprint as fp  # noqa: E402
 import fortress_lint as fl  # noqa: E402
+import osv_lookup as osv  # noqa: E402
+import preflight as pf  # noqa: E402
 import render_views as rv  # noqa: E402
+
+# The live OSV response captured 2026-12-06 for lodash 4.17.15 (npm) and requests 2.34.2 (PyPI).
+OSV_LIVE = {"results": [{"vulns": [{"id": "GHSA-29mw-wpgm-hmr9", "modified": "2025-09-29T21:12:31.102523Z"},
+                                   {"id": "GHSA-35jh-r3h4-6jhm", "modified": "2026-10-17T02:55:38.085813Z"},
+                                   {"id": "GHSA-p6mc-m468-83gw", "modified": "2025-08-12T21:56:17.174859Z"},
+                                   {"id": "GHSA-r5fr-rjxr-66jc", "modified": "2026-10-17T02:56:15.633068Z"},
+                                   {"id": "GHSA-xxjr-mmjv-4gpg", "modified": "2026-11-04T03:15:10.832238Z"}]}, {}]}
+LOCK = """{
+  "name": "app",
+  "lockfileVersion": 3,
+  "packages": {
+    "": {"name": "app"},
+    "node_modules/lodash": {
+      "version": "4.17.15"
+    }
+  }
+}
+"""
 
 
 class TestViews(unittest.TestCase):
@@ -65,6 +86,100 @@ class TestChecklists(unittest.TestCase):
         for md in d.glob("*.md"):
             if md.name != "README.md":
                 self.assertIn(f"({md.name})", readme)
+
+
+class TestOsv(unittest.TestCase):
+    def repo(self, files):
+        self.tmp = tempfile.TemporaryDirectory()
+        r = Path(self.tmp.name)
+        for k, v in files.items():
+            (r / k).parent.mkdir(parents=True, exist_ok=True)
+            (r / k).write_text(v)
+        return r
+
+    def tearDown(self):
+        if hasattr(self, "tmp"):
+            self.tmp.cleanup()
+
+    def test_parsers(self):
+        self.assertEqual(osv.parse_package_lock(LOCK), [("npm", "lodash", "4.17.15", 6)])
+        v1 = '{"lockfileVersion": 1, "dependencies": {"a": {"version": "1.0.0", "dependencies": {"b": {"version": "2.0.0"}}}}}'
+        self.assertEqual([x[:3] for x in osv.parse_package_lock(v1)], [("npm", "a", "1.0.0"), ("npm", "b", "2.0.0")])
+        req = "Requests==2.34.2\nflask>=2\n# x==1\nzope.interface[extra]==6.0 ; python_version>'3'\n"
+        self.assertEqual(osv.parse_requirements(req), [("PyPI", "requests", "2.34.2", 1), ("PyPI", "zope-interface", "6.0", 4)])
+        pip = '{"default": {"Django": {"version": "==4.2.0"}}, "develop": {"x": {"version": "*"}}}'
+        self.assertEqual([x[:3] for x in osv.parse_pipfile_lock(pip)], [("PyPI", "django", "4.2.0")])
+        poetry = '[[package]]\nname = "PyYAML"\nversion = "6.0.3"\n\n[[package]]\nname = "cvss"\nversion = "3.6"\n'
+        self.assertEqual(osv.parse_poetry_lock(poetry), [("PyPI", "pyyaml", "6.0.3", 2), ("PyPI", "cvss", "3.6", 6)])
+        gomod = "module x\n\ngo 1.24\n\nrequire github.com/a/b v1.2.3\nrequire (\n\tgolang.org/x/net v0.1.0 // indirect\n)\n"
+        self.assertEqual(osv.parse_go_mod(gomod), [("Go", "github.com/a/b", "v1.2.3", 5), ("Go", "golang.org/x/net", "v0.1.0", 7)])
+
+    def test_query_with_recorded_response_and_empty_result(self):
+        sent = []
+        pkgs = [{"ecosystem": "npm", "name": "lodash", "version": "4.17.15", "file": "a", "line": 1},
+                {"ecosystem": "PyPI", "name": "requests", "version": "2.34.2", "file": "b", "line": 1}]
+
+        def post(payload):
+            sent.append(payload)
+            by = {q["package"]["name"]: r for q, r in zip(
+                [{"package": {"name": "lodash"}}, {"package": {"name": "requests"}}], OSV_LIVE["results"])}
+            return {"results": [by[q["package"]["name"]] for q in payload["queries"]]}
+        res = osv.query(pkgs, post)
+        self.assertEqual(len(res[0]["vulns"]), 5)
+        self.assertEqual(res[1]["vulns"], [])
+        self.assertEqual(sent[0]["queries"][0], {"package": {"ecosystem": "PyPI", "name": "requests"}, "version": "2.34.2"})
+
+    def test_pagination_followed(self):
+        calls = []
+
+        def post(payload):
+            calls.append(payload)
+            q = payload["queries"][0]
+            if "page_token" not in q:
+                return {"results": [{"vulns": [{"id": "A"}], "next_page_token": "t1"}]}
+            return {"results": [{"vulns": [{"id": "B"}]}]}
+        res = osv.query([{"ecosystem": "npm", "name": "x", "version": "1", "file": "f", "line": 1}], post)
+        self.assertEqual(res[0]["vulns"], ["A", "B"])
+        self.assertEqual(calls[1]["queries"][0]["page_token"], "t1")
+
+    def test_mismatched_result_count_is_an_error(self):
+        with self.assertRaises(ValueError):
+            osv.query([{"ecosystem": "npm", "name": "x", "version": "1", "file": "f", "line": 1}], lambda p: {"results": []})
+
+    def test_lookup_locates_hits_verbatim_in_the_lockfile(self):
+        r = self.repo({"web/package-lock.json": LOCK, "node_modules/x/package-lock.json": LOCK})
+        res = osv.lookup(r, post=lambda p: {"results": [OSV_LIVE["results"][0]]})
+        self.assertEqual(res["packages"], 1)  # node_modules is skipped
+        hit = res["results"][0]
+        self.assertEqual((hit["file"], hit["line"], hit["snippet"]), ("web/package-lock.json", 6, '"node_modules/lodash": {'))
+        self.assertEqual(fp.locate(r, hit["file"], hit["snippet"], hit["line"]), (6, 0))  # passes the A1 check
+        self.assertTrue(hit["links"][0].startswith("https://osv.dev/vulnerability/GHSA-"))
+
+    def test_offline_sends_nothing(self):
+        r = self.repo({"requirements.txt": "requests==2.34.2\n"})
+        res = osv.lookup(r, offline=True, post=lambda p: self.fail("network used offline"))
+        self.assertEqual((res["incomplete"], res["packages"], res["results"]), (True, 1, []))
+
+
+class TestPreflight(unittest.TestCase):
+    def test_missing_tools_listed_with_install_and_docs_never_installed(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "go.mod").write_text("module x\n")
+            res = pf.preflight(Path(d), which=lambda b: None)
+            names = {t["name"]: t for t in res["tools"]}
+            self.assertFalse(names["semgrep"]["present"])
+            self.assertIn("python3 -m pip install semgrep", names["semgrep"]["install"])
+            self.assertTrue(all(t["docs"].startswith("https://") for t in res["tools"]))
+            self.assertEqual(res["lockfiles"], ["go.mod"])
+            self.assertEqual(res["network"][0]["host"], "api.osv.dev")
+            self.assertEqual(pf.preflight(Path(d), offline=True, which=lambda b: None)["network"], [])
+
+    def test_present_tool_has_no_install_hint(self):
+        with tempfile.TemporaryDirectory() as d:
+            res = pf.preflight(Path(d), which=lambda b: "/bin/true")
+            sg = next(t for t in res["tools"] if t["name"] == "semgrep")
+            self.assertEqual((sg["present"], sg["install"]), (True, []))
+            self.assertEqual(res["network"], [])  # no lockfiles, nothing to send
 
 if __name__ == "__main__":
     unittest.main()
