@@ -90,12 +90,13 @@ Finding: the "allow all sites" change did **not** apply to this session's enviro
 | C5 | Distribution | **ClaudeSuite + a Claude Code plugin** |
 | C6 | Budget | **Cost no object** (thoroughness over cost in every mode) |
 | C7 | Real-world use / gripes | **Hasn't run it much**, so there's no field data. The benchmark in the Phase 3 plan is the only evidence source |
+| C9 | May FORTRESS ship a derived ASD STIG rule index? (no explicit DISA redistribution grant) | **OPEN**: see `03-RESEARCH.md` §F |
 | C8 | Relationship to Anthropic's official Claude Security plugin (raised in Phase 2) | **Build on it**: FORTRESS becomes the compliance-evidence layer. It ingests Claude Security / scanner SARIF, adds AI/agentic checklists, verifies, maps to standards, and emits OSCAL + reports, with a lighter standalone scan when the plugin isn't installed |
 
 ## E. Still unverified after Phase 2 (owner help wanted)
 See `03-RESEARCH.md` §E for detail. Summary:
-- **E1: AIVSS v1.0-RC text.** The Google Doc export redirects to a googleusercontent download host the proxy can't allow. **Owner: please File → Download → PDF and attach.**
-- **E2: DISA ASD STIG** version, rules, CAT definitions. cyber.mil's catalog needs a browser-side API call (denied by the permission classifier). **Owner: please download the ASD STIG zip from https://www.cyber.mil/stigs/downloads and attach it, plus the CAT definitions (https://www.cyber.mil/stigs/faqs).**
+- ~~E1: AIVSS v1.0-RC text~~ **Resolved 2026-12-06** (owner PDF; evidence A7). Status is *Release Candidate*, not final.
+- ~~E2: DISA ASD STIG~~ **Resolved 2026-12-06** (owner authorized the cyber.mil API; ASD V6R5, 286 rules; evidence A7).
 - **E3:** prEN 18229-1 / ISO/IEC DIS 24970 status (iso.org, CEN blocked). **E4:** CISA attestation / Secure-by-Design pages (cisa.gov blocked).
 - **E5–E8:** minor or moot items (MCPwn exploitation claims, NVD rate limits, benchmark licences, vendor trivia, cdxgen version conflict).
 

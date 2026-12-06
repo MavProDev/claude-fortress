@@ -7,9 +7,10 @@
 | Phase | Status | Output |
 |---|---|---|
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
-| 2. Research vs. audit findings | **DONE 2026-12-06** (open items E1–E8 in `03-RESEARCH.md` §E; E1 AIVSS v1.0-RC PDF and E2 ASD STIG zip need owner files) | `03-RESEARCH.md` (gap matrix) + `evidence/` |
-| 3. Upgrade plan (owner approves) | **NEXT**. All owner decisions C1–C8 answered | `04-PLAN.md` |
+| 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
+| 3. Upgrade plan (owner approves) | **NEXT**. C1–C8 answered; C9 (STIG rule-index redistribution) open | `04-PLAN.md` |
 | 4. Rollout in reviewable PRs | NOT STARTED | PRs |
+| 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
 ## Files in this folder
 - `00-HANDOFF.md`: this file (state + how to resume)
@@ -32,7 +33,8 @@ Paste this as the first message in a new Claude Code session on this repo:
 - Repo: 6 files; `SKILL.md` 5,126 lines / 336,693 bytes (~85k+ tokens), loaded whole per invocation; frontmatter description 1,237 chars.
 - Built in 10 commits, 2026-04-12 → 2026-04-29. Default branch `master`.
 - AIVSS: OWASP project repo is `OWASP/www-project-artificial-intelligence-vulnerability-scoring-system` (not `www-project-aivss`). Its `index.md` lists **v0.8 PDF released** and **v1.0 Release Candidate** (Google Doc `1b_eqql9bibxxfuAQEW6GNQiulGjhUPOot8LxqX7-Fx4`), plus a "1.0 calculator" at aivss.owasp.org/calculator. v0.8 PDF path: `assets/publications/AIVSS Scoring System For OWASP Agentic AI Core Security Risks v0.8.pdf` (fetchable via raw.githubusercontent.com).
-- AIVSS (Phase 2): the official calculator implements **AIVSS 1.0** (calculator v1.3.0, a categorical lookup with no arithmetic; source in the repo's `calculator-source/`); v0.8 is called "withdrawn" in its code. FORTRESS's "v0.1" has no source.
+- AIVSS (Phase 2): v0.8 is the latest *released* version; **v1.0 is a Release Candidate** (owner-supplied PDF, matches the calculator exactly; `evidence/scripts/aivss_check.py` reproduces all 10 fixtures). The calculator implements AIVSS 1.0-RC (calculator v1.3.0, a categorical lookup with no arithmetic; source in the repo's `calculator-source/`); v0.8 is called "withdrawn" in its code. FORTRESS's "v0.1" has no source.
 - Anthropic ships an official **Claude Security plugin** (v0.13.1). Owner decision C8: FORTRESS **builds on it** as the compliance-evidence layer.
 - Owner decisions C1–C8 are recorded in `02-LIMITATIONS-AND-VERIFY.md` §C. Most consequential: C1 compliance-minded orgs; C2 keep compliance outputs but make them *legitimate and verifiable* (→ OSCAL evidence, never determinations); C4 tools when present + flag missing + install instructions; C6 cost no object.
+- DISA: **ASD STIG V6R5** (286 rules; CAT is assigned per rule by DISA). The catalog is readable via `POST https://www.cyber.mil/lwr/apex/v68.0/CyberDocumentController/getCyberDocumentCatalogByDocumentLibrary` with `{"documentLibrary":"STIGs"}` (owner-authorized); files download from dl.dod.cyber.mil. The GAPP SRG V1R1 is for released COTS/GOTS, not software in development.
 - A monthly routine watches AIVSS versions. Its prefilled issue for v1.0-RC hasn't been filed yet (the owner does that manually).
