@@ -1,7 +1,7 @@
 # FORTRESS — Phase 3 Upgrade Plan (for owner approval)
 
 **Date:** 2026-12-06 · **Inputs:** `01-PHASE1-AUDIT.md` (findings), `03-RESEARCH.md` (gap matrix, verified sources), owner decisions C1–C9 (`02-LIMITATIONS-AND-VERIFY.md` §C).
-**Status:** DRAFT. Nothing in `SKILL.md` / `README.md` changes until the owner approves this plan.
+**Status:** APPROVED by the owner on 2026-12-06. Phase 4 rollout follows section 4.
 
 ---
 

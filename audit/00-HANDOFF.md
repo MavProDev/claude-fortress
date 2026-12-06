@@ -8,8 +8,8 @@
 |---|---|---|
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
-| 3. Upgrade plan (owner approves) | **DRAFT WRITTEN 2026-12-06, awaiting owner approval** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | NOT STARTED | PRs |
+| 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
+| 4. Rollout in reviewable PRs | **IN PROGRESS** (stacked draft PRs: PR1 → fortress-overhaul, PR n → PR n-1) | PRs |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
 ## Files in this folder
