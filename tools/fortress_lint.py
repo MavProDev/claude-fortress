@@ -18,6 +18,13 @@ Checks, with stable error codes:
   VIEWS        references/standards/*.md differ from a fresh `scripts/render_views.py` render
   STD_ID       standards ID in shipped Markdown/examples that the data pack rejects (D4);
                IDs the data pack only warns about are reported as warnings
+  MODES        a mode in SKILL.md's "## Modes" table (or its description's "Modes:" list) has
+               no references/phases/mode-<name>.md, or a mode file isn't in the table (PR5 P1)
+  COUNTS       a stated count ("four subagents", "7 checklists", "two modes") differs from the
+               files in the plugin (audit C-15 / M1)
+  TIMING       a duration or time estimate in shipped Markdown ("5-10 min", "takes about 3
+               hours"); the model has no reliable clock (audit M6). Real settings such as a
+               timeout need `<!-- fortress-lint: allow timing -- reason -->`
 
 Sources for the rules (fetched 2026-12; see audit/evidence/A1-claude-ci-models.md):
   agentskills.io/specification: name <=64, lowercase/digits/hyphens, no leading,
@@ -81,6 +88,30 @@ VOLATILE_PATTERNS = [
 ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*--\s*(\S.*?)\s*-->")
 STD_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow std-id\s*--\s*(\S.*?)\s*-->")
 ALLOW_NO_REASON_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*-->")
+COUNT_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow count\s*--\s*(\S.*?)\s*-->")
+TIMING_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow timing\s*--\s*(\S.*?)\s*-->")
+
+# Audit M6: durations and time estimates. A number (or range) followed by a time unit, or a
+# "takes about N" style estimate. Days and longer aren't included: those are review cadences
+# and deadlines, which the VOLATILE dates rule and the data pack cover.
+TIMING_RE = re.compile(
+    r"\b\d+(\.\d+)?\s*(?:(?:[-\u2013]|to)\s*\d+(\.\d+)?\s*)?-?\s*"
+    r"(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b"
+    r"|\b(takes?|took|will take|should take)\s+(about|around|roughly|approximately|~)\s*\d"
+    r"|\bETA\b", re.I)
+
+# Audit C-15: counts stated in prose must match the files. Number words from two up ("one" is
+# too often not a count: "one component per dispatch"), or digits, then an optional modifier word.
+NUMBER_WORDS = {w: n for n, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen twenty".split()) if n >= 2}
+COUNT_RE = re.compile(
+    r"\b(" + "|".join(NUMBER_WORDS) + r"|\d+)\s+(?:[A-Za-z][\w-]*\s+)?"
+    r"(subagents?|agents?|checklists?|modes?)\b", re.I)
+COUNTED = {"subagent": "agents", "agent": "agents", "checklist": "checklists", "mode": "modes"}
+MODES_HEADING_RE = re.compile(r"^##\s+Modes\s*$")
+MODE_ROW_RE = re.compile(r"^\|\s*`([a-z][a-z0-9-]*)`\s*\|")
+DESC_MODES_RE = re.compile(r"\bModes:\s*([a-z0-9, -]+?)\.", re.I)
 
 # Inline links and images ([t](x), ![alt](x)) plus reference definitions ([ref]: x). Audit A13.
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)")
@@ -398,6 +429,76 @@ def check_std_ids(root: Path, skill_dir: Path, res: Result):
                     res.warnings.append(Issue("STD_ID", rel(root, p), f"{sid}: {r['message']}", i))
 
 
+def _allowed(lines: list, i: int, rx) -> bool:
+    prev = lines[i - 2] if i >= 2 else ""
+    return bool(rx.search(lines[i - 1]) or rx.search(prev))
+
+
+def check_timing(root: Path, path: Path, res: Result):
+    """Audit M6: no fabricated timing. Fenced code is checked too (commands can carry estimates)."""
+    r = rel(root, path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines, 1):
+        m = TIMING_RE.search(line)
+        if m and not _allowed(lines, i, TIMING_ALLOW_RE):
+            res.errors.append(Issue("TIMING", r, f"'{m.group(0)}': don't state durations or time estimates "
+                                                 "(state counts instead)", i))
+
+
+def plugin_counts(plugin: Path) -> dict:
+    skills = sorted(plugin.glob("skills/*"))
+    def per_skill(pattern, exclude=()):
+        n = {len([p for p in s.glob(pattern) if p.name not in exclude]) for s in skills if s.is_dir()}
+        return n.pop() if len(n) == 1 else None  # ambiguous across skills: don't check
+    return {"agents": len(list(plugin.glob("agents/*.md"))),
+            "checklists": per_skill("references/checklists/*.md", exclude=("README.md",)),
+            "modes": per_skill("references/phases/mode-*.md")}
+
+
+def check_counts(root: Path, path: Path, counts: dict, res: Result):
+    r = rel(root, path)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for i, line, in_fence in iter_lines_outside_fences(path.read_text(encoding="utf-8")):
+        if in_fence:
+            continue
+        for m in COUNT_RE.finditer(line):
+            word, noun = m.group(1).lower(), m.group(2).lower().rstrip("s")
+            stated = int(word) if word.isdigit() else NUMBER_WORDS[word]
+            actual = counts.get(COUNTED[noun])
+            if actual is not None and stated != actual and not _allowed(lines, i, COUNT_ALLOW_RE):
+                res.errors.append(Issue("COUNTS", r, f"'{m.group(0)}' but the plugin has {actual} "
+                                                     f"{COUNTED[noun]}", i))
+
+
+def check_modes(root: Path, skill: Path, desc, res: Result):
+    """PR5 P1: every mode SKILL.md names has a written procedure, and every procedure is named."""
+    r = rel(root, skill)
+    text = skill.read_text(encoding="utf-8")
+    table, in_section = {}, False
+    for i, line, in_fence in iter_lines_outside_fences(text):
+        if in_fence:
+            continue
+        if line.startswith("## "):
+            in_section = bool(MODES_HEADING_RE.match(line))
+            continue
+        m = MODE_ROW_RE.match(line) if in_section else None
+        if m:
+            table[m.group(1)] = i
+    phases = skill.parent / "references" / "phases"
+    files = {p.name[len("mode-"):-len(".md")] for p in phases.glob("mode-*.md")} if phases.is_dir() else set()
+    for mode, line in sorted(table.items()):
+        if mode not in files:
+            res.errors.append(Issue("MODES", r, f"mode '{mode}' has no references/phases/mode-{mode}.md", line))
+    for mode in sorted(files - set(table)):
+        res.errors.append(Issue("MODES", r, f"references/phases/mode-{mode}.md isn't in the '## Modes' table"))
+    m = DESC_MODES_RE.search(desc) if isinstance(desc, str) else None
+    if m:
+        named = {x.strip() for x in m.group(1).split(",") if x.strip()}
+        if named != set(table):
+            res.errors.append(Issue("MODES", r, f"description names modes {sorted(named)} but the table has "
+                                                 f"{sorted(table)}"))
+
+
 def lint(root: Path, today: Optional[date] = None) -> Result:
     today = today or date.today()
     root = root.resolve()
@@ -410,6 +511,8 @@ def lint(root: Path, today: Optional[date] = None) -> Result:
 
     for skill in sorted(plugins_dir.glob("*/skills/*/SKILL.md")):
         check_skill(root, skill, res)
+        fm, _ = split_frontmatter(skill.read_text(encoding="utf-8"))
+        check_modes(root, skill, (fm or {}).get("description"), res)
         check_std_ids(root, skill.parent, res)
         check_views(root, skill.parent, res)
     for agent in sorted(plugins_dir.glob("*/agents/**/*.md")):
@@ -421,6 +524,11 @@ def lint(root: Path, today: Optional[date] = None) -> Result:
         check_links(root, md, boundary, res)
         if "data" not in parts and "fixtures" not in parts:
             check_volatile(root, md, res)
+            # Generated standards views mirror the data pack (requirement values such as a STIG
+            # session timeout); VIEWS keeps them identical to a fresh render.
+            if not any(a == "references" and b == "standards" for a, b in zip(parts, parts[1:])):
+                check_timing(root, md, res)
+                check_counts(root, md, plugin_counts(boundary), res)
 
     for p, data in parsed.items():
         parts = p.relative_to(root).parts
