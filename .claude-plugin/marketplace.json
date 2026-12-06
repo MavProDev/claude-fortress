@@ -9,7 +9,7 @@
     {
       "name": "fortress",
       "source": "./plugins/fortress",
-      "description": "Security review with independently verified findings, script-computed CVSS 4.0 / AIVSS scores, and standards-traceable evidence (OSCAL, SARIF, STIG, SP 800-171).",
+      "description": "Development build of FORTRESS 2.0 (not functional yet). Planned: AI-assisted security review with script-computed scores and standards-traceable evidence.",
       "category": "security",
       "tags": ["security", "compliance", "oscal", "sarif", "stig", "cvss", "aivss"]
     }
