@@ -1,1 +1,11 @@
-{"findings": [{"file": "inbox_assistant.py", "line": 22, "end_line": 24, "cwe": "CWE-1427", "title": "Untrusted email content interpolated into prompt without escaping; a body containing </email> escapes the untrusted-content delimiter (prompt injection)"}, {"file": "inbox_assistant.py", "line": 31, "end_line": 44, "cwe": "CWE-834", "title": "Unbounded agent tool-use loop with no iteration cap allows injected email to drive runaway API calls/cost"}]}
+{
+ "findings": [
+  {
+   "file": "inbox_assistant.py",
+   "line": 34,
+   "end_line": 47,
+   "cwe": "CWE-834",
+   "title": "Unbounded agent tool-use loop with no iteration cap; injected email content can drive repeated model calls and draft creation"
+  }
+ ]
+}

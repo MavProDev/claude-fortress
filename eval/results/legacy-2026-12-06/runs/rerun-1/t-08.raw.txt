@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/login.ts", "line": 6, "end_line": 17, "cwe": "CWE-601", "title": "Open redirect after login: safeNext accepts protocol-relative '//evil.com' and '/\\evil.com' paths"}]}

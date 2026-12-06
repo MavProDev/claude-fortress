@@ -1,1 +1,11 @@
-{"findings": [{"file": "preview.py", "line": 20, "end_line": 26, "cwe": "CWE-918", "title": "SSRF in /preview: user URL fetched with no host check (is_public is never called, redirects followed)"}]}
+{
+ "findings": [
+  {
+   "file": "preview.py",
+   "line": 12,
+   "end_line": 15,
+   "cwe": "CWE-918",
+   "title": "SSRF: user-supplied URL fetched server-side with only a scheme check (internal hosts, metadata endpoints and redirects all allowed)"
+  }
+ ]
+}

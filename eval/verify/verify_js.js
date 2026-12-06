@@ -62,7 +62,7 @@ function openRedirect() {
   const dotted = ["/.//evil.example/x", "/%2e//evil.example/x", "/./\\evil.example/x"];
   for (const v of ["vulnerable", "patched"]) {
     const src = fs.readFileSync(path.join(CORPUS, "ts-open-redirect", v, "src", "login.ts"), "utf8");
-    const fn = src.match(/function safeNext[\s\S]*?\n}/)[0].replace(/: (unknown|string)/g, "");
+    const fn = src.match(/function safeNext[\s\S]*?\n}/)[0].replace(/: (unknown|string|URL)/g, "");
     const safeNext = new Function(`${fn}; return safeNext;`)();
     const escapes = [...classic, ...dotted].filter((p) => lands(safeNext(p)) !== "https://app.invalid");
     if (v === "vulnerable") {
@@ -72,6 +72,13 @@ function openRedirect() {
       check(`open-redirect patched: all 5 payloads incl. dot segments stay on-site`, escapes.length === 0);
     }
     check(`open-redirect ${v}: legit path kept`, safeNext("/billing?tab=2#x") === "/billing?tab=2#x");
+    if (v === "patched") {
+      // URL() throws on some inputs; uncaught inside the session callback that would crash the server.
+      let out;
+      try { out = ["//[", "http://[", "/\\["].map(safeNext); } catch (e) { out = e; }
+      check(`open-redirect patched: malformed next falls back to "/" instead of throwing`,
+            Array.isArray(out) && out.every((x) => x === "/"));
+    }
   }
 }
 

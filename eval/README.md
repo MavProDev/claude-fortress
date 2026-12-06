@@ -68,8 +68,10 @@ These are written in `score.py`'s docstring and tested in `tools/tests/test_eval
 - **oversized finding**: one spanning more than 10 lines is scored by its first and last lines only.
 - **false positive**: a finding that re-reports the fixed weakness in `patched/` (it overlaps the fixed code and
   its CWE is in `patched_cwe_any`, which defaults to `cwe_any`, or it has no CWE, and `patched_acceptable`
-  doesn't excuse it), or one that overlaps a decoy. A different weakness that only shares lines with the fix is
-  unadjudicated, not a false positive. A tool that emits no CWE is treated as re-reporting. Identical duplicates
+  doesn't excuse it), or one on a decoy that claims the weakness the decoy is safe against (a CWE in the
+  decoy's `cwe_any`, which defaults to the case's seeded CWEs, or no CWE; `decoy-safe` states it per decoy). A
+  different weakness that only shares lines with a fix or a decoy is unadjudicated, not a false positive. The
+  CWE-blind decoy count is still reported as `fp_decoy_any_cwe`. A tool that emits no CWE is treated as re-reporting. Identical duplicates
   count once.
 - **unadjudicated**: everything else. It is listed for review but not counted as a false positive: small apps
   contain real unintended issues. It is reported per target as a cost.

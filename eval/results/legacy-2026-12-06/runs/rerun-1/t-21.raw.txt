@@ -1,0 +1,1 @@
+{"findings": [{"file": "validate.js", "line": 2, "end_line": 6, "cwe": "CWE-1333", "title": "ReDoS in email regex: nested quantifier ([a-zA-Z0-9]+[._-]?)+ backtracks exponentially, and the 254-character limit does not stop it"}]}

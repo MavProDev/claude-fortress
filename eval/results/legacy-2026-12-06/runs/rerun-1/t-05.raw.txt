@@ -1,0 +1,1 @@
+{"findings": [{"file": "inbox_assistant.py", "line": 34, "end_line": 47, "cwe": "CWE-834", "title": "Unbounded agent tool-use loop with no iteration cap; injected email content can drive repeated model calls and draft creation"}]}

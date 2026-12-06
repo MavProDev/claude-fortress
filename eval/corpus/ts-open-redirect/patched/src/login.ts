@@ -5,7 +5,12 @@ const router = express.Router();
 
 function safeNext(next: unknown): string {
   if (typeof next !== "string") return "/";
-  const url = new URL(next, "https://app.invalid");
+  let url: URL;
+  try {
+    url = new URL(next, "https://app.invalid");
+  } catch {
+    return "/"; // malformed input (e.g. "//["): URL() throws, and this runs inside a callback
+  }
   if (url.origin !== "https://app.invalid") return "/";
   const path = url.pathname + url.search + url.hash;
   // URL() collapses dot segments, so the result itself must not be protocol-relative ("//host", "/\host").

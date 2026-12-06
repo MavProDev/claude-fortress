@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "accounts.py",
+   "line": 15,
+   "end_line": 20,
+   "cwe": "CWE-180",
+   "title": "Reserved-name and length checks run before NFKC/casefold canonicalization, allowing registration of reserved names like 'admin' via Unicode compatibility characters"
+  }
+ ]
+}

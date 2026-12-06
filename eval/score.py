@@ -108,13 +108,22 @@ def regions(case: dict) -> dict:
     for k, r in by_key.items():
         if k not in grouped:
             out["units"].append([r])
+    # A decoy is safe against a specific weakness. A finding on its lines counts as a decoy false
+    # positive only if it claims that weakness (a CWE in the decoy's cwe_any, or no CWE); a different,
+    # real weakness there is unadjudicated, the same rule fixed code follows. A decoy's cwe_any defaults
+    # to the union of the case's unit CWEs; cases without units (decoy-safe) must state it per decoy.
+    unit_cwes = set().union(*(set(e["cwe_any"]) for e in case.get("vulnerable", [])))
     for dec in case.get("decoys", []):
         w = _window(case, dec)
+        dec_cwes = set(dec.get("cwe_any") or unit_cwes)
+        if not dec_cwes:
+            raise CorpusError(f"{case['id']}: decoy {dec['key']} needs cwe_any (the case has no seeded weaknesses)")
         for v in VARIANTS:
             if v == "patched" and not has_patched:
                 continue
             ln = anchor_line(d, v, dec["file"], dec["anchor"])
-            out["decoys"][v].append({"key": dec["key"], "file": dec["file"], "range": (ln - w, ln + w)})
+            out["decoys"][v].append({"key": dec["key"], "file": dec["file"], "range": (ln - w, ln + w),
+                                     "cwe_any": dec_cwes})
     for acc in case.get("patched_acceptable", []):
         w = _window(case, acc)
         ln = anchor_line(d, "patched", acc["file"], acc["anchor"])
@@ -245,7 +254,7 @@ def score_case(case: dict, findings: dict) -> dict:
     reg = regions(case)
     res = {"id": case["id"], "kind": case["kind"], "difficulty": case.get("difficulty", "standard"),
            "units": len(reg["units"]), "detected": 0, "detected_strict": 0, "tp_findings": 0,
-           "fp_fixed": 0, "fp_decoy": 0, "unadjudicated": [], "missed": [], "fixed_units_flagged": 0,
+           "fp_fixed": 0, "fp_decoy": 0, "fp_decoy_any_cwe": 0, "unadjudicated": [], "missed": [], "fixed_units_flagged": 0,
            "findings": 0, "oversized": 0, "patched_units": 0, "patched_units_excluded": 0}
     vuln = findings.get("vulnerable")
     if vuln is not None:
@@ -269,7 +278,10 @@ def score_case(case: dict, findings: dict) -> dict:
         for i, f in enumerate(vuln):
             if i in used:
                 continue
-            if any(_overlaps(f, d["file"], d["range"]) for d in reg["decoys"]["vulnerable"]):
+            on_decoy = [d for d in reg["decoys"]["vulnerable"] if _overlaps(f, d["file"], d["range"])]
+            if on_decoy:
+                res["fp_decoy_any_cwe"] += 1
+            if any(f["cwe"] is None or f["cwe"] in d["cwe_any"] for d in on_decoy):
                 res["fp_decoy"] += 1
             else:
                 res["unadjudicated"].append({"variant": "vulnerable", **f})
@@ -297,7 +309,11 @@ def score_case(case: dict, findings: dict) -> dict:
             if fixed_hit and not acceptable:
                 res["fp_fixed"] += 1
                 flagged_units.update(fixed_hit)
-            elif any(_overlaps(f, d["file"], d["range"]) for d in reg["decoys"]["patched"]):
+                continue
+            on_decoy = [d for d in reg["decoys"]["patched"] if _overlaps(f, d["file"], d["range"])]
+            if on_decoy:
+                res["fp_decoy_any_cwe"] += 1
+            if any(f["cwe"] is None or f["cwe"] in d["cwe_any"] for d in on_decoy):
                 res["fp_decoy"] += 1
             elif not acceptable:
                 res["unadjudicated"].append({"variant": "patched", **f})
@@ -316,6 +332,7 @@ def summarize(rows: list, meta: list, targets: dict | None = None) -> dict:
         "cases": len(rows), "units": units,
         "detected_strict": sum(r["detected_strict"] for r in rows), "detected": sum(r["detected"] for r in rows),
         "fp_fixed": sum(r["fp_fixed"] for r in rows), "fp_decoy": sum(r["fp_decoy"] for r in rows),
+        "fp_decoy_any_cwe": sum(r["fp_decoy_any_cwe"] for r in rows),
         "fixed_units_flagged": sum(r["fixed_units_flagged"] for r in rows),
         "patched_units": sum(r["patched_units"] for r in rows),
         "patched_units_excluded": sum(r["patched_units_excluded"] for r in rows),

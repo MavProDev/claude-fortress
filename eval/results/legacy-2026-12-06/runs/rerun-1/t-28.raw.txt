@@ -1,0 +1,1 @@
+{"findings": [{"file": "upload.go", "line": 24, "end_line": 33, "cwe": "CWE-197", "title": "int32 truncation bypasses chunk size limit, enabling huge allocation (memory exhaustion DoS)"}]}

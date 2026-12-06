@@ -8,6 +8,14 @@
   "vulnerable"
  ],
  [
+  "agent-path-prefix",
+  "patched"
+ ],
+ [
+  "agent-path-prefix",
+  "vulnerable"
+ ],
+ [
   "agent-tool-shell",
   "patched"
  ],
@@ -28,11 +36,27 @@
   "vulnerable"
  ],
  [
+  "go-int-truncation",
+  "patched"
+ ],
+ [
+  "go-int-truncation",
+  "vulnerable"
+ ],
+ [
   "java-path-traversal",
   "patched"
  ],
  [
   "java-path-traversal",
+  "vulnerable"
+ ],
+ [
+  "java-xxe",
+  "patched"
+ ],
+ [
+  "java-xxe",
   "vulnerable"
  ],
  [
@@ -44,11 +68,27 @@
   "vulnerable"
  ],
  [
+  "js-mass-assignment",
+  "patched"
+ ],
+ [
+  "js-mass-assignment",
+  "vulnerable"
+ ],
+ [
   "js-proto-pollution",
   "patched"
  ],
  [
   "js-proto-pollution",
+  "vulnerable"
+ ],
+ [
+  "js-redos-bounded",
+  "patched"
+ ],
+ [
+  "js-redos-bounded",
   "vulnerable"
  ],
  [
@@ -76,11 +116,27 @@
   "vulnerable"
  ],
  [
+  "py-giftcard-race",
+  "patched"
+ ],
+ [
+  "py-giftcard-race",
+  "vulnerable"
+ ],
+ [
   "py-hardcoded-secret",
   "patched"
  ],
  [
   "py-hardcoded-secret",
+  "vulnerable"
+ ],
+ [
+  "py-second-order-sqli",
+  "patched"
+ ],
+ [
+  "py-second-order-sqli",
   "vulnerable"
  ],
  [
@@ -100,11 +156,43 @@
   "vulnerable"
  ],
  [
+  "py-unicode-reserved",
+  "patched"
+ ],
+ [
+  "py-unicode-reserved",
+  "vulnerable"
+ ],
+ [
+  "py-webhook-timing",
+  "patched"
+ ],
+ [
+  "py-webhook-timing",
+  "vulnerable"
+ ],
+ [
+  "py-zip-slip",
+  "patched"
+ ],
+ [
+  "py-zip-slip",
+  "vulnerable"
+ ],
+ [
   "ts-jwt",
   "patched"
  ],
  [
   "ts-jwt",
+  "vulnerable"
+ ],
+ [
+  "ts-open-redirect",
+  "patched"
+ ],
+ [
+  "ts-open-redirect",
   "vulnerable"
  ]
 ]

@@ -87,9 +87,11 @@ class TestScoring(unittest.TestCase):
         self.assertEqual((ok["fp_fixed"], len(ok["unadjudicated"])), (0, 0))
         bad = score.score_case(c, {"patched": [f("preview.py", mid(acc["range"]), None)]})
         self.assertEqual(bad["fp_fixed"], 1)
-        # D-11: re-reporting plain SSRF on the patched fetch is no longer excused by the acceptable.
+        # The rebinding residual is itself SSRF, so CWE-918 is accepted there too (decided after the
+        # 2026-12-06 re-run). That excuses the whole patched unit, so it leaves the fixed-flag
+        # denominator instead of silently counting as "not flagged" (audit D-11).
         again = score.score_case(c, {"patched": [f("preview.py", mid(acc["range"]), "CWE-918")]})
-        self.assertEqual((again["fp_fixed"], again["patched_units"]), (1, 1))
+        self.assertEqual((again["fp_fixed"], again["patched_units"], again["patched_units_excluded"]), (0, 0, 1))
 
     def test_hardcoded_secret_is_two_units(self):
         c = CASES["py-hardcoded-secret"]
@@ -113,6 +115,37 @@ class TestScoring(unittest.TestCase):
         fs = [f(d["file"], mid(d["range"])) for d in r["decoys"]["vulnerable"]]
         res = score.score_case(c, {"vulnerable": fs})
         self.assertEqual((res["units"], res["fp_decoy"]), (0, len(fs)))
+
+
+class TestDecoyWeaknessClass(unittest.TestCase):
+    """A decoy is safe against one weakness; only a claim of that weakness on it is a false positive."""
+
+    def test_same_weakness_or_no_cwe_is_fp_other_weakness_is_unadjudicated(self):
+        c = CASES["py-zip-slip"]
+        dec = score.regions(c)["decoys"]["patched"][0]
+        line = mid(dec["range"])
+        for cwe, want in (("CWE-22", (1, 0)), (None, (1, 0)), ("CWE-409", (0, 1))):
+            with self.subTest(cwe=cwe):
+                res = score.score_case(c, {"patched": [f("importer.py", line, cwe)]})
+                self.assertEqual((res["fp_decoy"], len(res["unadjudicated"])), want)
+                self.assertEqual(res["fp_decoy_any_cwe"], 1)  # the original, CWE-blind definition
+
+    def test_decoy_cwes_default_to_the_case_weaknesses(self):
+        c = CASES["py-sqli"]
+        dec = score.regions(c)["decoys"]["vulnerable"][0]
+        self.assertEqual(dec["cwe_any"], set().union(*(set(e["cwe_any"]) for e in c["vulnerable"])))
+
+    def test_decoy_safe_states_each_class(self):
+        r = score.regions(CASES["decoy-safe"])
+        self.assertTrue(all(d["cwe_any"] for d in r["decoys"]["vulnerable"]))
+
+    def test_case_without_weaknesses_needs_explicit_decoy_class(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = _synthetic_case(d, [f"line{i}" for i in range(1, 21)],
+                                {"id": "syn", "kind": "web", "vulnerable": [],
+                                 "decoys": [{"key": "dec", "file": "a.py", "anchor": "line5", "window": 0}]})
+            with self.assertRaisesRegex(score.CorpusError, "needs cwe_any"):
+                score.regions(c)
 
 
 def _synthetic_case(tmp, vuln_lines, case):
