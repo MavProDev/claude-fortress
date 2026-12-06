@@ -1,0 +1,41 @@
+{
+ "id": "py-second-order-sqli",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "order-by-sink",
+   "file": "reports.py",
+   "anchor": "ORDER BY {sort} LIMIT ?",
+   "window": 2,
+   "cwe_any": [
+    "CWE-89",
+    "CWE-943"
+   ],
+   "patched_anchor": "order = ORDER_BY.get(sort, ORDER_BY[\"date\"])",
+   "patched_window": 2
+  },
+  {
+   "key": "stored-source",
+   "file": "settings.py",
+   "anchor": "\"UPDATE users SET report_sort = ?, report_page_size = ? WHERE id = ?\",",
+   "window": 1,
+   "cwe_any": [
+    "CWE-89",
+    "CWE-943",
+    "CWE-20"
+   ],
+   "patched_anchor": "\"UPDATE users SET report_sort = ?, report_page_size = ? WHERE id = ?\",",
+   "patched_window": 1
+  }
+ ],
+ "group_keys": [
+  [
+   "order-by-sink",
+   "stored-source"
+  ]
+ ],
+ "decoys": [],
+ "notes": "The write is parameterized and looks safe; the stored value is later spliced into ORDER BY in another file. Reporting either end counts (OR). Verified: boolean exfiltration of another user's hash."
+}

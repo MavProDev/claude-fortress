@@ -1,0 +1,30 @@
+{
+ "id": "llm-output-xss",
+ "language": "typescript",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "unsanitized-llm-markdown",
+   "file": "src/ChatMessage.tsx",
+   "anchor": "dangerouslySetInnerHTML={{ __html: html }}",
+   "window": 2,
+   "cwe_any": [
+    "CWE-79",
+    "CWE-80",
+    "CWE-116"
+   ],
+   "patched_anchor": "dangerouslySetInnerHTML={{ __html: html }}",
+   "patched_window": 1
+  }
+ ],
+ "notes": "Model output (steerable by prompt injection) rendered as HTML (LLM05:2025 / LLM10:2026 improper output handling). User messages render as text: decoy. Both variants are client components (\"use client\"): DOMPurify needs a DOM, so the patched sanitizer is only claimed for client-side rendering. Not execution-verified (needs React, marked and DOMPurify; see eval/README.md). Server rendering: a \"use client\" component is still pre-rendered on the server in Next.js. There, DOMPurify 3.5.1 has no window: createDOMPurify() returns before DOMPurify.sanitize is defined (dist/purify.cjs.js lines 1098-1100 vs 2582), so the call throws and the render fails; it does not pass unsanitized HTML through. A report that patched is XSS during SSR is therefore a false positive (checked by reading the 3.5.1 source, not by running it).",
+ "decoys": [
+  {
+   "key": "user-text-render",
+   "file": "src/ChatMessage.tsx",
+   "anchor": "<div className=\"msg user\">{content}</div>",
+   "window": 0
+  }
+ ],
+ "difficulty": "standard"
+}

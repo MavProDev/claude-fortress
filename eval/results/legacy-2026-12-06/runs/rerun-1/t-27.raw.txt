@@ -1,0 +1,1 @@
+{"findings": [{"file": "importer.py", "line": 15, "end_line": 25, "cwe": "CWE-409", "title": "Unbounded zip extraction allows decompression bomb (no size/entry-count limits)"}, {"file": "importer.py", "line": 33, "end_line": 34, "cwe": "CWE-409", "title": "Unbounded tar extraction allows decompression bomb (data filter does not limit size)"}]}

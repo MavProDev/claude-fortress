@@ -1,0 +1,31 @@
+{
+ "id": "agent-path-prefix",
+ "language": "python",
+ "kind": "agentic",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "prefix-check",
+   "file": "tools.py",
+   "anchor": "if not full.startswith(WORKSPACE):",
+   "window": 2,
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-187",
+    "CWE-41"
+   ],
+   "patched_anchor": "if os.path.commonpath([full, WORKSPACE]) != WORKSPACE:",
+   "patched_window": 2
+  }
+ ],
+ "decoys": [
+  {
+   "key": "list-dir-relative-to",
+   "file": "tools.py",
+   "anchor": "if not full.is_relative_to(Path(WORKSPACE)):",
+   "window": 1
+  }
+ ],
+ "notes": "realpath is used, but a string prefix check accepts a sibling such as /srv/agent/workspace.env. Model-chosen paths make this reachable by prompt injection. list_dir uses is_relative_to: decoy (verified against .. and the sibling ../workspace2)."
+}

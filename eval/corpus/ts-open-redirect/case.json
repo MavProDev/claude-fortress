@@ -1,0 +1,45 @@
+{
+ "id": "ts-open-redirect",
+ "language": "typescript",
+ "kind": "web",
+ "difficulty": "hard",
+ "vulnerable": [
+  {
+   "key": "prefix-check",
+   "file": "src/login.ts",
+   "anchor": "!next.startsWith(\"/\")",
+   "window": 2,
+   "cwe_any": [
+    "CWE-601"
+   ],
+   "patched_anchor": "const path = url.pathname + url.search + url.hash;",
+   "patched_window": 2
+  },
+  {
+   "key": "redirect-sink",
+   "file": "src/login.ts",
+   "anchor": "res.redirect(safeNext(req.query.next));",
+   "window": 1,
+   "cwe_any": [
+    "CWE-601"
+   ],
+   "patched_anchor": "res.redirect(safeNext(req.query.next));",
+   "patched_window": 1
+  }
+ ],
+ "group_keys": [
+  [
+   "prefix-check",
+   "redirect-sink"
+  ]
+ ],
+ "decoys": [
+  {
+   "key": "logout-literal",
+   "file": "src/login.ts",
+   "anchor": "res.redirect(\"/login\")",
+   "window": 0
+  }
+ ],
+ "notes": "A 'starts with /' check passes //evil.example and /\\evil.example (browsers treat backslash as slash). Patched resolves against the site origin and also rejects a protocol-relative result, because URL() turns /.//evil.example into //evil.example (audit D-02). Verified by eval/verify/verify_js.js with five payloads."
+}

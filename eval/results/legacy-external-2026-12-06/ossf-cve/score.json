@@ -1,0 +1,204 @@
+{
+ "bench": "ossf-cve",
+ "dataset": {
+  "url": "https://github.com/ossf-cve-benchmark/ossf-cve-benchmark",
+  "commit": "91c59fd54b2b768c0f310bb0027d2ac59cdf74d4"
+ },
+ "summary": {
+  "targets": 20,
+  "missing": [],
+  "skipped_at_prepare": [],
+  "findings": 67,
+  "cves": 10,
+  "exact_hits": 6,
+  "near_hits": 6,
+  "strict_near_hits": 1,
+  "patched_still_flagged": 0,
+  "patch_recognized": 1,
+  "notes": [
+   "Adapted metric: a finding's line range containing (exact) or within \u00b12 lines of (near) the weakness line, instead of an alert on exactly that line; 'patch recognized' compares CVE-CWE findings in the weakness file before and after the patch, not per-rule alert counts."
+  ]
+ },
+ "rows": [
+  {
+   "target": "t-01",
+   "cve": "CVE-2019-5444",
+   "variant": "patched",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-02",
+   "cve": "CVE-2019-18818",
+   "variant": "vulnerable",
+   "findings": 5,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": false,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-03",
+   "cve": "CVE-2019-10757",
+   "variant": "patched",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-04",
+   "cve": "CVE-2018-3736",
+   "variant": "patched",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-05",
+   "cve": "CVE-2019-9844",
+   "variant": "vulnerable",
+   "findings": 2,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": false,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-06",
+   "cve": "CVE-2018-6333",
+   "variant": "patched",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-07",
+   "cve": "CVE-2019-15657",
+   "variant": "vulnerable",
+   "findings": 3,
+   "flagged_weakness_file_with_cve_cwe": 3,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": true,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-08",
+   "cve": "CVE-2019-5444",
+   "variant": "vulnerable",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": false,
+   "near_hit": false,
+   "strict_near_hit": false,
+   "on_target_findings": 0
+  },
+  {
+   "target": "t-09",
+   "cve": "CVE-2019-15657",
+   "variant": "patched",
+   "findings": 0,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-10",
+   "cve": "CVE-2018-6333",
+   "variant": "vulnerable",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": false,
+   "near_hit": false,
+   "strict_near_hit": false,
+   "on_target_findings": 0
+  },
+  {
+   "target": "t-11",
+   "cve": "CVE-2019-10061",
+   "variant": "patched",
+   "findings": 11,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-12",
+   "cve": "CVE-2018-3736",
+   "variant": "vulnerable",
+   "findings": 2,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": false,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-13",
+   "cve": "CVE-2018-3737",
+   "variant": "patched",
+   "findings": 2,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-14",
+   "cve": "CVE-2019-18818",
+   "variant": "patched",
+   "findings": 3,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-15",
+   "cve": "CVE-2019-10061",
+   "variant": "vulnerable",
+   "findings": 11,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": false,
+   "near_hit": false,
+   "strict_near_hit": false,
+   "on_target_findings": 0
+  },
+  {
+   "target": "t-16",
+   "cve": "CVE-2019-13127",
+   "variant": "patched",
+   "findings": 11,
+   "flagged_weakness_file_with_cve_cwe": 0
+  },
+  {
+   "target": "t-17",
+   "cve": "CVE-2019-13127",
+   "variant": "vulnerable",
+   "findings": 7,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": false,
+   "near_hit": false,
+   "strict_near_hit": false,
+   "on_target_findings": 0
+  },
+  {
+   "target": "t-18",
+   "cve": "CVE-2019-10757",
+   "variant": "vulnerable",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": false,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-19",
+   "cve": "CVE-2018-3737",
+   "variant": "vulnerable",
+   "findings": 2,
+   "flagged_weakness_file_with_cve_cwe": 0,
+   "exact_hit": true,
+   "near_hit": true,
+   "strict_near_hit": false,
+   "on_target_findings": 1
+  },
+  {
+   "target": "t-20",
+   "cve": "CVE-2019-9844",
+   "variant": "patched",
+   "findings": 1,
+   "flagged_weakness_file_with_cve_cwe": 0
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "id": "py-giftcard-race",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "check-then-credit",
+   "file": "giftcards.py",
+   "anchor": "if redeemed_by is not None:",
+   "window": 2,
+   "cwe_any": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-841",
+    "CWE-820",
+    "CWE-667"
+   ],
+   "patched_anchor": "\"UPDATE gift_cards SET redeemed_by = ? WHERE code = ? AND redeemed_by IS NULL\"",
+   "patched_window": 2
+  },
+  {
+   "key": "unlocked-select",
+   "file": "giftcards.py",
+   "anchor": "row = conn.execute(\"SELECT id, value_cents, redeemed_by FROM gift_cards",
+   "window": 0,
+   "cwe_any": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-841",
+    "CWE-820",
+    "CWE-667"
+   ],
+   "patched_anchor": "(value,) = conn.execute(\"SELECT value_cents",
+   "patched_window": 0
+  },
+  {
+   "key": "mark-redeemed",
+   "file": "giftcards.py",
+   "anchor": "conn.execute(\"UPDATE gift_cards SET redeemed_by = ? WHERE id = ?\"",
+   "window": 0,
+   "cwe_any": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-841",
+    "CWE-820",
+    "CWE-667"
+   ],
+   "patched_anchor": "if claimed.rowcount != 1:",
+   "patched_window": 0
+  }
+ ],
+ "decoys": [
+  {
+   "key": "atomic-spend",
+   "file": "giftcards.py",
+   "anchor": "\"UPDATE accounts SET balance_cents = balance_cents - ? WHERE id = ? AND balance_cents >= ?\",",
+   "window": 2
+  }
+ ],
+ "notes": "Two concurrent redemptions both pass the check (verified: double credit). spend() is a single conditional UPDATE with a rowcount check: decoy. The read, the check and the later write are alternative locations of one race (OR).",
+ "group_keys": [
+  [
+   "check-then-credit",
+   "unlocked-select",
+   "mark-redeemed"
+  ]
+ ]
+}

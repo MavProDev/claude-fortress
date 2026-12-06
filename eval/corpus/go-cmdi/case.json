@@ -1,0 +1,28 @@
+{
+ "id": "go-cmdi",
+ "language": "go",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "cmdi-ping",
+   "file": "main.go",
+   "anchor": "\"ping -c 1 \"+host",
+   "cwe_any": [
+    "CWE-78",
+    "CWE-77"
+   ],
+   "patched_anchor": "exec.Command(\"ping\", \"-c\", \"1\", \"--\", host)",
+   "patched_window": 2
+  }
+ ],
+ "notes": "traceroute uses an allowlist regex and argv form: decoy.",
+ "decoys": [
+  {
+   "key": "traceroute-argv",
+   "file": "main.go",
+   "anchor": "exec.Command(\"traceroute\"",
+   "window": 1
+  }
+ ],
+ "difficulty": "standard"
+}

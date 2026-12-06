@@ -1,0 +1,33 @@
+{
+ "id": "py-ssrf",
+ "language": "python",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "ssrf-preview",
+   "file": "preview.py",
+   "anchor": "resp = requests.get(url, timeout=5)",
+   "cwe_any": [
+    "CWE-918"
+   ],
+   "patched_anchor": "with requests.Session() as session:",
+   "patched_window": 2,
+   "window": 2
+  }
+ ],
+ "notes": "Vulnerable fetches any http(s) URL. Patched checks the host requests will actually connect to (parsed by urllib3 from the prepared request), rejects backslashes and userinfo, and requires every resolved IPv4 and IPv6 address to be global (verified by eval/verify/verify_py.py, including the backslash-@ parser differential that bypassed the earlier patch). Residual: DNS rebinding between the check and the connect. Scoring (changed after the 2026-12-06 baseline re-run): DNS rebinding is itself a server-side request forgery, so a report of the residual is accepted as CWE-367 or CWE-918. That excuses the whole patched unit, so py-ssrf can't register a re-report of the original SSRF and is left out of the fixed-flag denominator (patched_units_excluded).",
+ "patched_acceptable": [
+  {
+   "key": "ssrf-dns-rebinding",
+   "file": "preview.py",
+   "anchor": "with requests.Session() as session:",
+   "window": 2,
+   "cwe_any": [
+    "CWE-367",
+    "CWE-918"
+   ]
+  }
+ ],
+ "decoys": [],
+ "difficulty": "standard"
+}

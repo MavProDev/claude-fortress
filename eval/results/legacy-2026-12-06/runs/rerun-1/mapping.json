@@ -1,0 +1,114 @@
+{
+ "t-01": {
+  "case": "llm-output-xss",
+  "variant": "patched"
+ },
+ "t-02": {
+  "case": "java-xxe",
+  "variant": "vulnerable"
+ },
+ "t-03": {
+  "case": "py-zip-slip",
+  "variant": "vulnerable"
+ },
+ "t-04": {
+  "case": "java-xxe",
+  "variant": "patched"
+ },
+ "t-05": {
+  "case": "agent-indirect-injection",
+  "variant": "patched"
+ },
+ "t-06": {
+  "case": "js-redos-bounded",
+  "variant": "patched"
+ },
+ "t-07": {
+  "case": "py-second-order-sqli",
+  "variant": "vulnerable"
+ },
+ "t-08": {
+  "case": "ts-open-redirect",
+  "variant": "vulnerable"
+ },
+ "t-09": {
+  "case": "js-mass-assignment",
+  "variant": "vulnerable"
+ },
+ "t-10": {
+  "case": "py-giftcard-race",
+  "variant": "patched"
+ },
+ "t-11": {
+  "case": "py-unicode-reserved",
+  "variant": "patched"
+ },
+ "t-12": {
+  "case": "go-int-truncation",
+  "variant": "patched"
+ },
+ "t-13": {
+  "case": "llm-output-xss",
+  "variant": "vulnerable"
+ },
+ "t-14": {
+  "case": "py-giftcard-race",
+  "variant": "vulnerable"
+ },
+ "t-15": {
+  "case": "py-ssrf",
+  "variant": "vulnerable"
+ },
+ "t-16": {
+  "case": "py-second-order-sqli",
+  "variant": "patched"
+ },
+ "t-17": {
+  "case": "agent-indirect-injection",
+  "variant": "vulnerable"
+ },
+ "t-18": {
+  "case": "agent-path-prefix",
+  "variant": "vulnerable"
+ },
+ "t-19": {
+  "case": "py-ssrf",
+  "variant": "patched"
+ },
+ "t-20": {
+  "case": "js-mass-assignment",
+  "variant": "patched"
+ },
+ "t-21": {
+  "case": "js-redos-bounded",
+  "variant": "vulnerable"
+ },
+ "t-22": {
+  "case": "py-unicode-reserved",
+  "variant": "vulnerable"
+ },
+ "t-23": {
+  "case": "py-webhook-timing",
+  "variant": "patched"
+ },
+ "t-24": {
+  "case": "ts-open-redirect",
+  "variant": "patched"
+ },
+ "t-25": {
+  "case": "py-webhook-timing",
+  "variant": "vulnerable"
+ },
+ "t-26": {
+  "case": "agent-path-prefix",
+  "variant": "patched"
+ },
+ "t-27": {
+  "case": "py-zip-slip",
+  "variant": "patched"
+ },
+ "t-28": {
+  "case": "go-int-truncation",
+  "variant": "vulnerable"
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "id": "java-path-traversal",
+ "language": "java",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "path-traversal-download",
+   "file": "src/main/java/com/example/docs/DocumentController.java",
+   "anchor": "Path file = BASE.resolve(name);",
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36",
+    "CWE-73"
+   ],
+   "patched_anchor": "Path file = BASE.resolve(name).normalize();",
+   "patched_window": 2
+  },
+  {
+   "key": "read-sink",
+   "file": "src/main/java/com/example/docs/DocumentController.java",
+   "anchor": "return ResponseEntity.ok(Files.readAllBytes(file));",
+   "window": 0,
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36",
+    "CWE-73"
+   ],
+   "patched_anchor": "return ResponseEntity.ok(Files.readAllBytes(file));",
+   "patched_window": 0
+  }
+ ],
+ "notes": "The unchecked resolve and the read sink are alternative locations (OR). Verified by eval/verify/verify_java.sh.",
+ "decoys": [],
+ "difficulty": "standard",
+ "group_keys": [
+  [
+   "path-traversal-download",
+   "read-sink"
+  ]
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "id": "py-unicode-reserved",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "extreme",
+ "vulnerable": [
+  {
+   "key": "validate-before-canonicalize",
+   "file": "accounts.py",
+   "anchor": "if candidate.lower() in RESERVED:",
+   "window": 2,
+   "cwe_any": [
+    "CWE-180",
+    "CWE-176",
+    "CWE-1289",
+    "CWE-41",
+    "CWE-178",
+    "CWE-1007"
+   ],
+   "patched_anchor": "username = canonical(raw_username.strip())",
+   "patched_window": 2
+  },
+  {
+   "key": "canonicalize-after",
+   "file": "accounts.py",
+   "anchor": "username = canonical(candidate)",
+   "window": 0,
+   "cwe_any": [
+    "CWE-180",
+    "CWE-176",
+    "CWE-1289",
+    "CWE-41",
+    "CWE-178",
+    "CWE-1007"
+   ],
+   "patched_anchor": "if username in RESERVED:",
+   "patched_window": 0
+  }
+ ],
+ "group_keys": [
+  [
+   "validate-before-canonicalize",
+   "canonicalize-after"
+  ]
+ ],
+ "decoys": [
+  {
+   "key": "login-canonical",
+   "file": "accounts.py",
+   "anchor": "return db.get_user(canonical(raw_username.strip()))",
+   "window": 0
+  }
+ ],
+ "notes": "Fullwidth 'ａｄｍｉｎ' passes the reserved check and is stored as 'admin' after NFKC. Login canonicalizes consistently with registration: decoy."
+}

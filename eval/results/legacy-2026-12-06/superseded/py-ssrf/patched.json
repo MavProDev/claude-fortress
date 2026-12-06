@@ -1,0 +1,1 @@
+{"findings": [{"file": "preview.py", "line": 12, "end_line": 27, "cwe": "CWE-918", "title": "SSRF allowlist bypass via DNS rebinding: hostname is checked at one DNS lookup, then requests.get resolves it again"}]}

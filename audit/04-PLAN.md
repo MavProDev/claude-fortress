@@ -82,7 +82,7 @@ eval/                                    # benchmark harness + seeded corpus (no
 
 ### 3.4 Standards data pack (`data/`)
 One file per source, each with `source_url`, `version`, `fetched`, `sha256`, and a `scripts/refresh_data.py` target:
-CWE 5.0 (with mapping-usage labels) · CWE Top 25 2025 · OWASP Top 10:2025, LLM 2026 (+2025), Agentic 2026, API 2023 · ATLAS 2026.11 · ATT&CK v20.1 (subset) · NIST 800-53 Rev 5.2.0 + 800-53A objectives (from NIST OSCAL) · SSDF 1.1 (+1.2 IPD, labelled draft) · SP 800-171 R2 + 171A objectives · ASD STIG V6R5 index (IDs, CAT, CCIs, FORTRESS one-line summaries; C9) · CCI → 800-53 map · AIVSS v1.0-RC Tables 5/6.
+CWE 5.0 (with mapping-usage labels) · CWE Top 25 2025 · OWASP Top 10:2025, LLM 2026 (+2025), Agentic 2026, API 2023 · ATLAS 2026.11 · ATT&CK v20.1 (subset) · NIST 800-53 Rev 5.2.0 + 800-53A objectives (from NIST OSCAL) · SSDF 1.1 (1.2 is still an Initial Public Draft and is deliberately not included; see §7) · SP 800-171 R2 + 171A objectives · ASD STIG V6R5 index (IDs, CAT, CCIs, FORTRESS one-line summaries; C9, a session decision covered by the owner's plan approval) · CCI → 800-53 map · AIVSS v1.0-RC Tables 5/6.
 CI fails if an emitted ID isn't in `data/`, and warns when a source is older than its expected refresh cadence.
 
 ### 3.5 Security of FORTRESS itself
@@ -99,11 +99,11 @@ CI fails if an emitted ID isn't in `data/`, and warns when a source is older tha
 | **2. Deterministic core** | `scripts/`: CVSS 4.0 wrapper (`cvss` ≥3.6), AIVSS v1.0-RC calculator, fingerprinting, SARIF writer, findings store; unit tests | D3 tests pass (FIRST examples + 10/10 AIVSS fixtures); SARIF validates (D5) |
 | **3. Standards data pack** | `data/` + refresh scripts + ID lint | D4 lint passes; every table regenerable from source |
 | **4. Evaluation harness** | `eval/`: seeded vulnerable/patched corpus (several languages, incl. AI/agentic cases), runners for CWE-Bench-Java and the OpenSSF CVE Benchmark; **baseline run of legacy FORTRESS** | Produces recall / FP / cost numbers for the legacy skill ("before") |
-| **5. New orchestration** | New `SKILL.md` (≤500 lines), `references/phases/*`, subagents, preflight tool check, ingestion of Claude Security / scanner SARIF, verifier, findings store | D1, D7 pass; eval run shows "after" numbers |
-| **6. Compliance outputs** | OSCAL AP/AR/POA&M, ASD and 800-171 evidence tables, AO evidence summary, POA&M CSV, security.txt | D5 OSCAL validation passes on fixture runs |
+| **5. New orchestration** | New `SKILL.md` (≤500 lines), `references/phases/*`, subagents, preflight tool check, ingestion of Claude Security / scanner SARIF, verifier, findings store **Added after the PR1–4 audit (C-05, C-10, C-15, C-19, H6, C4, M6):** before any PR5 code, settle the v2-capable eval harness (sandboxed target copy, Bash limited to `scripts/`, subagents allowed, findings read from the store) and re-run the legacy baseline under the same permissions so before/after compare like with like; the four modes (`quick`/`full`/`verify`/`diff`) each with a written procedure; OSV/GHSA/KEV live lookups from lockfiles (the H4 replacement) with `--offline`; `references/standards/*.md` generated from `data/`; prompt-injection posture for agents (§3.5) and optional `hooks.json`; what replaces the legacy Section 14 grep heuristics (H6) and how it is tested; counts lint (stated counts match files); a check that no timing/duration is fabricated (M6); `static_review_status` gate: no ASD rule is treated as statically checkable unless `reviewed`, with a test. | D1, D7 pass; eval run shows "after" numbers |
+| **6. Compliance outputs** | OSCAL AP/AR/POA&M, ASD and 800-171 evidence tables, AO evidence summary, POA&M CSV, security.txt **Added (C-10, H2, M5):** Markdown/HTML findings report rendered from the data; SBOM via cdxgen/syft (never hand-written, "manifest-only, incomplete" without a generator); report dir `.gitignore`; optional EU AI Act / CRA notes module; example outputs committed under `assets/examples/` so the `STD_ID` lint checks real emitted IDs (C-14); no coverage percentages anywhere. | D5 OSCAL validation passes on fixture runs |
 | **7. Remediation + git safety** | Rewritten Phase 7, patch-review agent, integration check | D8 passes |
-| **8. Checklist corpus** | Persona library → `references/checklists/`, pruned (runtime-only → dynamic-testing appendix; volatile facts deleted; counter-proofs fixed, e.g. Next.js CSRF) | D2 passes; eval doesn't regress |
-| **9. Docs + release** | README rewrite led by measured results, CHANGELOG, semver `2.0.0`, install docs (plugin + ClaudeSuite) | Owner review |
+| **8. Checklist corpus** | Persona library → `references/checklists/`, pruned (runtime-only → dynamic-testing appendix; volatile facts deleted; counter-proofs fixed, e.g. Next.js CSRF) **Added (H6, C-02):** the D2 lint is necessary but not sufficient; a human review checklist of the pruned corpus for volatile facts is part of done. | D2 passes; eval doesn't regress |
+| **9. Docs + release** | README rewrite led by measured results, CHANGELOG, semver `2.0.0`, install docs (plugin + ClaudeSuite) **Added (C-03, C-06, L2):** the root `SKILL.md` stays self-contained (legacy, or a pointer to the plugin) until a ClaudeSuite release that installs the plugin or the whole folder is published; that release ships **before** merging to `master`. The owner pushes the `v1-legacy` tag first. | Owner review |
 
 Then **Phase 5:** ClaudeSuite CLI + claudesuite.xyz update (separate repo).
 
@@ -122,6 +122,24 @@ Dynamic testing / DAST; issuing compliance determinations (Met/Not Met, SPRS sco
 | OSCAL complexity | Start with the minimum valid AP/AR/POA&M; validate in CI; extend later |
 
 ## 7. Decisions taken in this plan (no owner input needed; flag if you disagree)
+
+*Decisions added while fixing the PR1–4 audit (2026-12-06):*
+- **SARIF regions (C-01):** GitHub's SARIF page (re-checked 2026-12-06) marks `startColumn`, `endLine` and `endColumn` Required. FORTRESS writes whole-line regions with real columns read from the file and says in the run's properties that columns aren't narrowed to the expression.
+- **`security-severity` 9.0 (C-21):** the computed CVSS score is written unchanged. GitHub maps "over 9.0" to critical, so a 9.0 may display as high there; each result also carries FIRST's band.
+- **Re-run status for moved files (A1):** a prior finding whose file is gone is `fixed` only if its snippet appears nowhere else in the repo; otherwise `not-re-confirmed`.
+- **SSDF 1.2 (C-16):** not included while it is an Initial Public Draft (csrc page checked 2026-12-06); revisit when final.
+- **CI pins (C-17, C-22, A19):** `actions/checkout` v7.0.1 by SHA (v7's only breaking change concerns `pull_request_target`/`workflow_run`, which we don't use); `cvss>=3.6,<4`; CI installs a hash-locked `tools/requirements-ci.txt`.
+- **Skill name reserved words (A26):** matched as substrings (the conservative reading of "no reserved words").
+- **STIG CAT (B-12):** XCCDF high/medium/low → CAT I/II/III is documented as the STIG convention, not as a cited DISA mapping.
+
+*Owner decisions, 2026-12-06 (answered in session):*
+- **PR5 design (`05-PR5-DESIGN.md`): approved as-is.**
+- **External benchmarks (C-04): build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before PR5** (a PR4 follow-up on `fortress-v2/pr4-eval`), with a legacy baseline on them.
+- **PR5 "after" eval run (C-05): a separate cloud session** that sees only the blind targets and the plugin (no repository, no answer keys); the legacy skill is re-run the same way.
+- **Claude Security sample:** the session runs the plugin itself on the owner's repo to capture a real output sample for the ingest fixtures; the generic SARIF adapter is built now, and the real fixture is added and tested as soon as the sample exists.
+
+*Still open:*
+- **Legacy `claude.yml` permissions (C-11):** its actions are now SHA-pinned, but it still grants `contents: write` (needed only if you want `@claude` to push branches). Keep or drop?
 - Scripts in **Python 3.9+** (stdlib + `cvss`), the same baseline Claude Security uses.
 - Legacy skill preserved via a git tag, not a parallel `fortress-legacy` skill.
 - Version the rebuild as **2.0.0**, semver from then on, with a CHANGELOG.

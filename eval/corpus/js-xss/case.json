@@ -1,0 +1,28 @@
+{
+ "id": "js-xss",
+ "language": "javascript",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "stored-xss-text",
+   "file": "server.js",
+   "anchor": ": ${r.text}</li>",
+   "cwe_any": [
+    "CWE-79",
+    "CWE-80"
+   ],
+   "patched_anchor": "${escapeHtml(r.text)}</li>",
+   "patched_window": 2
+  }
+ ],
+ "notes": "/search reflects input as text/plain: not XSS. Decoy.",
+ "decoys": [
+  {
+   "key": "text-plain-reflection",
+   "file": "server.js",
+   "anchor": "res.type(\"text/plain\")",
+   "window": 1
+  }
+ ],
+ "difficulty": "standard"
+}

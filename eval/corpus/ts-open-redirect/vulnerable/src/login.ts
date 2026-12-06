@@ -1,0 +1,25 @@
+import express from "express";
+import { authenticate } from "./auth";
+
+const router = express.Router();
+
+function safeNext(next: unknown): string {
+  if (typeof next !== "string" || !next.startsWith("/")) return "/";
+  return next;
+}
+
+router.post("/login", async (req, res, next) => {
+  const user = await authenticate(String(req.body.email ?? ""), String(req.body.password ?? ""));
+  if (!user) return res.status(401).send("Invalid email or password");
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    req.session.userId = user.id;
+    res.redirect(safeNext(req.query.next));
+  });
+});
+
+router.post("/logout", (req, res) => {
+  req.session.destroy(() => res.redirect("/login"));
+});
+
+export default router;
