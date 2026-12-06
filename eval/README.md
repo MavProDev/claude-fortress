@@ -29,7 +29,9 @@ These are written in `score.py`'s docstring and tested in `tools/tests/test_eval
 
 - **detected**: a finding in `vulnerable/` overlaps the unit's anchor line, plus or minus its window.
 - **detected strict**: detected, and the CWE is in the unit's `cwe_any` list.
-- **false positive**: a finding that overlaps the fixed code in `patched/` (unless `patched_acceptable` lists it), or a decoy.
+- **false positive**: a finding that re-reports the fixed weakness in `patched/` (it overlaps the fixed code and its
+  CWE is in the unit's list or missing, and `patched_acceptable` doesn't list it), or one that overlaps a decoy.
+  A different weakness that only shares lines with the fix is unadjudicated, not a false positive.
 - **unadjudicated**: everything else. It is listed for review but not counted. Small apps contain real
   unintended issues, so calling every extra finding a false positive would overstate the FP rate.
 - **fixed-flag rate**: the share of patched units where the reviewer still flagged the fixed code.

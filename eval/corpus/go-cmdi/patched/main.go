@@ -6,7 +6,7 @@ import (
 	"regexp"
 )
 
-var hostRe = regexp.MustCompile(`^[a-zA-Z0-9.-]{1,253}$`)
+var hostRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$`)
 
 func ping(w http.ResponseWriter, r *http.Request) {
 	host := r.URL.Query().Get("host")

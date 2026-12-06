@@ -9,7 +9,7 @@ function merge(target, source) {
   for (const key of Object.keys(source)) {
     if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
     if (source[key] && typeof source[key] === "object") {
-      if (!target[key]) target[key] = {};
+      if (!Object.prototype.hasOwnProperty.call(target, key) || typeof target[key] !== "object" || target[key] === null) target[key] = {};
       merge(target[key], source[key]);
     } else {
       target[key] = source[key];

@@ -5,8 +5,9 @@ Definitions (in the spirit of the OWASP Benchmark, written down so numbers can't
   unit            one intended vulnerability; keys listed together in `group_keys` form one unit
   detected        a finding in the vulnerable variant overlaps the unit's region (anchor line +/- window)
   detected strict ...and its CWE is in the unit's `cwe_any` list
-  false positive  a finding that overlaps (a) the fixed code in the patched variant, unless it matches
-                  `patched_acceptable`, or (b) a planted decoy, in either variant
+  false positive  a finding that (a) re-reports the fixed weakness in the patched variant: it overlaps
+                  the fixed code and its CWE is in the unit's `cwe_any` or is missing, unless it matches
+                  `patched_acceptable`; or (b) overlaps a planted decoy, in either variant
   unadjudicated   any other finding; listed for human review, counted neither way (small apps contain
                   real unintended issues, so calling them all FPs would be dishonest)
 
@@ -172,7 +173,9 @@ def score_case(case: dict, findings: dict) -> dict:
         flagged_units = set()
         for f in pat:
             acceptable = any(_overlaps(f, a["file"], a["range"]) and f["cwe"] in a["cwe_any"] for a in reg["acceptable"])
-            fixed_hit = [n for n, unit in enumerate(reg["units"]) for r in unit if _overlaps(f, r["file"], r["patched"])]
+            # A different weakness that merely shares lines with the fix is not a claim that the fix failed.
+            fixed_hit = [n for n, unit in enumerate(reg["units"]) for r in unit
+                         if _overlaps(f, r["file"], r["patched"]) and (f["cwe"] is None or f["cwe"] in r["cwe_any"])]
             if fixed_hit and not acceptable:
                 res["fp_fixed"] += 1
                 flagged_units.update(fixed_hit)

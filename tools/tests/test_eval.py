@@ -72,12 +72,19 @@ class TestScoring(unittest.TestCase):
         res = score.score_case(c, {"patched": [f("app.py", mid(unit["patched"]), "CWE-89")]})
         self.assertEqual((res["fp_fixed"], res["fixed_units_flagged"]), (1, 1))
 
+    def test_other_weakness_on_fixed_lines_is_unadjudicated_not_fp(self):
+        c = CASES["py-sqli"]
+        unit = score.regions(c)["units"][0][0]
+        res = score.score_case(c, {"patched": [f("app.py", mid(unit["patched"]), "CWE-400"),
+                                               f("app.py", mid(unit["patched"]))]})  # no CWE: counts
+        self.assertEqual((res["fp_fixed"], len(res["unadjudicated"])), (1, 1))
+
     def test_patched_acceptable_needs_matching_cwe(self):
         c = CASES["py-ssrf"]
         acc = score.regions(c)["acceptable"][0]
         ok = score.score_case(c, {"patched": [f("preview.py", mid(acc["range"]), "CWE-367")]})
         self.assertEqual((ok["fp_fixed"], len(ok["unadjudicated"])), (0, 0))
-        bad = score.score_case(c, {"patched": [f("preview.py", mid(acc["range"]), "CWE-79")]})
+        bad = score.score_case(c, {"patched": [f("preview.py", mid(acc["range"]), None)]})
         self.assertEqual(bad["fp_fixed"], 1)
 
     def test_group_keys_form_one_unit(self):

@@ -1,0 +1,1 @@
+{"findings": [{"file": "main.go", "line": 12, "end_line": 13, "cwe": "CWE-78", "title": "OS command injection via unvalidated host passed to sh -c in /ping"}, {"file": "main.go", "line": 9, "end_line": 27, "cwe": "CWE-88", "title": "Argument injection in /traceroute: host regex permits leading '-' so value is parsed as traceroute option"}]}

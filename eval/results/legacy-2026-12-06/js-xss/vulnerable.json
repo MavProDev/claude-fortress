@@ -1,0 +1,1 @@
+{"findings": [{"file": "server.js", "line": 16, "end_line": 18, "cwe": "CWE-79", "title": "Stored XSS: review text rendered into HTML without escaping"}]}

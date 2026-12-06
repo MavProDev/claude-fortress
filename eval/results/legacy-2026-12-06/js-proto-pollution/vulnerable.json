@@ -1,0 +1,1 @@
+{"findings": [{"file": "settings.js", "line": 8, "end_line": 22, "cwe": "CWE-1321", "title": "Prototype pollution via recursive merge of untrusted request body (__proto__ key)"}]}
