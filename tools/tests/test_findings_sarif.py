@@ -209,7 +209,7 @@ class TestStore(unittest.TestCase):
     def test_valid_finding(self):
         f = make_finding(self.r.root)
         self.assertEqual(store.validate(f), [])
-        self.assertEqual(store._validate_builtin(f), [])
+        self.assertEqual(store.validate(f, use_jsonschema=False), [])
 
     def test_invalid_findings_caught_by_both_validators(self):
         cases = {
@@ -227,7 +227,7 @@ class TestStore(unittest.TestCase):
             mutate(f)
             with self.subTest(case=name):
                 self.assertNotEqual(store.validate(f), [], "jsonschema path")
-                self.assertNotEqual(store._validate_builtin(f), [], "builtin path")
+                self.assertNotEqual(store.validate(f, use_jsonschema=False), [], "builtin path")
 
     def test_save_load_roundtrip_atomic(self):
         p = self.r.root / ".fortress" / "findings.jsonl"
@@ -284,11 +284,11 @@ class TestSarif(unittest.TestCase):
         return store.merge_run([], fs, self.r.root, "run-1")
 
     def test_validates_against_oasis_schema(self):
-        log = sarif.build(self.sample(), "2.0.0", automation_id="fortress/full/run-1")
+        log = sarif.build(self.sample(), "2.0.0", repo_root=self.r.root, automation_id="fortress/full/run-1")
         jsonschema.Draft4Validator(SARIF_SCHEMA).validate(log)
 
     def test_github_required_properties(self):
-        log = sarif.build(self.sample(), "2.0.0")
+        log = sarif.build(self.sample(), "2.0.0", repo_root=self.r.root)
         self.assertTrue(log["$schema"] and log["version"] == "2.1.0" and log["runs"])
         run = log["runs"][0]
         self.assertEqual(run["tool"]["driver"]["name"], "FORTRESS")
@@ -300,10 +300,12 @@ class TestSarif(unittest.TestCase):
         for res in run["results"]:
             for k in GITHUB_REQUIRED_RESULT:
                 self.assertIn(k, res)
-            self.assertNotIn("startColumn", res["locations"][0]["physicalLocation"]["region"])
+            region = res["locations"][0]["physicalLocation"]["region"]
+            for k in ("startLine", "startColumn", "endLine", "endColumn"):  # all Required on GitHub (C-01)
+                self.assertIsInstance(region[k], int)
 
     def test_content_choices(self):
-        log = sarif.build(self.sample(), "2.0.0")
+        log = sarif.build(self.sample(), "2.0.0", repo_root=self.r.root)
         run = log["runs"][0]
         rules = {r["id"]: r for r in run["tool"]["driver"]["rules"]}
         self.assertNotIn("fortress.input.unvalidated", rules)  # rejected excluded
@@ -322,12 +324,12 @@ class TestSarif(unittest.TestCase):
     def test_fixed_findings_not_reported(self):
         fs = self.sample()
         fs[0]["re_run_status"] = "fixed"
-        self.assertEqual(len(sarif.build(fs, "2.0.0")["runs"][0]["results"]), 2)
+        self.assertEqual(len(sarif.build(fs, "2.0.0", repo_root=self.r.root)["runs"][0]["results"]), 2)
 
     def test_long_descriptions_clipped(self):
         fs = self.sample()
         fs[0]["title"] = "t" * 3000
-        rule = sarif.build(fs, "2.0.0")["runs"][0]["tool"]["driver"]["rules"][0]
+        rule = sarif.build(fs, "2.0.0", repo_root=self.r.root)["runs"][0]["tool"]["driver"]["rules"][0]
         self.assertLessEqual(len(rule["shortDescription"]["text"]), 1024)
 
     def test_empty_findings_valid(self):
@@ -339,8 +341,298 @@ class TestSarif(unittest.TestCase):
         p = self.r.root / "f.jsonl"
         store.save(p, self.sample())
         out = self.r.root / "out.sarif"
-        self.assertEqual(sarif.main([str(p), "--out", str(out), "--tool-version", "2.0.0"]), 0)
+        self.assertEqual(sarif.main([str(p), "--repo", str(self.r.root), "--out", str(out), "--tool-version", "2.0.0"]), 0)
         jsonschema.Draft4Validator(SARIF_SCHEMA).validate(json.loads(out.read_text()))
+
+
+class TestSnippetEvidenceA1(unittest.TestCase):
+    """Audit A1: a snippet that isn't in the file must be rejected, never treated as occurrence 0."""
+
+    def setUp(self):
+        self.r = Repo()
+        self.r.write("app.py", APP)
+
+    def tearDown(self):
+        self.r.close()
+
+    def test_occurrence_index_raises_for_absent_missing_or_directory(self):
+        with self.assertRaisesRegex(ValueError, "snippet not found"):
+            fp.occurrence_index(self.r.root, "app.py", 'q = "SELECT ... name ..."', 4)
+        with self.assertRaisesRegex(ValueError, "not a regular file"):
+            fp.occurrence_index(self.r.root, "missing.py", SNIP, 4)
+        (self.r.root / "sub").mkdir()
+        with self.assertRaisesRegex(ValueError, "not a regular file"):
+            fp.occurrence_index(self.r.root, "sub", SNIP, 1)
+
+    def test_snippet_must_be_near_start_line(self):
+        self.assertEqual(fp.locate(self.r.root, "app.py", SNIP, 6), (4, 0))  # within 3 lines
+        with self.assertRaisesRegex(ValueError, "occurs at line"):
+            fp.locate(self.r.root, "app.py", "import sqlite3", 9)
+
+    def test_short_snippet_rejected(self):
+        with self.assertRaisesRegex(ValueError, "at least"):
+            fp.locate(self.r.root, "app.py", "name", 4)
+
+    def test_line_aligned_matching(self):
+        self.r.write("m.py", "a = 1\nresult = compute(x)\nreturn result\n")
+        multi = "compute(x)\nreturn result"
+        self.assertEqual(fp.locate(self.r.root, "m.py", multi, 2), (2, 0))
+        with self.assertRaises(ValueError):  # middle of a line can't start a multi-line snippet
+            fp.locate(self.r.root, "m.py", "result = compute\nreturn result", 2)
+
+    def test_merge_rejects_paraphrased_snippet(self):
+        f = make_finding(self.r.root)
+        f["location"]["snippet"] = 'q = "SELECT * FROM users WHERE name = ..."'
+        f["fingerprint"] = fp.fingerprint(f["rule_id"], "app.py", f["location"]["snippet"], 0)
+        with self.assertRaisesRegex(ValueError, "snippet not found"):
+            store.merge_run([], [f], self.r.root, "run-1")
+
+    def test_merge_rejects_wrong_occurrence(self):
+        f = make_finding(self.r.root, line=8)  # occurrence 1
+        f["location"]["occurrence"] = 0
+        f["fingerprint"] = fp.fingerprint(f["rule_id"], "app.py", SNIP, 0)
+        with self.assertRaisesRegex(ValueError, "occurrence"):
+            store.merge_run([], [f], self.r.root, "run-1")
+
+    def test_reviewer_scenario_no_false_fixed(self):
+        # Review A's reproduction: elided snippet, code unchanged, hunter misses it on run 2.
+        f = make_finding(self.r.root)
+        run1 = store.merge_run([], [f], self.r.root, "run-1")
+        run2 = store.merge_run(run1, [], self.r.root, "run-2")
+        self.assertEqual(run2[0]["re_run_status"], "not-re-confirmed")
+        log = sarif.build(run2, "2.0.0", repo_root=self.r.root)
+        self.assertEqual(len(log["runs"][0]["results"]), 1)
+
+    def test_moved_file_is_not_fixed(self):
+        run1 = store.merge_run([], [make_finding(self.r.root)], self.r.root, "run-1")
+        (self.r.root / "app.py").rename(self.r.root / "renamed.py")
+        run2 = store.merge_run(run1, [], self.r.root, "run-2")
+        self.assertEqual(run2[0]["re_run_status"], "not-re-confirmed")
+
+    def test_fingerprint_cli_rejects_absent_snippet(self):
+        sn = self.r.root / "s.txt"
+        sn.write_text("q = something_else(name)")
+        import io
+        from contextlib import redirect_stderr
+        with redirect_stderr(io.StringIO()):
+            rc = store.main(["fingerprint", "--rule-id", "r.x", "--path", "app.py", "--start-line", "4",
+                             "--snippet-file", str(sn), "--repo", str(self.r.root)])
+        self.assertEqual(rc, 1)
+
+
+class TestValidationA2toA6(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo()
+        self.r.write("app.py", APP)
+
+    def tearDown(self):
+        self.r.close()
+
+    def both(self, f):
+        return store.validate(f), store.validate(f, use_jsonschema=False)
+
+    def test_fingerprint_recomputed_a2(self):
+        f = make_finding(self.r.root)
+        f["fingerprint"] = "0" * 64
+        for errs in self.both(f):
+            self.assertTrue(any(e.startswith("fingerprint:") for e in errs), errs)
+
+    def test_cvss_score_recomputed_a3(self):
+        for k, v in [("score", 10.0), ("severity", "Low"), ("nomenclature", "CVSS-BTE"),
+                     ("vector", "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N")]:
+            f = make_finding(self.r.root)
+            f["scores"]["cvss"][k] = v
+            for errs in self.both(f):
+                with self.subTest(field=k):
+                    self.assertTrue(any(e.startswith(f"scores/cvss/") for e in errs), errs)
+
+    def test_cvss_free_form_rejected_by_schema_a3(self):
+        f = make_finding(self.r.root)
+        f["scores"]["cvss"] = {"score": 9.9}
+        for errs in self.both(f):
+            self.assertNotEqual(errs, [])
+
+    def aivss_finding(self, **over):
+        import aivss
+        f = make_finding(self.r.root)
+        rec = aivss.assess(f["scores"]["cvss"]["vector"], "AIVSS:1.0/LC:X/CP:N/AP:N/RH:N/ES:M", goal_pursuit=True,
+                           action_selection=True, reassess_by="2027-06-01", today=__import__("datetime").date(2026, 12, 6))
+        rec.update(over)
+        f["scores"]["aivss"] = rec
+        return f
+
+    def test_aivss_recomputed_a3(self):
+        self.assertEqual(self.both(self.aivss_finding()), ([], []))
+        for k, v in [("aivss", 10.0), ("agentic_effect_class", "A2"), ("aivss_max", 0.0), ("provisional", False)]:
+            for errs in self.both(self.aivss_finding(**{k: v})):
+                with self.subTest(field=k):
+                    self.assertTrue(any(e.startswith("scores/aivss/") for e in errs), errs)
+
+    def test_builtin_validator_matches_schema_a5(self):
+        # Review A's case: schema finds 5 problems; the old builtin found 1.
+        f = make_finding(self.r.root)
+        f["rule_id"] = "Bad Rule!"
+        f["location"] = "app.py:4"
+        del f["verification"]["rationale"]
+        f["extra"] = 1
+        js, bi = self.both(f)
+        self.assertGreaterEqual(len(bi), 4, bi)
+        paths = lambda errs: sorted({e.split(":")[0] for e in errs})
+        self.assertEqual(paths(js), paths(bi))
+
+    def test_builtin_parity_over_mutations_a5(self):
+        cases = {
+            "re_run_status": lambda f: f.update(re_run_status="gone"),
+            "id": lambda f: f.update(id="X-1"),
+            "bool start_line": lambda f: f["location"].update(start_line=True),
+            "title too long": lambda f: f.update(title="t" * 256),
+            "empty title": lambda f: f.update(title=""),
+            "source.tool missing": lambda f: f["source"].pop("tool"),
+            "extra location key": lambda f: f["location"].update(col=3),
+            "string occurrence": lambda f: f["location"].update(occurrence="0"),
+            "verdict": lambda f: f["verification"].update(verdict="ok"),
+            "mappings not object": lambda f: f.update(mappings=[]),
+        }
+        for name, mutate in cases.items():
+            f = make_finding(self.r.root)
+            mutate(f)
+            js, bi = self.both(f)
+            with self.subTest(case=name):
+                self.assertNotEqual(js, [])
+                self.assertNotEqual(bi, [])
+                self.assertEqual(sorted({e.split(":")[0] for e in js}), sorted({e.split(":")[0] for e in bi}))
+
+    def test_builtin_refuses_unknown_keywords(self):
+        with self.assertRaises(NotImplementedError):
+            store.schema_errors({"type": "string", "format": "uri"}, "x")
+
+    def test_paths_a6(self):
+        for bad in ["file:///etc/passwd", "http://x/y.py", "a\x00b.py"]:
+            with self.subTest(p=bad):
+                with self.assertRaises(ValueError):
+                    fp.normalize_path(bad)
+        f = make_finding(self.r.root)
+        f["location"]["path"] = "./app.py"
+        for errs in self.both(f):
+            self.assertTrue(any("normalized" in e for e in errs), errs)
+
+    def test_sarif_uri_percent_encoded_a6(self):
+        self.r.write("src/my app.py", APP)
+        f = make_finding(self.r.root, path="src/my app.py")
+        log = sarif.build(store.merge_run([], [f], self.r.root, "r1"), "2.0.0", repo_root=self.r.root)
+        self.assertEqual(log["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"],
+                         "src/my%20app.py")
+
+    def test_nul_rejected_a27(self):
+        for args in [("r\x00", "a.py", "x = 1"), ("r", "a.py", "x\x00 = 1")]:
+            with self.assertRaises(ValueError):
+                fp.fingerprint(*args)
+
+
+class TestStoreRobustnessA14A16(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo()
+        self.r.write("app.py", APP)
+
+    def tearDown(self):
+        self.r.close()
+
+    def test_malformed_store_is_value_error(self):
+        prior = store.merge_run([], [make_finding(self.r.root)], self.r.root, "r1")
+        del prior[0]["fingerprint"]
+        with self.assertRaisesRegex(ValueError, "store#1"):
+            store.merge_run(prior, [], self.r.root, "r2")
+
+    def test_non_object_line_and_bom(self):
+        p = self.r.root / "x.jsonl"
+        p.write_text('["not", "an", "object"]\n')
+        with self.assertRaisesRegex(ValueError, "JSON object"):
+            store.load(p)
+        p.write_bytes(b"\xef\xbb\xbf" + b'{"a": 1}\n')
+        self.assertEqual(store.load(p), [{"a": 1}])
+
+    def test_summary_unknown_status(self):
+        with self.assertRaises(ValueError):
+            store.summary([{"re_run_status": "weird"}])
+
+    def test_save_keeps_mode(self):
+        import os
+        import stat
+        p = self.r.root / ".fortress" / "findings.jsonl"
+        store.save(p, [])
+        self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o644)
+        os.chmod(p, 0o640)
+        store.save(p, [])
+        self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o640)
+
+    def test_next_id_after_gap_a17(self):
+        prior = store.merge_run([], [make_finding(self.r.root)], self.r.root, "r1")
+        prior[0]["id"] = "FTR-0005"
+        cur = make_finding(self.r.root, line=8)
+        merged = store.merge_run(prior, [cur], self.r.root, "r2")
+        self.assertEqual(sorted(f["id"] for f in merged), ["FTR-0005", "FTR-0006"])
+
+
+class TestSarifA17C01(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo()
+        self.r.write("app.py", APP)
+
+    def tearDown(self):
+        self.r.close()
+
+    def build(self, fs, **kw):
+        return sarif.build(store.merge_run([], fs, self.r.root, "r1"), kw.pop("version", "2.0.0"),
+                           repo_root=self.r.root, **kw)
+
+    def test_levels_by_severity(self):
+        med = "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N"
+        self.assertEqual(cvss4.score(med)["severity"], "Medium")
+        log = self.build([make_finding(self.r.root, line=4), make_finding(self.r.root, line=8, vector=med)])
+        levels = {r["locations"][0]["physicalLocation"]["region"]["startLine"]: r["level"]
+                  for r in log["runs"][0]["results"]}
+        self.assertEqual(levels, {4: "error", 8: "warning"})
+
+    def test_unverified_excluded(self):
+        log = self.build([make_finding(self.r.root, verdict="unverified", conf="low")])
+        self.assertEqual(log["runs"][0]["results"], [])
+
+    def test_zero_score_has_no_security_severity(self):
+        zero = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+        self.assertEqual(cvss4.score(zero)["score"], 0.0)
+        rule = self.build([make_finding(self.r.root, vector=zero)])["runs"][0]["tool"]["driver"]["rules"][0]
+        self.assertNotIn("security-severity", rule["properties"])
+
+    def test_region_columns_from_file(self):
+        res = self.build([make_finding(self.r.root, line=4)])["runs"][0]["results"][0]
+        line4 = APP.splitlines()[3]
+        self.assertEqual(res["locations"][0]["physicalLocation"]["region"],
+                         {"startLine": 4, "startColumn": 5, "endLine": 4, "endColumn": len(line4) + 1})
+
+    def test_full_description_clipped(self):
+        f = make_finding(self.r.root)
+        f["description"] = "d" * 3000
+        rule = self.build([f])["runs"][0]["tool"]["driver"]["rules"][0]
+        self.assertEqual(len(rule["fullDescription"]["text"]), 1024)
+
+    def test_automation_details(self):
+        self.assertEqual(self.build([make_finding(self.r.root)], automation_id="a/b")["runs"][0]["automationDetails"],
+                         {"id": "a/b"})
+        self.assertNotIn("automationDetails", self.build([make_finding(self.r.root)])["runs"][0])
+
+    def test_semantic_version_only_when_semver_a21(self):
+        d = self.build([make_finding(self.r.root)], version="2")["runs"][0]["tool"]["driver"]
+        self.assertNotIn("semanticVersion", d)
+        d = self.build([make_finding(self.r.root)], version="2.0.0-alpha.1")["runs"][0]["tool"]["driver"]
+        self.assertEqual(d["semanticVersion"], "2.0.0-alpha.1")
+
+    def test_region_beyond_file_is_error(self):
+        f = make_finding(self.r.root)
+        merged = store.merge_run([], [f], self.r.root, "r1")
+        merged[0]["location"]["end_line"] = 99
+        with self.assertRaises(ValueError):
+            sarif.build(merged, "2.0.0", repo_root=self.r.root)
+
 
 
 if __name__ == "__main__":

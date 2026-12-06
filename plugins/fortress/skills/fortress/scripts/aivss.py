@@ -25,7 +25,7 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime
+from datetime import date, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cvss4  # noqa: E402
@@ -57,9 +57,12 @@ class AivssError(ValueError):
 
 
 def parse_vector(vector: str) -> dict:
-    if not isinstance(vector, str) or not vector.startswith("AIVSS:1.0/"):
+    if not isinstance(vector, str):
+        raise AivssError("AIVSS vector must be a string")
+    vector = vector.strip()  # strip before the prefix check (audit A22)
+    if not vector.startswith("AIVSS:1.0/"):
         raise AivssError("AIVSS vector must start with 'AIVSS:1.0/'")
-    parts = vector.strip().split("/")[1:]
+    parts = vector.split("/")[1:]
     seen = {}
     for p in parts:
         k, sep, v = p.partition(":")
@@ -118,8 +121,12 @@ def aivss_value(cvss_bte: float, cls: str) -> float:
 
 def assess(cvss_vector: str, aivss_vector: str, *, goal_pursuit: bool, action_selection: bool,
            assigned_by: str = "model", human_confirmed: bool = False,
-           reassess_by: str | None = None) -> dict:
-    """Score one agentic finding. Raises AivssError when the gate fails or input is invalid."""
+           reassess_by: str | None = None, today: date | None = None, check_future: bool = True) -> dict:
+    """Score one agentic finding. Raises AivssError when the gate fails or input is invalid.
+
+    reassess_by (audit A23): rejected when malformed, whether or not the result is provisional;
+    required for a provisional result and, with check_future, must be after `today`.
+    Re-validating a stored record passes check_future=False, since its date was future when set."""
     if not (goal_pursuit and action_selection):
         raise AivssError("§3.4 applicability gate failed: AIVSS applies only when the path has both "
                          "model-directed goal pursuit and action selection/sequencing. Report CVSS only.")
@@ -132,13 +139,17 @@ def assess(cvss_vector: str, aivss_vector: str, *, goal_pursuit: bool, action_se
     x_metrics = [k for k in ("LC", "CP", "AP", "RH") if m[k] == "X"]
     provisional = bool(x_metrics)
     cls_min, cls_max, lo, hi = class_range(m)
-    if provisional:
-        if not reassess_by:
-            raise AivssError(f"provisional result (X in {', '.join(x_metrics)}): reassess_by date required (§6.9)")
+    due = None
+    if reassess_by is not None:
         try:
-            datetime.strptime(reassess_by, "%Y-%m-%d")
-        except ValueError as e:
+            due = datetime.strptime(reassess_by, "%Y-%m-%d").date()
+        except (TypeError, ValueError) as e:
             raise AivssError("reassess_by must be YYYY-MM-DD") from e
+    if provisional:
+        if due is None:
+            raise AivssError(f"provisional result (X in {', '.join(x_metrics)}): reassess_by date required (§6.9)")
+        if check_future and due <= (today or date.today()):
+            raise AivssError(f"reassess_by {reassess_by} must be a future date")
     record = {
         "spec": SPEC_LABEL,
         "aivss_table": TABLE_LABEL,
@@ -147,7 +158,7 @@ def assess(cvss_vector: str, aivss_vector: str, *, goal_pursuit: bool, action_se
         "cvss_score": bte,
         "cvss_nomenclature": c["nomenclature"],
         "cvss_band": c["severity"],
-        "aivss_vector": aivss_vector.strip(),
+        "aivss_vector": "AIVSS:1.0/" + "/".join(f"{k}:{m[k]}" for k in METRICS),
         "metrics": m,
         "agentic_effect_class": cls,
         "agentic_effect_class_min": cls_min,
