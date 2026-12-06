@@ -2,7 +2,7 @@
  "source_url": "https://www.first.org/cvss/v4.0/examples",
  "fetched": "2026-12-06",
  "sha256": "9d4b2625eaa89b5f8fb4f9acc4fc2156d5b5562c3a6d99d991a7d7b4a7862b0a",
- "note": "Vector/score pairs taken from FIRST's CVSS v4.0 examples page. Four examples print a 'CVSS v4 Score' header that disagrees with the same example's own v3.1/v4.0 summary table; the summary-table value is used (it matches the reference implementation). Disputed headers: VC:N/VI:H/VA:N/SC:H/SI:H/SA:H header 9.4 vs table 9.3; AV:L/.../R:I header 9.3 vs table 8.4; AV:L/AT:P/.../R:I header 8.7 vs 7.1; AV:P/.../SC:N/SI:N/SA:N header 8.6 vs table 7.0.",
+ "note": "Vector/score pairs taken from FIRST's CVSS v4.0 examples page. Four examples print a 'CVSS v4 Score' header that disagrees with the same example's own v3.1/v4.0 summary table; the summary-table value is used (it matches the reference implementation). Disputed headers: VC:N/VI:H/VA:N/SC:H/SI:H/SA:H header 9.4 vs table 9.3; AV:L/.../R:I header 9.3 vs table 8.4; AV:L/AT:P/.../R:I header 8.7 vs 7.1; AV:P/.../SC:N/SI:N/SA:N header 8.6 vs table 7.0. Audit C-20: choosing the value that matches the library under test is circular, so these four carry disputed=true plus header_score and are excluded from the exact-match check; the test only requires the library to give one of FIRST's two printed values for them.",
  "examples": [
   {
    "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
@@ -32,7 +32,9 @@
   {
    "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:H/SI:H/SA:H",
    "score": 9.3,
-   "from": "summary table"
+   "from": "summary table",
+   "disputed": true,
+   "header_score": 9.4
   },
   {
    "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:H/SA:N/S:P/V:D",
@@ -47,17 +49,23 @@
   {
    "vector": "CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/R:I",
    "score": 8.4,
-   "from": "summary table"
+   "from": "summary table",
+   "disputed": true,
+   "header_score": 9.3
   },
   {
    "vector": "CVSS:4.0/AV:L/AC:L/AT:P/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/R:I",
    "score": 7.1,
-   "from": "summary table"
+   "from": "summary table",
+   "disputed": true,
+   "header_score": 8.7
   },
   {
    "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
    "score": 7.0,
-   "from": "summary table"
+   "from": "summary table",
+   "disputed": true,
+   "header_score": 8.6
   },
   {
    "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:P",

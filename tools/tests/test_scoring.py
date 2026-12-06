@@ -16,10 +16,20 @@ FIX = HERE / "fixtures"
 class TestCvss4(unittest.TestCase):
     def test_first_published_examples(self):
         data = json.loads((FIX / "first_cvss4_examples.json").read_text())
-        self.assertGreaterEqual(len(data["examples"]), 40)
-        for ex in data["examples"]:
+        clean = [e for e in data["examples"] if not e.get("disputed")]
+        self.assertEqual(len(clean), 40)  # independent evidence: FIRST's page agrees with itself
+        for ex in clean:
             with self.subTest(vector=ex["vector"]):
                 self.assertEqual(cvss4.score(ex["vector"])["score"], ex["score"])
+
+    def test_first_disputed_examples_c20(self):
+        # FIRST prints two values for these; not independent evidence, only a sanity bound.
+        data = json.loads((FIX / "first_cvss4_examples.json").read_text())
+        disputed = [e for e in data["examples"] if e.get("disputed")]
+        self.assertEqual(len(disputed), 4)
+        for ex in disputed:
+            with self.subTest(vector=ex["vector"]):
+                self.assertIn(cvss4.score(ex["vector"])["score"], (ex["score"], ex["header_score"]))
 
     def test_hand_checked_legacy_bug(self):
         # Legacy SKILL.md printed 7.3 for this vector; FIRST's examples page scores it 8.7.
