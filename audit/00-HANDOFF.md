@@ -33,9 +33,28 @@
   `eval/results/legacy-external-2026-12-06/`). Legacy skill: CWE-Bench-Java 4/8 fixed methods found (5/8 adjudicated;
   CVE-2018-1260's ground truth is wrong in the dataset), OSSF 6/10 exact weakness lines. Reviewers named CVE IDs, so
   these public CVEs are partly memorized; the seeded corpus stays the main benchmark.
-- **Next step: PR5** per the approved `audit/05-PR5-DESIGN.md`, on branch `fortress-v2/pr5-orchestration` (based on
-  pr4; the generic SARIF ingest adapter is already committed there locally, not yet pushed). The "after" run uses a
-  separate cloud session without the repository.
+- **PR5 in progress** on `fortress-v2/pr5-orchestration` (pushed; draft PR not opened yet). Done and tested
+  (py3.9 + 3.13, lint clean): `scripts/ingest_sarif.py` (generic SARIF adapter, `KNOWN_TOOLS` still empty),
+  `scripts/render_views.py` + generated `references/standards/*.md` (lint code VIEWS), the four agents in
+  `plugins/fortress/agents/`, seed `references/checklists/`, `scripts/preflight.py`, `scripts/osv_lookup.py`, tests in
+  `tools/tests/test_ingest.py` and `tools/tests/test_pr5_scripts.py`.
+  **Draft, NOT yet tested:** `scripts/assemble.py` (agent outputs → fortressFinding/v1; scores and fingerprints from
+  scripts only). Check its field names against the schema and `findings.validate` before relying on it.
+  **Remaining PR5 work, in order:**
+  1. Write `SKILL.md` (≤500 lines; frontmatter only name, description, license, compatibility, metadata,
+     allowed-tools) and `references/phases/*.md` for phases 0 preflight, 1 ingest, 2 hunt, 3 verify, 4 score/map,
+     6 report, 8 persist, plus one procedure per mode (`quick`, `full`, `verify`, `diff`). Scripts are called as
+     `"${CLAUDE_SKILL_DIR}/scripts/x.py"` (substituted in SKILL.md text, not in the Bash env; see
+     `audit/evidence/A8-claude-code-plugin-format.md`).
+  2. ASD static-review gate (C-19): `findings.standards_issues` rejects an `asd_stig` mapping unless the rule's
+     `static_review_status` is `reviewed`; add a unit test.
+  3. Lint: counts lint (C-15), every mode named in SKILL.md has a procedure file (P1), no fabricated timing (M6).
+  4. Test and finish `assemble.py`; end-to-end two-run fixture test (P4: new / re-confirmed / not-re-confirmed /
+     fixed) through assemble → findings merge → sarif.
+  5. Push, open a draft PR based on `fortress-v2/pr4-eval` (mirror any PR template; no AI footer in the PR body per
+     owner preference), subscribe to its activity, watch CI.
+  6. After-run (P7) via a separate cloud session holding only the blind targets and the plugin (no repo), plus a
+     legacy re-run under the same harness; score; write METHOD.md.
 - **Claude Security sample:** child cloud session "Claude Security sample scan for FORTRESS ingest fixtures" is waiting
   for the owner to approve the plugin install in that session; it pushes to `fortress-v2/csec-sample`
   (`tools/tests/fixtures/claude-security-sample/`). Review the files before adding the adapter entry.
@@ -67,7 +86,7 @@
 ## How to resume in a new session
 Paste this as the first message in a new Claude Code session on this repo:
 
-> Continue the FORTRESS overhaul, Phase 4. Run `git fetch origin fortress-v2/pr4-eval && git checkout fortress-v2/pr4-eval` (the top of the PR stack). Read `audit/00-HANDOFF.md` and `audit/04-PLAN.md` in full, then `audit/05-PR5-DESIGN.md`, and `01-PHASE1-AUDIT.md`, `02-LIMITATIONS-AND-VERIFY.md` and `03-RESEARCH.md` (PR5 and PR8 depend on them). The PR1–4 audit is fixed. If I have approved the PR5 design, build PR5 on a new branch `fortress-v2/pr5-orchestration` based on pr4; otherwise ask me about it first. Do not rely on training data for any standard, ID, date or CVE: verify from primary sources or ask me.
+> Continue the FORTRESS overhaul, Phase 4, PR5. Run `git fetch origin fortress-v2/pr5-orchestration && git checkout fortress-v2/pr5-orchestration`. Read `audit/00-HANDOFF.md` and `audit/05-PR5-DESIGN.md` in full, then `audit/04-PLAN.md` and `audit/evidence/A8-claude-code-plugin-format.md`. Set up the venv from the Environment notes and run the tests. Then continue the "Remaining PR5 work" list in the handoff, in order. Do not rely on training data for any standard, ID, version, date, CVE or vendor claim: verify from primary sources or ask me.
 
 ## Network status
 - Observed 2026-12-06 (audit-fix session): outbound access worked for every source needed: raw.githubusercontent.com,
