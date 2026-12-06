@@ -132,8 +132,13 @@ Dynamic testing / DAST; issuing compliance determinations (Met/Not Met, SPRS sco
 - **Skill name reserved words (A26):** matched as substrings (the conservative reading of "no reserved words").
 - **STIG CAT (B-12):** XCCDF high/medium/low → CAT I/II/III is documented as the STIG convention, not as a cited DISA mapping.
 
-*Open questions for the owner (not decided by the session):*
-- **External benchmarks (C-04):** plan row 4 promised CWE-Bench-Java and OpenSSF CVE Benchmark runners; none exist yet. Implement them before PR5, or defer them (e.g. to after PR5) with your approval?
+*Owner decisions, 2026-12-06 (answered in session):*
+- **PR5 design (`05-PR5-DESIGN.md`): approved as-is.**
+- **External benchmarks (C-04): build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before PR5** (a PR4 follow-up on `fortress-v2/pr4-eval`), with a legacy baseline on them.
+- **PR5 "after" eval run (C-05): a separate cloud session** that sees only the blind targets and the plugin (no repository, no answer keys); the legacy skill is re-run the same way.
+- **Claude Security sample:** the session runs the plugin itself on the owner's repo to capture a real output sample for the ingest fixtures; the generic SARIF adapter is built now, and the real fixture is added and tested as soon as the sample exists.
+
+*Still open:*
 - **Legacy `claude.yml` permissions (C-11):** its actions are now SHA-pinned, but it still grants `contents: write` (needed only if you want `@claude` to push branches). Keep or drop?
 - Scripts in **Python 3.9+** (stdlib + `cvss`), the same baseline Claude Security uses.
 - Legacy skill preserved via a git tag, not a parallel `fortress-legacy` skill.

@@ -1,6 +1,6 @@
 # PR5 design: new orchestration (for owner approval)
 
-**Date:** 2026-12-06 · **Status:** DRAFT, waiting for the owner's OK (large build) · **Plan row:** `04-PLAN.md` §4 row 5
+**Date:** 2026-12-06 · **Status:** APPROVED by the owner 2026-12-06 (decisions on §6 recorded in `04-PLAN.md` §7) · **Plan row:** `04-PLAN.md` §4 row 5
 **Inputs:** `04-PLAN.md` §3.1–3.5 and the PR5 additions from the PR1–4 audit; `03-RESEARCH.md` R1 (skill/plugin
 format, subagents, hooks), H5 (independent verification), H7 (bounded scope), C8 (build on Claude Security);
 `eval/results/legacy-2026-12-06/METHOD.md` (the "before" numbers).

@@ -9,7 +9,7 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 designed, awaiting owner OK; PR6–PR9 not started | PRs #5–#8 |
+| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 design approved; benchmark runners next, then PR5; PR6–PR9 not started | PRs #5–#8 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
 ## Phase 4 progress (updated 2026-12-06, after the audit fixes)
@@ -29,8 +29,10 @@
 - **Open owner questions** (`04-PLAN.md` §7): (1) build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before
   PR5, or defer them; (2) keep or drop `contents: write` in the legacy `claude.yml`. Owner action still pending:
   push the `v1-legacy` tag (command below).
-- **Next step: PR5 (orchestration).** Its design is in `audit/05-PR5-DESIGN.md` and needs the owner's OK before
-  code (large build). It includes the v2-capable eval harness (audit C-05), which must exist before PR5's "after" run.
+- **Next steps (owner decisions 2026-12-06, `04-PLAN.md` §7):** (1) CWE-Bench-Java and OpenSSF CVE Benchmark
+  runners + legacy baseline on them (on pr4); (2) PR5 per the approved `audit/05-PR5-DESIGN.md`; the "after" run uses a
+  separate cloud session without the repository. A real Claude Security sample is being captured by a child cloud
+  session onto branch `fortress-v2/csec-sample` (`tools/tests/fixtures/claude-security-sample/`); review it before use.
 - **Environment notes:** the bare session Python lacks `cvss`/`jsonschema`: create a venv and
   `pip install --require-hashes -r tools/requirements-ci.txt` (add `eval/verify/requirements-ci.txt` for the
   verifiers) before running tests, or about 84 tests error. Node, Java and Go are preinstalled for `eval/verify/`.
