@@ -11,5 +11,5 @@ license: MIT
 This plugin is being rebuilt in stages. Until the 2.0.0 release it doesn't run an audit.
 
 Tell the user:
-- The stable 1.x skill is the `SKILL.md` at the root of the `master` branch (git tag `v1-legacy`).
+- The stable 1.x skill is the `SKILL.md` at the root of the `master` branch (it will also be tagged `v1-legacy` once that tag is published).
 - Progress and the plan are tracked in the repository's `audit/04-PLAN.md`.

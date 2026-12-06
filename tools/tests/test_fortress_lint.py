@@ -293,6 +293,163 @@ class TestProvenance(LintCase):
         self.assertEqual(self.codes(self.run_lint(f)), set())
 
 
+class TestVolatileC02(LintCase):
+    """Audit C-02: the first denylist caught 3 of 11 legacy volatile lines."""
+    FIXTURE = Path(__file__).resolve().parent / "fixtures" / "legacy_volatile_lines.txt"
+
+    def test_every_legacy_line_flagged(self):
+        lines = [l for l in self.FIXTURE.read_text(encoding="utf-8").splitlines()
+                 if l.strip() and not l.startswith("#")]
+        self.assertEqual(len(lines), 11)
+        for line in lines:
+            with self.subTest(line=line[:60]):
+                f = base_files()
+                f["plugins/fortress/skills/fortress/references/x.md"] = line + "\n"
+                self.assertIn("VOLATILE", self.codes(self.run_lint(f)))
+
+    def test_each_new_pattern(self):
+        for text in ["Opus 4.7 shipped", "GPT-5.4 Pro", "use claude-haiku-3-5", "claude-opus-4 retired",
+                     "deadline Aug 2 2026", "on 16 April 2026", "the March 2026 incident",
+                     "December 15, 2025", "37% of enterprises", "12.5 % of users"]:
+            with self.subTest(text=text):
+                f = base_files()
+                f["plugins/fortress/skills/fortress/references/x.md"] = text + "\n"
+                self.assertIn("VOLATILE", self.codes(self.run_lint(f)))
+
+    def test_ordinary_prose_not_flagged(self):
+        for text in ["Requires Python 3.9 or later", "CVSS 4.0 vector", "AIVSS v1.0-RC", "fetched 2026-12-06",
+                     "SP 800-53 Rev 5", "you may 2x the budget", "the 2026 edition", "100%", "claude code skill"]:
+            with self.subTest(text=text):
+                f = base_files()
+                f["plugins/fortress/skills/fortress/references/x.md"] = text + "\n"
+                self.assertNotIn("VOLATILE", self.codes(self.run_lint(f)))
+
+
+class TestLinksA13(LintCase):
+    def set_ref(self, text, extra=None):
+        f = base_files()
+        f["plugins/fortress/skills/fortress/references/phases/overview.md"] = text
+        f.update(extra or {})
+        return f
+
+    def test_broken_image_flagged(self):
+        self.assertIn("LINK", self.codes(self.run_lint(self.set_ref("![diagram](missing.png)\n"))))
+
+    def test_broken_reference_definition_flagged(self):
+        self.assertIn("LINK", self.codes(self.run_lint(self.set_ref("See [ref].\n\n[ref]: missing.md\n"))))
+
+    def test_good_reference_definition_ok(self):
+        self.assertNotIn("LINK", self.codes(self.run_lint(self.set_ref("[ref]: overview.md \"t\"\n"))))
+
+    def test_percent_encoded_target_resolves(self):
+        f = self.set_ref("[sp](my%20file.md)\n",
+                         {"plugins/fortress/skills/fortress/references/phases/my file.md": "x\n"})
+        self.assertNotIn("LINK", self.codes(self.run_lint(f)))
+
+    def test_backtick_fence_inside_tilde_fence(self):
+        t = "~~~\n```\n[a](missing.md)\n~~~\n"
+        self.assertNotIn("LINK", self.codes(self.run_lint(self.set_ref(t))))
+
+    def test_link_after_closed_fence_checked(self):
+        t = "~~~\nx\n~~~\n[a](missing.md)\n"
+        self.assertIn("LINK", self.codes(self.run_lint(self.set_ref(t))))
+
+    def test_inline_code_link_ignored(self):
+        self.assertNotIn("LINK", self.codes(self.run_lint(self.set_ref("Write `[x](missing.md)` like this\n"))))
+
+
+class TestManifestsA12A17(LintCase):
+    def test_marketplace_required_keys(self):
+        for k in ("name", "owner", "plugins"):
+            with self.subTest(key=k):
+                f = base_files()
+                del f[".claude-plugin/marketplace.json"][k]
+                self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_entry_name_must_match_plugin_json(self):
+        f = base_files()
+        f[".claude-plugin/marketplace.json"]["plugins"][0]["name"] = "other"
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_plugin_json_needs_name(self):
+        f = base_files()
+        f["plugins/fortress/.claude-plugin/plugin.json"] = {"version": "2.0.0"}
+        f[".claude-plugin/marketplace.json"]["plugins"][0].pop("name")
+        r = self.run_lint(f)
+        self.assertTrue(any("needs 'name'" in i.msg for i in r.errors), r.errors)
+
+    def test_source_must_be_dot_relative_without_dotdot(self):
+        for src in ["plugins/fortress", "./plugins/../plugins/fortress"]:
+            with self.subTest(src=src):
+                f = base_files()
+                f[".claude-plugin/marketplace.json"]["plugins"][0]["source"] = src
+                self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_non_object_entry_reported_not_crash(self):
+        f = base_files()
+        f[".claude-plugin/marketplace.json"]["plugins"] = ["./plugins/fortress"]
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_non_object_marketplace_reported_not_crash(self):
+        f = base_files()
+        f[".claude-plugin/marketplace.json"] = ["x"]
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_plugins_not_a_list(self):
+        f = base_files()
+        f[".claude-plugin/marketplace.json"]["plugins"] = {"a": 1}
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_missing_plugin_json_reported(self):
+        f = base_files()
+        del f["plugins/fortress/.claude-plugin/plugin.json"]
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_non_object_plugin_json(self):
+        f = base_files()
+        f["plugins/fortress/.claude-plugin/plugin.json"] = ["x"]
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+    def test_plugin_outside_plugins_dir_still_checked(self):
+        f = base_files()
+        f["extra/p/.claude-plugin/plugin.json"] = {"name": "p", "version": "9.9.9"}
+        f[".claude-plugin/marketplace.json"]["plugins"].append(
+            {"name": "p", "source": "./extra/p", "version": "1.0.0"})
+        self.assertIn("MANIFEST", self.codes(self.run_lint(f)))
+
+
+class TestSkillKeysA17(TestSkillFrontmatter):
+    def test_metadata_must_be_mapping(self):
+        t = GOOD_SKILL.replace("license: MIT", "license: MIT\nmetadata: text")
+        self.assertIn("SKILL_KEY", self.codes(self.run_lint(self.with_skill(t))))
+
+    def test_allowed_tools_must_be_string(self):
+        t = GOOD_SKILL.replace("license: MIT", "license: MIT\nallowed-tools: [Read, Grep]")
+        self.assertIn("SKILL_KEY", self.codes(self.run_lint(self.with_skill(t))))
+
+    def test_good_metadata_and_tools(self):
+        t = GOOD_SKILL.replace("license: MIT", "license: MIT\nmetadata:\n  a: b\nallowed-tools: Read Grep")
+        self.assertEqual(self.codes(self.run_lint(self.with_skill(t))), set())
+
+    def test_reserved_word_substring(self):
+        t = GOOD_SKILL.replace("name: fortress", "name: claudefortress")
+        self.assertIn("SKILL_NAME", self.codes(self.run_lint(self.with_skill(t, "claudefortress"))))
+
+
+class TestProvenanceA17(TestProvenance):
+    def test_stale_boundary(self):
+        # fetched 2026-11-06 is exactly 30 days before 2026-12-06: not stale; 31 days is.
+        r = self.run_lint(self.add_data(good_provenance(fetched="2026-11-06", refresh_days=30)))
+        self.assertNotIn("STALE", self.warn_codes(r))
+        r = self.run_lint(self.add_data(good_provenance(fetched="2026-11-05", refresh_days=30)))
+        self.assertIn("STALE", self.warn_codes(r))
+
+    def test_wrong_types_rejected(self):
+        for k, v in [("refresh_days", "90"), ("source_url", 5), ("version", 5.0), ("license", "  ")]:
+            with self.subTest(field=k):
+                self.assertIn("PROVENANCE", self.codes(self.run_lint(self.add_data(good_provenance(**{k: v})))))
+
+
 class TestCli(unittest.TestCase):
     def test_exit_codes(self):
         with tempfile.TemporaryDirectory() as d:
