@@ -1,0 +1,1731 @@
+{
+ "provenance": {
+  "fetched": "2026-12-06",
+  "generator": "authored: AI-drafted from the XCCDF check text 2026-12-06; human review pending (status=proposed)",
+  "license": "MIT (FORTRESS); rule IDs refer to DISA's public STIG",
+  "note": "static_review says what evidence a repo-only review can give: code, code+config, runtime (needs a live system) or process (organizational). Proposals: a human must confirm before FORTRESS treats any rule as statically checkable.",
+  "refresh_days": 120,
+  "sha256": "b73e8a74d591982d49cdc9e0c5c0023b37ab87d91f3f3f150d6dab8baa23c435",
+  "source_title": "FORTRESS-authored summaries of DISA ASD STIG rules (not DISA text)",
+  "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_ASD_V6R5_STIG.zip",
+  "version": "V6R5"
+ },
+ "rules": {
+  "V-222387": {
+   "static_review": "code+config",
+   "static_review_reason": "Session limit is enforced in session-management code or settings; live test confirms",
+   "status": "proposed",
+   "summary": "Application can cap how many concurrent logon sessions a single user account may hold."
+  },
+  "V-222388": {
+   "static_review": "code",
+   "static_review_reason": "Logout handlers clearing cookies/web storage are visible in source",
+   "status": "proposed",
+   "summary": "Application deletes cookies and temporary client-side storage once a user session ends."
+  },
+  "V-222389": {
+   "static_review": "code+config",
+   "static_review_reason": "Idle timeout value lives in session config or framework settings",
+   "status": "proposed",
+   "summary": "Regular user sessions end automatically and the user is logged out after 15 minutes without activity."
+  },
+  "V-222390": {
+   "static_review": "code+config",
+   "static_review_reason": "Admin idle timeout value lives in session config or code",
+   "status": "proposed",
+   "summary": "Administrator sessions end automatically and the admin is logged out after 10 minutes without activity."
+  },
+  "V-222391": {
+   "static_review": "code",
+   "static_review_reason": "Presence of a logout route/handler that ends the session is visible in source",
+   "status": "proposed",
+   "summary": "Interactive applications give authenticated users a way to log themselves off."
+  },
+  "V-222392": {
+   "static_review": "code",
+   "static_review_reason": "Logout confirmation page or message is defined in UI source",
+   "status": "proposed",
+   "summary": "After logoff the application shows users a clear message confirming their session has ended."
+  },
+  "V-222393": {
+   "static_review": "process",
+   "static_review_reason": "Depends on documented marking requirements and interviews before any code check",
+   "status": "proposed",
+   "summary": "Stored data that requires marking (e.g., classified or CUI) carries the required security labels."
+  },
+  "V-222394": {
+   "static_review": "process",
+   "static_review_reason": "Depends on documented marking requirements and interviews before any code check",
+   "status": "proposed",
+   "summary": "Data being processed that requires marking keeps its required security labels while in use."
+  },
+  "V-222395": {
+   "static_review": "runtime",
+   "static_review_reason": "Check navigates the live UI to observe markings on transmitted data",
+   "status": "proposed",
+   "summary": "Data sent by the application that requires marking keeps its security labels during transmission."
+  },
+  "V-222396": {
+   "static_review": "code+config",
+   "static_review_reason": "TLS/protocol settings are in server or app config; check also uses a browser",
+   "status": "proposed",
+   "summary": "Remote access sessions are encrypted using DoW-approved cryptography such as properly configured TLS."
+  },
+  "V-222397": {
+   "static_review": "code+config",
+   "static_review_reason": "TLS settings are in server or app config; check also uses a browser",
+   "status": "proposed",
+   "summary": "Remote access sessions use cryptographic integrity protection, such as TLS, against tampering."
+  },
+  "V-222398": {
+   "static_review": "code",
+   "static_review_reason": "WS-Security signing and message elements are set in service code/config",
+   "status": "proposed",
+   "summary": "SOAP messages needing integrity include ID, request, timestamp and optional SAML, with all parts signed."
+  },
+  "V-222399": {
+   "static_review": "code",
+   "static_review_reason": "Timestamp elements are configured in WS-Security code or policy files",
+   "status": "proposed",
+   "summary": "WS-Security protected messages carry timestamps that include both creation and expiry times."
+  },
+  "V-222400": {
+   "static_review": "code",
+   "static_review_reason": "Validation of assertion/token time windows is implemented in code",
+   "status": "proposed",
+   "summary": "Application checks validity periods on every message that uses WS-Security or SAML assertions."
+  },
+  "V-222401": {
+   "static_review": "code",
+   "static_review_reason": "Assertion ID generation is visible in SAML issuing code",
+   "status": "proposed",
+   "summary": "Each SAML asserting party issues a distinct assertion ID for every assertion it produces."
+  },
+  "V-222402": {
+   "static_review": "code+config",
+   "static_review_reason": "Assertion encryption is set in SAML/WS-Security code or config",
+   "status": "proposed",
+   "summary": "SAML assertion data passing through intermediaries is encrypted when it must stay confidential."
+  },
+  "V-222403": {
+   "static_review": "code",
+   "static_review_reason": "SAML assertion construction or validation code shows the condition",
+   "status": "proposed",
+   "summary": "SAML SubjectConfirmation elements always include a NotOnOrAfter limit."
+  },
+  "V-222404": {
+   "static_review": "code",
+   "static_review_reason": "SAML assertion construction code shows the conditions used",
+   "status": "proposed",
+   "summary": "SAML Conditions elements use NotBefore plus NotOnOrAfter, or a OneTimeUse element."
+  },
+  "V-222405": {
+   "static_review": "code",
+   "static_review_reason": "SAML assertion construction code shows OneTimeUse handling",
+   "status": "proposed",
+   "summary": "A SAML Conditions element contains no more than one OneTimeUse element."
+  },
+  "V-222406": {
+   "static_review": "code+config",
+   "static_review_reason": "Encryption of SAML AuthnStatement is set in SAML code or config",
+   "status": "proposed",
+   "summary": "When a SAML SessionIndex could reveal personal data, the whole message is sent encrypted."
+  },
+  "V-222407": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews account management procedures and interviews the admin",
+   "status": "proposed",
+   "summary": "Account management tasks are supported by automated tools, either built in or via a central directory."
+  },
+  "V-222408": {
+   "static_review": "process",
+   "static_review_reason": "Procedural; reviewer has admin demonstrate handling of departing members",
+   "status": "proposed",
+   "summary": "Credentials for shared or group accounts are changed or revoked when a member leaves the group."
+  },
+  "V-222409": {
+   "static_review": "runtime",
+   "static_review_reason": "Check inspects account settings in the running application's admin screens",
+   "status": "proposed",
+   "summary": "Temporary user accounts are removed or disabled automatically 72 hours after they are created."
+  },
+  "V-222410": {
+   "static_review": "process",
+   "static_review_reason": "Check validates a procedure or feature through documentation and interview",
+   "status": "proposed",
+   "summary": "A process or feature stops emergency accounts from being removed or disabled."
+  },
+  "V-222411": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on live account settings or central directory configuration",
+   "status": "proposed",
+   "summary": "Accounts with no activity for 35 days are disabled automatically."
+  },
+  "V-222412": {
+   "static_review": "runtime",
+   "static_review_reason": "Admin generates a list of live user accounts for review",
+   "status": "proposed",
+   "summary": "Accounts the application does not need are disabled or deleted."
+  },
+  "V-222413": {
+   "static_review": "code",
+   "static_review_reason": "Audit logging calls in account creation code are visible in source",
+   "status": "proposed",
+   "summary": "Creating a user account automatically produces an audit record."
+  },
+  "V-222414": {
+   "static_review": "code",
+   "static_review_reason": "Audit logging calls in account update code are visible in source",
+   "status": "proposed",
+   "summary": "Changing a user account automatically produces an audit record."
+  },
+  "V-222415": {
+   "static_review": "code",
+   "static_review_reason": "Audit logging calls in account disable code are visible in source",
+   "status": "proposed",
+   "summary": "Disabling a user account automatically produces an audit record."
+  },
+  "V-222416": {
+   "static_review": "code",
+   "static_review_reason": "Audit logging calls in account delete code are visible in source",
+   "status": "proposed",
+   "summary": "Deleting a user account automatically produces an audit record."
+  },
+  "V-222417": {
+   "static_review": "code+config",
+   "static_review_reason": "Notification hooks in account code plus alert recipient config",
+   "status": "proposed",
+   "summary": "System administrators and ISSOs are alerted whenever an account is created."
+  },
+  "V-222418": {
+   "static_review": "code+config",
+   "static_review_reason": "Notification hooks in account code plus alert recipient config",
+   "status": "proposed",
+   "summary": "System administrators and ISSOs are alerted whenever an account is modified."
+  },
+  "V-222419": {
+   "static_review": "code+config",
+   "static_review_reason": "Notification hooks in account code plus alert recipient config",
+   "status": "proposed",
+   "summary": "System administrators and ISSOs are alerted whenever an account is disabled."
+  },
+  "V-222420": {
+   "static_review": "code+config",
+   "static_review_reason": "Notification hooks in account code plus alert recipient config",
+   "status": "proposed",
+   "summary": "System administrators and ISSOs are alerted whenever an account is removed."
+  },
+  "V-222421": {
+   "static_review": "code",
+   "static_review_reason": "Audit logging calls in account enable code are visible in source",
+   "status": "proposed",
+   "summary": "Re-enabling a user account automatically produces an audit record."
+  },
+  "V-222422": {
+   "static_review": "code+config",
+   "static_review_reason": "Notification hooks in account code plus alert recipient config",
+   "status": "proposed",
+   "summary": "System administrators and ISSOs are alerted whenever an account is re-enabled."
+  },
+  "V-222423": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for documentation of data elements and protections",
+   "status": "proposed",
+   "summary": "The team documents which application data needs protection and how it is protected."
+  },
+  "V-222424": {
+   "static_review": "process",
+   "static_review_reason": "Requirement driven by security plan and interviews; controls vary widely",
+   "status": "proposed",
+   "summary": "Application uses organization-chosen techniques to detect data mining against defined data stores."
+  },
+  "V-222425": {
+   "static_review": "code",
+   "static_review_reason": "Authorization checks on routes, files and data are visible in source",
+   "status": "proposed",
+   "summary": "Application enforces approved authorization rules before granting access to protected resources."
+  },
+  "V-222426": {
+   "static_review": "code",
+   "static_review_reason": "DAC logic for owner-granted permissions is implemented in source",
+   "status": "proposed",
+   "summary": "Resource owners can grant or restrict access to their objects, and the application honors those owner-set permissions."
+  },
+  "V-222427": {
+   "static_review": "process",
+   "static_review_reason": "Requires documented flow policies and admin interviews to identify rules",
+   "status": "proposed",
+   "summary": "Application applies approved rulesets or labels to control how information moves within the system."
+  },
+  "V-222428": {
+   "static_review": "process",
+   "static_review_reason": "Requires documented flow policies, interconnections and admin interviews",
+   "status": "proposed",
+   "summary": "Application applies approved rulesets to control information moving to and from connected systems."
+  },
+  "V-222429": {
+   "static_review": "runtime",
+   "static_review_reason": "Check inspects OS process accounts and service connection privileges",
+   "status": "proposed",
+   "summary": "Non-privileged users cannot run privileged functions or disable or bypass security safeguards."
+  },
+  "V-222430": {
+   "static_review": "runtime",
+   "static_review_reason": "Check lists OS group memberships and user rights on the host",
+   "status": "proposed",
+   "summary": "Accounts the application runs under hold only the permissions they actually need."
+  },
+  "V-222431": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around admin functions can be traced in source",
+   "status": "proposed",
+   "summary": "Every use of a privileged or administrative function is written to the audit log."
+  },
+  "V-222432": {
+   "static_review": "code+config",
+   "static_review_reason": "Lockout threshold and window live in auth code or config",
+   "status": "proposed",
+   "summary": "Application locks the account after three failed logon attempts within 15 minutes."
+  },
+  "V-222433": {
+   "static_review": "process",
+   "static_review_reason": "Check is an interview about the admin's unlock procedure",
+   "status": "proposed",
+   "summary": "Administrators unlock locked accounts only through an approved identity-verified process."
+  },
+  "V-222434": {
+   "static_review": "code",
+   "static_review_reason": "Banner text and placement before login are visible in UI source",
+   "status": "proposed",
+   "summary": "Application shows the mandatory DoW notice and consent banner before users get access."
+  },
+  "V-222435": {
+   "static_review": "code",
+   "static_review_reason": "Banner acknowledgment flow is visible in UI and login source",
+   "status": "proposed",
+   "summary": "Consent banner stays displayed until the user explicitly accepts terms and proceeds to log on."
+  },
+  "V-222436": {
+   "static_review": "code",
+   "static_review_reason": "Banner text and placement are visible in UI source",
+   "status": "proposed",
+   "summary": "Public-facing sites present the DoW consent banner to visitors before letting them in."
+  },
+  "V-222437": {
+   "static_review": "code",
+   "static_review_reason": "Last-logon display and its stored timestamp are visible in source",
+   "status": "proposed",
+   "summary": "After logon, users see the date and time of their previous successful logon."
+  },
+  "V-222438": {
+   "static_review": "process",
+   "static_review_reason": "Depends on documented non-repudiation requirements before checking features",
+   "status": "proposed",
+   "summary": "Actions requiring non-repudiation are bound to the user, e.g., by digital signatures, so they cannot deny them."
+  },
+  "V-222439": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews aggregation across live systems and time synchronization",
+   "status": "proposed",
+   "summary": "Applications that aggregate logs merge records from defined components into one time-correlated audit trail."
+  },
+  "V-222441": {
+   "static_review": "code+config",
+   "static_review_reason": "Session creation logging is in code and audit settings in config files",
+   "status": "proposed",
+   "summary": "Application can log an audit event each time a session ID is created."
+  },
+  "V-222442": {
+   "static_review": "code+config",
+   "static_review_reason": "Session destruction logging is in code and audit settings in config files",
+   "status": "proposed",
+   "summary": "Application can log an audit event each time a session ID is destroyed."
+  },
+  "V-222443": {
+   "static_review": "code",
+   "static_review_reason": "Session regeneration and its logging are visible in auth source",
+   "status": "proposed",
+   "summary": "Application can log an audit event when a session ID is renewed, such as on privilege change."
+  },
+  "V-222444": {
+   "static_review": "code",
+   "static_review_reason": "Logging statements can be searched in source for sensitive fields",
+   "status": "proposed",
+   "summary": "Passwords, session IDs and other sensitive values are never written to application logs."
+  },
+  "V-222445": {
+   "static_review": "code",
+   "static_review_reason": "Timeout handlers and their logging calls are visible in source",
+   "status": "proposed",
+   "summary": "Application can log an audit event when a session times out."
+  },
+  "V-222446": {
+   "static_review": "code+config",
+   "static_review_reason": "Timestamps come from log format config or logging code",
+   "status": "proposed",
+   "summary": "Each audit record includes a timestamp showing when the event happened."
+  },
+  "V-222447": {
+   "static_review": "code+config",
+   "static_review_reason": "Request logging middleware or access log format config shows fields",
+   "status": "proposed",
+   "summary": "Application can log HTTP request details such as User-Agent, Referer and GET/POST data."
+  },
+  "V-222448": {
+   "static_review": "code+config",
+   "static_review_reason": "Log format config or logging code shows client IP capture",
+   "status": "proposed",
+   "summary": "Audit records can capture the IP address of systems connecting to the application."
+  },
+  "V-222449": {
+   "static_review": "code",
+   "static_review_reason": "Logging calls and formatters show whether user ID is included",
+   "status": "proposed",
+   "summary": "Each audit record identifies the username or user ID tied to the event."
+  },
+  "V-222450": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in role/permission grant code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to grant privileges are written to the audit log."
+  },
+  "V-222451": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around security object access are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to access security objects are written to the audit log."
+  },
+  "V-222452": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around privilege escalation paths are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to reach higher security levels are written to the audit log."
+  },
+  "V-222453": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around categorized data access are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed access to categorized or classified data is written to the audit log."
+  },
+  "V-222454": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in privilege modification code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to change privileges are written to the audit log."
+  },
+  "V-222455": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in security object update code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to change security objects are written to the audit log."
+  },
+  "V-222456": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in security level change code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to change security levels are written to the audit log."
+  },
+  "V-222457": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in classification change code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to change data categories or classifications are audited."
+  },
+  "V-222458": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in privilege removal code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to remove privileges are written to the audit log."
+  },
+  "V-222459": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in security level removal code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to remove security levels are written to the audit log."
+  },
+  "V-222460": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around DB permission deletion are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to delete database security objects are written to the audit log."
+  },
+  "V-222461": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in classification deletion code are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed attempts to delete data categories or classifications are audited."
+  },
+  "V-222462": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in authentication success/failure paths are visible",
+   "status": "proposed",
+   "summary": "Both successful and failed logon attempts generate audit records."
+  },
+  "V-222463": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in admin and system-level functions are visible in source",
+   "status": "proposed",
+   "summary": "Privileged actions and other system-level access generate audit records."
+  },
+  "V-222464": {
+   "static_review": "code",
+   "static_review_reason": "Session start/end logging calls are visible in source",
+   "status": "proposed",
+   "summary": "Audit records capture when each user session starts and when it ends."
+  },
+  "V-222465": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls around object access checks are visible in source",
+   "status": "proposed",
+   "summary": "Successful and failed access to application objects like files or modules is audited."
+  },
+  "V-222466": {
+   "static_review": "code",
+   "static_review_reason": "OS command or file system features and their logging are in source",
+   "status": "proposed",
+   "summary": "Any feature giving direct access to the underlying OS logs each use."
+  },
+  "V-222467": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls across account lifecycle code are visible in source",
+   "status": "proposed",
+   "summary": "Account creation, changes, disabling and deletion all generate audit records."
+  },
+  "V-222468": {
+   "static_review": "code+config",
+   "static_review_reason": "Startup logging initialization is in code and logging config",
+   "status": "proposed",
+   "summary": "Application starts writing session audit records as soon as it starts up."
+  },
+  "V-222469": {
+   "static_review": "code",
+   "static_review_reason": "Shutdown hooks and their log calls are visible in source",
+   "status": "proposed",
+   "summary": "Application writes a log entry when it shuts down."
+  },
+  "V-222470": {
+   "static_review": "code+config",
+   "static_review_reason": "Outbound connection logging is in client code or log config",
+   "status": "proposed",
+   "summary": "Application logs the destination IP addresses of outbound connections it makes."
+  },
+  "V-222471": {
+   "static_review": "code+config",
+   "static_review_reason": "Data access logging is in code or database audit config",
+   "status": "proposed",
+   "summary": "User actions that read data are recorded in application or database logs."
+  },
+  "V-222472": {
+   "static_review": "code+config",
+   "static_review_reason": "Data change logging is in code, triggers or database audit config",
+   "status": "proposed",
+   "summary": "User actions that change data are recorded in application or database logs."
+  },
+  "V-222473": {
+   "static_review": "code+config",
+   "static_review_reason": "Timestamp fields come from log format config or logging code",
+   "status": "proposed",
+   "summary": "Every audit record carries the date and time the event occurred."
+  },
+  "V-222474": {
+   "static_review": "code+config",
+   "static_review_reason": "Logger names/source fields come from logging code and format config",
+   "status": "proposed",
+   "summary": "Audit records identify which component, feature or function generated each event."
+  },
+  "V-222475": {
+   "static_review": "code+config",
+   "static_review_reason": "App identifier is set in log format or shipper config",
+   "status": "proposed",
+   "summary": "With centralized logging, the application tags its log entries with an identifier unique to it."
+  },
+  "V-222476": {
+   "static_review": "code",
+   "static_review_reason": "Logging calls show whether event outcomes are recorded",
+   "status": "proposed",
+   "summary": "Audit records state the outcome of each event, such as success or failure."
+  },
+  "V-222477": {
+   "static_review": "code",
+   "static_review_reason": "Logging calls and formatters show user or process identity",
+   "status": "proposed",
+   "summary": "Audit records identify the person or process responsible for each event."
+  },
+  "V-222478": {
+   "static_review": "code",
+   "static_review_reason": "Admin command logging detail is visible in source",
+   "status": "proposed",
+   "summary": "Audit records hold the full text of privileged commands or the identity of group account users."
+  },
+  "V-222479": {
+   "static_review": "code+config",
+   "static_review_reason": "Transaction logging settings are in app or database config",
+   "status": "proposed",
+   "summary": "Transaction-based applications keep transaction logs that allow recovery."
+  },
+  "V-222480": {
+   "static_review": "code+config",
+   "static_review_reason": "Centralized logging configuration is visible in repo config files",
+   "status": "proposed",
+   "summary": "Audit content captured by all components can be managed and configured from one central place."
+  },
+  "V-222481": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on log shipping schedules and infrastructure outside the repo",
+   "status": "proposed",
+   "summary": "Audit records are moved off to a system or media separate from the one being audited."
+  },
+  "V-222482": {
+   "static_review": "code+config",
+   "static_review_reason": "Log shipping targets appear in logging or deployment config",
+   "status": "proposed",
+   "summary": "Application logs are sent to a centralized log repository."
+  },
+  "V-222483": {
+   "static_review": "runtime",
+   "static_review_reason": "Storage alarms are configured in live logging or host systems",
+   "status": "proposed",
+   "summary": "SA and ISSO are warned right away when audit storage reaches 75 percent of capacity."
+  },
+  "V-222484": {
+   "static_review": "runtime",
+   "static_review_reason": "Requires impact categorization and live alerting configuration",
+   "status": "proposed",
+   "summary": "Moderate- or high-impact applications alert the SA and ISSO in real time on any audit failure."
+  },
+  "V-222485": {
+   "static_review": "runtime",
+   "static_review_reason": "Alerting on audit failure is configured in live logging systems",
+   "status": "proposed",
+   "summary": "ISSO and SA are alerted if audit processing fails."
+  },
+  "V-222486": {
+   "static_review": "code+config",
+   "static_review_reason": "Halt-on-audit-failure setting is in logging code or config",
+   "status": "proposed",
+   "summary": "Application stops processing when auditing fails, unless availability is documented as overriding."
+  },
+  "V-222487": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on the deployed log review tooling, often outside the repo",
+   "status": "proposed",
+   "summary": "Audit records from multiple components can be reviewed and analyzed in one central place."
+  },
+  "V-222488": {
+   "static_review": "runtime",
+   "static_review_reason": "Check uses the log review tool to filter records",
+   "status": "proposed",
+   "summary": "Audit records can be filtered for events of interest using organization-defined criteria."
+  },
+  "V-222489": {
+   "static_review": "runtime",
+   "static_review_reason": "Check exercises log reduction features in the deployed tooling",
+   "status": "proposed",
+   "summary": "Audit data can be reduced and summarized to meet on-demand reporting needs."
+  },
+  "V-222490": {
+   "static_review": "runtime",
+   "static_review_reason": "Check exercises log reduction features in the deployed tooling",
+   "status": "proposed",
+   "summary": "Audit data can be reduced and summarized for on-demand review and analysis."
+  },
+  "V-222491": {
+   "static_review": "runtime",
+   "static_review_reason": "Check navigates the live UI to filter audit records",
+   "status": "proposed",
+   "summary": "Audit data can be filtered and reduced to support later security incident investigations."
+  },
+  "V-222492": {
+   "static_review": "runtime",
+   "static_review_reason": "Check navigates the live UI to generate audit reports",
+   "status": "proposed",
+   "summary": "Application can generate audit reports on demand for review and analysis."
+  },
+  "V-222493": {
+   "static_review": "runtime",
+   "static_review_reason": "Check navigates the live UI to generate audit reports",
+   "status": "proposed",
+   "summary": "Application can generate audit reports to meet on-demand reporting needs."
+  },
+  "V-222494": {
+   "static_review": "runtime",
+   "static_review_reason": "Check navigates the live UI to generate audit reports",
+   "status": "proposed",
+   "summary": "Application can generate audit reports that support incident investigations after the fact."
+  },
+  "V-222495": {
+   "static_review": "runtime",
+   "static_review_reason": "Check uses the live audit reduction feature and compares output",
+   "status": "proposed",
+   "summary": "Filtering or reducing audit data leaves the original records and their order unchanged."
+  },
+  "V-222496": {
+   "static_review": "runtime",
+   "static_review_reason": "Check uses the live reporting feature and compares output",
+   "status": "proposed",
+   "summary": "Audit report generation leaves the original records and their time order unchanged."
+  },
+  "V-222497": {
+   "static_review": "code",
+   "static_review_reason": "Timestamp source in logging code can be inspected",
+   "status": "proposed",
+   "summary": "Audit timestamps are taken from the internal system clock."
+  },
+  "V-222498": {
+   "static_review": "code+config",
+   "static_review_reason": "Time zone handling is in log format config or logging code",
+   "status": "proposed",
+   "summary": "Audit timestamps can be mapped to UTC or GMT."
+  },
+  "V-222499": {
+   "static_review": "code+config",
+   "static_review_reason": "Timestamp format in logging config shows precision",
+   "status": "proposed",
+   "summary": "Audit timestamps are recorded with a precision of at least one second."
+  },
+  "V-222500": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on file/DB permissions and roles on the live system",
+   "status": "proposed",
+   "summary": "Audit information is protected from being read by unauthorized users."
+  },
+  "V-222501": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on file/DB permissions and roles on the live system",
+   "status": "proposed",
+   "summary": "Audit information is protected from unauthorized changes."
+  },
+  "V-222502": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on file/DB permissions and roles on the live system",
+   "status": "proposed",
+   "summary": "Audit information is protected from unauthorized deletion."
+  },
+  "V-222503": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on permissions on deployed audit tools",
+   "status": "proposed",
+   "summary": "Audit tools provided by the application are protected from unauthorized access."
+  },
+  "V-222504": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on permissions on deployed audit tools",
+   "status": "proposed",
+   "summary": "Audit tools provided by the application are protected from unauthorized modification."
+  },
+  "V-222505": {
+   "static_review": "runtime",
+   "static_review_reason": "Depends on permissions on deployed audit tools",
+   "status": "proposed",
+   "summary": "Audit tools provided by the application are protected from unauthorized deletion."
+  },
+  "V-222506": {
+   "static_review": "runtime",
+   "static_review_reason": "Backup schedule is set in a management interface or ops tooling",
+   "status": "proposed",
+   "summary": "Audit records are backed up at least weekly to a system other than the one being audited."
+  },
+  "V-222507": {
+   "static_review": "code+config",
+   "static_review_reason": "Log signing/hashing would appear in logging code or config",
+   "status": "proposed",
+   "summary": "Cryptographic methods such as hashing or signing protect audit data from tampering."
+  },
+  "V-222508": {
+   "static_review": "runtime",
+   "static_review_reason": "Check locates deployed audit tool files and their hash records",
+   "status": "proposed",
+   "summary": "Separate audit tool files shipped with the application have recorded cryptographic hashes."
+  },
+  "V-222509": {
+   "static_review": "runtime",
+   "static_review_reason": "Check verifies hash comparisons on deployed audit tool files",
+   "status": "proposed",
+   "summary": "Audit tool integrity is checked by comparing current file hashes to known-good values."
+  },
+  "V-222510": {
+   "static_review": "code",
+   "static_review_reason": "Plugin/extension install paths and their privilege checks are in source",
+   "status": "proposed",
+   "summary": "Users without privileged status cannot install software or extend application functions."
+  },
+  "V-222511": {
+   "static_review": "code+config",
+   "static_review_reason": "Admin-only checks on settings pages plus config file permissions",
+   "status": "proposed",
+   "summary": "Only authorized privileged users can change application configuration."
+  },
+  "V-222512": {
+   "static_review": "code",
+   "static_review_reason": "Audit calls in configuration change handlers are visible in source",
+   "status": "proposed",
+   "summary": "Configuration changes are logged with the identity of the user who made them."
+  },
+  "V-222513": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews live patching procedures and settings",
+   "status": "proposed",
+   "summary": "Application can block patches or components unless they are signed by an approved certificate."
+  },
+  "V-222514": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews file permissions on deployed library folders",
+   "status": "proposed",
+   "summary": "Rights to change application libraries and software files are limited to authorized accounts."
+  },
+  "V-222515": {
+   "static_review": "process",
+   "static_review_reason": "Check requests scanning process and latest scan results",
+   "status": "proposed",
+   "summary": "The application undergoes vulnerability assessment with scans covering its full architecture."
+  },
+  "V-222516": {
+   "static_review": "process",
+   "static_review_reason": "Depends on documented usage policies and admin interviews",
+   "status": "proposed",
+   "summary": "Application prevents execution that violates organization policies on software usage terms."
+  },
+  "V-222517": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews live whitelisting configuration of managed systems",
+   "status": "proposed",
+   "summary": "Configuration-management applications allow only explicitly approved programs to execute."
+  },
+  "V-222518": {
+   "static_review": "code+config",
+   "static_review_reason": "Enabled modules, endpoints and services are visible in code and config",
+   "status": "proposed",
+   "summary": "Features and services the application does not need are turned off."
+  },
+  "V-222519": {
+   "static_review": "runtime",
+   "static_review_reason": "Check uses OS commands to list ports and compares to PPSM registration",
+   "status": "proposed",
+   "summary": "Application uses only the ports, protocols and functions approved in the PPSM CAL."
+  },
+  "V-222520": {
+   "static_review": "code",
+   "static_review_reason": "Reauthentication on role change or escalation is visible in auth code",
+   "status": "proposed",
+   "summary": "Users must reauthenticate in defined situations, such as when changing roles or escalating privileges."
+  },
+  "V-222521": {
+   "static_review": "code+config",
+   "static_review_reason": "Device auth and token renewal settings are in code or config",
+   "status": "proposed",
+   "summary": "Devices like gateways must reauthenticate in defined situations before continued access."
+  },
+  "V-222522": {
+   "static_review": "code",
+   "static_review_reason": "Authentication flow and absence of shared logins are visible in source",
+   "status": "proposed",
+   "summary": "Each staff member or service process signs in with its own identity; no anonymous or shared access for organizational users."
+  },
+  "V-222523": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin log on with CAC and Alt Token on the live system",
+   "status": "proposed",
+   "summary": "Privileged accounts accessed over the network require multifactor authentication such as an Alt Token."
+  },
+  "V-222524": {
+   "static_review": "code+config",
+   "static_review_reason": "PKI/client certificate auth setup is in code and server config",
+   "status": "proposed",
+   "summary": "Application accepts PIV smart card credentials for authentication."
+  },
+  "V-222525": {
+   "static_review": "code+config",
+   "static_review_reason": "Certificate path and revocation checks are in code or server config",
+   "status": "proposed",
+   "summary": "Application electronically validates PIV credentials, including revocation status."
+  },
+  "V-222526": {
+   "static_review": "code+config",
+   "static_review_reason": "MFA/PKI auth setup is in code and server config; live logon confirms",
+   "status": "proposed",
+   "summary": "Non-privileged accounts accessed over the network require multifactor authentication like CAC."
+  },
+  "V-222527": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin log on at the local console with CAC and Alt Token",
+   "status": "proposed",
+   "summary": "Privileged accounts accessed locally require multifactor authentication such as an Alt Token."
+  },
+  "V-222528": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin log on locally using multifactor credentials",
+   "status": "proposed",
+   "summary": "Non-privileged accounts accessed locally require multifactor authentication like CAC."
+  },
+  "V-222529": {
+   "static_review": "code",
+   "static_review_reason": "Individual-then-group login flow is visible in auth code",
+   "status": "proposed",
+   "summary": "Users must authenticate individually before they can use a shared or group account."
+  },
+  "V-222530": {
+   "static_review": "code+config",
+   "static_review_reason": "Auth protocol (PKI, nonces, TLS) is visible in code and config",
+   "status": "proposed",
+   "summary": "Network logons to privileged accounts use authentication that resists replay attacks."
+  },
+  "V-222531": {
+   "static_review": "code+config",
+   "static_review_reason": "Auth protocol (PKI, nonces, TLS) is visible in code and config",
+   "status": "proposed",
+   "summary": "Network logons to non-privileged accounts use authentication that resists replay attacks."
+  },
+  "V-222532": {
+   "static_review": "code+config",
+   "static_review_reason": "Mutual TLS settings in code/config; need for it set by data owner",
+   "status": "proposed",
+   "summary": "Application uses mutual authentication with endpoint devices when non-repudiation is required."
+  },
+  "V-222533": {
+   "static_review": "code+config",
+   "static_review_reason": "Device authentication in web service code and config",
+   "status": "proposed",
+   "summary": "Remote devices and services must prove their identity to the application before any connection is accepted."
+  },
+  "V-222534": {
+   "static_review": "code+config",
+   "static_review_reason": "Mutual TLS settings are visible in service and server config",
+   "status": "proposed",
+   "summary": "SOA apps processing non-releasable data require client certificates (two-way TLS) from connecting devices."
+  },
+  "V-222535": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews device accounts in the live user management interface",
+   "status": "proposed",
+   "summary": "Device identifiers unused for 35 days are disabled unless the device uses certificate authentication."
+  },
+  "V-222536": {
+   "static_review": "code+config",
+   "static_review_reason": "Password policy is in validation code or identity config",
+   "status": "proposed",
+   "summary": "Passwords must be at least 15 characters long."
+  },
+  "V-222537": {
+   "static_review": "code+config",
+   "static_review_reason": "Password policy is in validation code or identity config",
+   "status": "proposed",
+   "summary": "Passwords must include at least one uppercase letter."
+  },
+  "V-222538": {
+   "static_review": "code+config",
+   "static_review_reason": "Password policy is in validation code or identity config",
+   "status": "proposed",
+   "summary": "Passwords must include at least one lowercase letter."
+  },
+  "V-222539": {
+   "static_review": "code+config",
+   "static_review_reason": "Password policy is in validation code or identity config",
+   "status": "proposed",
+   "summary": "Passwords must include at least one digit."
+  },
+  "V-222540": {
+   "static_review": "code+config",
+   "static_review_reason": "Password policy is in validation code or identity config",
+   "status": "proposed",
+   "summary": "Passwords must include at least one special character."
+  },
+  "V-222541": {
+   "static_review": "code+config",
+   "static_review_reason": "Password change validation is in code or identity config",
+   "status": "proposed",
+   "summary": "A new password must differ from the old one in at least eight characters."
+  },
+  "V-222542": {
+   "static_review": "code",
+   "static_review_reason": "Password hashing calls and storage schema are visible in source",
+   "status": "proposed",
+   "summary": "Passwords are stored only as cryptographic hashes, never in plain or reversible form."
+  },
+  "V-222543": {
+   "static_review": "code+config",
+   "static_review_reason": "Login forms, TLS enforcement and transport settings are in code/config",
+   "status": "proposed",
+   "summary": "Passwords are sent only over cryptographically protected channels."
+  },
+  "V-222544": {
+   "static_review": "code+config",
+   "static_review_reason": "Minimum password age is in password policy code or config",
+   "status": "proposed",
+   "summary": "Users cannot change their password again within 24 hours of the last change."
+  },
+  "V-222545": {
+   "static_review": "code+config",
+   "static_review_reason": "Maximum password age is in password policy code or config",
+   "status": "proposed",
+   "summary": "Passwords expire after at most 180 days."
+  },
+  "V-222546": {
+   "static_review": "code+config",
+   "static_review_reason": "Password history checks are in policy code or config",
+   "status": "proposed",
+   "summary": "Users cannot reuse any of their last five passwords."
+  },
+  "V-222547": {
+   "static_review": "code",
+   "static_review_reason": "Forced password change on first logon is visible in auth code",
+   "status": "proposed",
+   "summary": "Temporary passwords work for logon only if the user immediately sets a permanent one."
+  },
+  "V-222548": {
+   "static_review": "code",
+   "static_review_reason": "Authorization checks on password change endpoints are visible in source",
+   "status": "proposed",
+   "summary": "Only the account owner or an administrator can change a given user's password."
+  },
+  "V-222549": {
+   "static_review": "code",
+   "static_review_reason": "Session invalidation in account deletion code is visible in source",
+   "status": "proposed",
+   "summary": "Deleting a user account immediately ends any sessions that account has open."
+  },
+  "V-222550": {
+   "static_review": "code+config",
+   "static_review_reason": "Cert path and revocation validation are in code and TLS/PKI config",
+   "status": "proposed",
+   "summary": "PKI authentication validates certificates by building a path with revocation status to a trusted anchor."
+  },
+  "V-222551": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin show key storage location and its live permissions",
+   "status": "proposed",
+   "summary": "Access to the application's private keys is limited to authorized users and processes."
+  },
+  "V-222552": {
+   "static_review": "code",
+   "static_review_reason": "Certificate-to-account mapping logic is visible in auth source",
+   "status": "proposed",
+   "summary": "Certificate-authenticated identities are mapped to the matching individual user or group account."
+  },
+  "V-222553": {
+   "static_review": "code+config",
+   "static_review_reason": "CRL/OCSP caching settings appear in PKI code or config",
+   "status": "proposed",
+   "summary": "PKI applications keep a local cache of revocation data for use when network checks are unavailable."
+  },
+  "V-222554": {
+   "static_review": "code",
+   "static_review_reason": "Password field masking is visible in UI source",
+   "status": "proposed",
+   "summary": "Passwords and PINs are masked rather than shown in clear text while being entered."
+  },
+  "V-222555": {
+   "static_review": "process",
+   "static_review_reason": "Check relies on documentation and interview about crypto module access",
+   "status": "proposed",
+   "summary": "Authentication to any cryptographic module the application exposes meets federal standards."
+  },
+  "V-222556": {
+   "static_review": "code",
+   "static_review_reason": "Authentication requirement for external users is visible in source",
+   "status": "proposed",
+   "summary": "Application uniquely identifies and authenticates non-organizational users or their processes."
+  },
+  "V-222557": {
+   "static_review": "code+config",
+   "static_review_reason": "Trust store and PKI config show which agency CAs are accepted",
+   "status": "proposed",
+   "summary": "Application accepts PIV credentials issued by other federal agencies."
+  },
+  "V-222558": {
+   "static_review": "code+config",
+   "static_review_reason": "Cert validation code and trust config cover external agency CAs",
+   "status": "proposed",
+   "summary": "Application electronically validates PIV credentials issued by other federal agencies."
+  },
+  "V-222559": {
+   "static_review": "code+config",
+   "static_review_reason": "Federated identity provider setup is in auth code and config",
+   "status": "proposed",
+   "summary": "Application accepts third-party credentials that FICAM has approved."
+  },
+  "V-222560": {
+   "static_review": "code+config",
+   "static_review_reason": "SAML/OIDC profile settings are in auth code and config",
+   "status": "proposed",
+   "summary": "Application's identity and credential handling follows FICAM-issued profiles."
+  },
+  "V-222561": {
+   "static_review": "code",
+   "static_review_reason": "Logging in remote maintenance features is visible in source",
+   "status": "proposed",
+   "summary": "Remote maintenance and diagnostic sessions produce audit records for defined events."
+  },
+  "V-222562": {
+   "static_review": "code+config",
+   "static_review_reason": "Transport protection for maintenance channels is in code/config",
+   "status": "proposed",
+   "summary": "Remote maintenance and diagnostic traffic is cryptographically protected against tampering."
+  },
+  "V-222563": {
+   "static_review": "code+config",
+   "static_review_reason": "Transport encryption for maintenance channels is in code/config",
+   "status": "proposed",
+   "summary": "Remote maintenance and diagnostic traffic is encrypted to keep it confidential."
+  },
+  "V-222564": {
+   "static_review": "code",
+   "static_review_reason": "Maintenance session teardown logic is visible in source",
+   "status": "proposed",
+   "summary": "Application confirms remote disconnection when a remote maintenance session ends."
+  },
+  "V-222565": {
+   "static_review": "code+config",
+   "static_review_reason": "Auth requirements for maintenance interfaces are in code/config",
+   "status": "proposed",
+   "summary": "Remote maintenance and diagnostic sessions require strong authenticators to start."
+  },
+  "V-222566": {
+   "static_review": "code+config",
+   "static_review_reason": "Connection teardown and idle settings are in code or config",
+   "status": "proposed",
+   "summary": "All sessions and network connections close when remote maintenance finishes."
+  },
+  "V-222567": {
+   "static_review": "code",
+   "static_review_reason": "Concurrency handling can be reviewed in source; check also cites code review results",
+   "status": "proposed",
+   "summary": "Application code is free of race conditions, such as unsynchronized access to shared resources."
+  },
+  "V-222568": {
+   "static_review": "code+config",
+   "static_review_reason": "Connection close and timeout handling are in code or server config",
+   "status": "proposed",
+   "summary": "All network connections tied to a session are closed when that session ends."
+  },
+  "V-222570": {
+   "static_review": "code+config",
+   "static_review_reason": "Signing tooling and crypto provider appear in build scripts/config",
+   "status": "proposed",
+   "summary": "Code signing of application components uses FIPS-validated cryptographic modules."
+  },
+  "V-222571": {
+   "static_review": "code+config",
+   "static_review_reason": "Hash APIs and crypto provider settings are visible in code/config",
+   "status": "proposed",
+   "summary": "Cryptographic hashing in the application uses FIPS-validated modules."
+  },
+  "V-222572": {
+   "static_review": "code+config",
+   "static_review_reason": "Crypto libraries and FIPS mode settings are visible in code/config",
+   "status": "proposed",
+   "summary": "Unclassified data needing cryptographic protection is protected with FIPS-validated modules."
+  },
+  "V-222573": {
+   "static_review": "code",
+   "static_review_reason": "RNG used for SessionIndex generation is visible in SAML code",
+   "status": "proposed",
+   "summary": "SAML SessionIndex values are generated using a FIPS-approved random number generator."
+  },
+  "V-222574": {
+   "static_review": "code+config",
+   "static_review_reason": "Separate admin/user routes, hosts or ports appear in code and config",
+   "status": "proposed",
+   "summary": "User-facing interfaces are kept separate from data storage and management interfaces."
+  },
+  "V-222575": {
+   "static_review": "code+config",
+   "static_review_reason": "Cookie flags are set in session code or framework config",
+   "status": "proposed",
+   "summary": "Session cookies are set with the HttpOnly flag."
+  },
+  "V-222576": {
+   "static_review": "code+config",
+   "static_review_reason": "Cookie flags are set in session code or framework config",
+   "status": "proposed",
+   "summary": "Session cookies are set with the Secure flag so they travel only over HTTPS."
+  },
+  "V-222577": {
+   "static_review": "code+config",
+   "static_review_reason": "Session ID handling and transport settings are in code and config",
+   "status": "proposed",
+   "summary": "Session IDs are never exposed, e.g., in URLs, logs or unencrypted channels."
+  },
+  "V-222578": {
+   "static_review": "code+config",
+   "static_review_reason": "Session invalidation and cookie lifetime are in code and framework config",
+   "status": "proposed",
+   "summary": "Session ID and cookie are destroyed when the user logs off or closes the browser."
+  },
+  "V-222579": {
+   "static_review": "code+config",
+   "static_review_reason": "Session regeneration on login is in code or framework settings",
+   "status": "proposed",
+   "summary": "Session IDs are generated by the system and replaced at logon to prevent fixation attacks."
+  },
+  "V-222580": {
+   "static_review": "code+config",
+   "static_review_reason": "Session validation is in code or framework session config",
+   "status": "proposed",
+   "summary": "Application validates session identifiers and rejects ones it did not issue."
+  },
+  "V-222581": {
+   "static_review": "code+config",
+   "static_review_reason": "URL rewriting/cookie-only session settings are in code and config",
+   "status": "proposed",
+   "summary": "Session IDs are never placed in URLs."
+  },
+  "V-222582": {
+   "static_review": "code+config",
+   "static_review_reason": "Session ID generation is in code or framework config",
+   "status": "proposed",
+   "summary": "Session IDs are never reused or recycled."
+  },
+  "V-222583": {
+   "static_review": "code+config",
+   "static_review_reason": "Session ID RNG is set in code or app server config",
+   "status": "proposed",
+   "summary": "Session tokens are random and unique, drawn from a FIPS 140-2/140-3 approved RNG."
+  },
+  "V-222584": {
+   "static_review": "code+config",
+   "static_review_reason": "Trust store and CA settings are in repo config; live cert also checked",
+   "status": "proposed",
+   "summary": "Protected sessions are verified only against DoW-approved certificate authorities."
+  },
+  "V-222585": {
+   "static_review": "code",
+   "static_review_reason": "Error handling around startup/shutdown is visible in source",
+   "status": "proposed",
+   "summary": "If startup, shutdown or abort goes wrong, the app leaves no open DB connections, disabled controls or stray temp data."
+  },
+  "V-222586": {
+   "static_review": "code+config",
+   "static_review_reason": "Error logging and state persistence are in code and logging config",
+   "status": "proposed",
+   "summary": "On system failure, the application preserves data needed to diagnose the cause and resume operations."
+  },
+  "V-222587": {
+   "static_review": "code+config",
+   "static_review_reason": "Data-at-rest encryption is in code or storage config; needs data owner input",
+   "status": "proposed",
+   "summary": "Stored data is protected for confidentiality and integrity when policy or the data owner requires it."
+  },
+  "V-222588": {
+   "static_review": "code+config",
+   "static_review_reason": "Integrity mechanisms on stored data are in code or storage config",
+   "status": "proposed",
+   "summary": "Approved cryptography prevents unauthorized changes to defined data at rest."
+  },
+  "V-222589": {
+   "static_review": "code+config",
+   "static_review_reason": "Storage encryption is in code or DB/storage config; data type from owner",
+   "status": "proposed",
+   "summary": "Stored DoW data is encrypted with suitable cryptography whenever the data owner or policy calls for it."
+  },
+  "V-222590": {
+   "static_review": "code",
+   "static_review_reason": "Separation of security logic (RBAC/ACL modules) can be judged in source",
+   "status": "proposed",
+   "summary": "Security functions such as access control are kept isolated from the application's other functions."
+  },
+  "V-222591": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin demonstrate process sandboxing on the running system",
+   "status": "proposed",
+   "summary": "Each executing process runs in its own isolated execution domain or sandbox."
+  },
+  "V-222592": {
+   "static_review": "code+config",
+   "static_review_reason": "File sharing and temp file handling are visible in code and config",
+   "status": "proposed",
+   "summary": "Shared resources such as files, memory or shares do not leak data to unauthorized users."
+  },
+  "V-222593": {
+   "static_review": "code+config",
+   "static_review_reason": "XML parser options and limits are set in code or config",
+   "status": "proposed",
+   "summary": "XML-processing applications guard against DoS through parser limits, filters or gateways."
+  },
+  "V-222594": {
+   "static_review": "runtime",
+   "static_review_reason": "Check asks about anti-DoS services and reviews test results",
+   "status": "proposed",
+   "summary": "Application limits its exposure to DoS attacks and cannot be used to launch them against others."
+  },
+  "V-222595": {
+   "static_review": "code+config",
+   "static_review_reason": "Redundancy/failover appears in deployment manifests; HA status is documented",
+   "status": "proposed",
+   "summary": "Web services in high-availability systems are built with redundancy mechanisms."
+  },
+  "V-222596": {
+   "static_review": "code+config",
+   "static_review_reason": "TLS use on client/server connections is visible in code and config",
+   "status": "proposed",
+   "summary": "Data in transit is protected for confidentiality and integrity, e.g., with TLS on all connections."
+  },
+  "V-222597": {
+   "static_review": "code+config",
+   "static_review_reason": "Transport encryption and integrity settings are in code/config",
+   "status": "proposed",
+   "summary": "Cryptography prevents disclosure and detects changes to data in transit unless physically protected."
+  },
+  "V-222598": {
+   "static_review": "code+config",
+   "static_review_reason": "HTTPS redirect and TLS settings are in app or server config",
+   "status": "proposed",
+   "summary": "Data keeps its confidentiality and integrity while being prepared for transmission."
+  },
+  "V-222599": {
+   "static_review": "code+config",
+   "static_review_reason": "HTTPS redirect and TLS settings are in app or server config",
+   "status": "proposed",
+   "summary": "Data keeps its confidentiality and integrity while being received."
+  },
+  "V-222600": {
+   "static_review": "code+config",
+   "static_review_reason": "Server banners, headers and error output are set in code/config",
+   "status": "proposed",
+   "summary": "Application and web server avoid revealing details, like versions or stack traces, useful to attackers."
+  },
+  "V-222601": {
+   "static_review": "code",
+   "static_review_reason": "Hidden fields in templates and forms can be reviewed in source",
+   "status": "proposed",
+   "summary": "Sensitive data is never placed in hidden form fields."
+  },
+  "V-222602": {
+   "static_review": "code",
+   "static_review_reason": "Output encoding and template escaping are visible in source",
+   "status": "proposed",
+   "summary": "Application defends against cross-site scripting through output encoding and input handling."
+  },
+  "V-222603": {
+   "static_review": "code",
+   "static_review_reason": "CSRF tokens and same-site settings are visible in source",
+   "status": "proposed",
+   "summary": "Application defends against cross-site request forgery, e.g., with anti-CSRF tokens."
+  },
+  "V-222604": {
+   "static_review": "code",
+   "static_review_reason": "Shell execution calls and their input handling are visible in source",
+   "status": "proposed",
+   "summary": "Application prevents attackers from injecting operating system commands."
+  },
+  "V-222605": {
+   "static_review": "code",
+   "static_review_reason": "Path/encoding normalization before checks is visible in source",
+   "status": "proposed",
+   "summary": "Application normalizes paths and encodings before validation to block canonicalization attacks."
+  },
+  "V-222606": {
+   "static_review": "code",
+   "static_review_reason": "Input validation logic on all entry points is visible in source",
+   "status": "proposed",
+   "summary": "Application validates all input for type, length, format and range before use."
+  },
+  "V-222607": {
+   "static_review": "code",
+   "static_review_reason": "Query construction and parameter binding are visible in source",
+   "status": "proposed",
+   "summary": "Database queries are built safely, such as with parameterized statements, to prevent SQL injection."
+  },
+  "V-222608": {
+   "static_review": "code+config",
+   "static_review_reason": "XML parser hardening is in code; XML firewalls are external config",
+   "status": "proposed",
+   "summary": "Application resists XML attacks such as external entity expansion and schema poisoning."
+  },
+  "V-222609": {
+   "static_review": "code",
+   "static_review_reason": "Input sanitization routines are visible in source",
+   "status": "proposed",
+   "summary": "Application sanitizes all input to avoid input handling flaws."
+  },
+  "V-222610": {
+   "static_review": "code+config",
+   "static_review_reason": "Error handlers and debug/error page settings are in code and config",
+   "status": "proposed",
+   "summary": "Error messages help users correct problems without exposing details attackers could exploit."
+  },
+  "V-222611": {
+   "static_review": "code+config",
+   "static_review_reason": "Role-based error detail and debug settings are in code and config",
+   "status": "proposed",
+   "summary": "Detailed error information is shown only to the ISSO, ISSM or SA, not ordinary users."
+  },
+  "V-222612": {
+   "static_review": "code",
+   "static_review_reason": "Bounds handling and unsafe memory APIs can be reviewed in source",
+   "status": "proposed",
+   "summary": "Application is not susceptible to buffer, integer or other overflow attacks."
+  },
+  "V-222613": {
+   "static_review": "runtime",
+   "static_review_reason": "Check inspects the host file system for older installed versions",
+   "status": "proposed",
+   "summary": "Old software components are removed after updated versions are installed."
+  },
+  "V-222614": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews admin on patch process and IAVM/CTO compliance",
+   "status": "proposed",
+   "summary": "Security patches and updates are applied promptly according to IAVMs and CTOs."
+  },
+  "V-222615": {
+   "static_review": "code",
+   "static_review_reason": "Self-test routines for security functions would be visible in source",
+   "status": "proposed",
+   "summary": "Applications that perform security functions verify those functions operate correctly."
+  },
+  "V-222616": {
+   "static_review": "code+config",
+   "static_review_reason": "Self-test triggers and schedules are in code or config",
+   "status": "proposed",
+   "summary": "Security function self-tests run at startup or restart, on admin command, or every 30 days."
+  },
+  "V-222617": {
+   "static_review": "code+config",
+   "static_review_reason": "Failure notification logic and recipients are in code or config",
+   "status": "proposed",
+   "summary": "ISSO and ISSM are notified when a security function self-test fails."
+  },
+  "V-222618": {
+   "static_review": "code+config",
+   "static_review_reason": "Shipped applets/ActiveX and signing are visible in repo artifacts",
+   "status": "proposed",
+   "summary": "Application does not use unsigned Category 1A mobile code."
+  },
+  "V-222619": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies a documented account process and departed staff removal",
+   "status": "proposed",
+   "summary": "ISSO maintains an account process ensuring only authorized access and prompt removal of inactive accounts."
+  },
+  "V-222620": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews network diagrams and actual server placement",
+   "status": "proposed",
+   "summary": "Tiered applications in the DoW DMZ keep web servers on a separate network segment from app and DB servers."
+  },
+  "V-222621": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies a log retention process is in place",
+   "status": "proposed",
+   "summary": "Audit trails are retained 30 months, or five years if the application holds SAMI data."
+  },
+  "V-222622": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for review schedule documentation and last review date",
+   "status": "proposed",
+   "summary": "ISSO reviews audit trails on a documented schedule and right after security events."
+  },
+  "V-222623": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews staff and reviews SOPs for violation reporting",
+   "status": "proposed",
+   "summary": "ISSO reports suspected IA policy violations following DoW procedures."
+  },
+  "V-222624": {
+   "static_review": "process",
+   "static_review_reason": "Check requests test procedures, settings and results",
+   "status": "proposed",
+   "summary": "ISSO ensures active vulnerability testing is carried out with properly configured tools."
+  },
+  "V-222625": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews design documents and diagrams for web services",
+   "status": "proposed",
+   "summary": "Design documents and flow diagrams show how web services avoid deadlock and recursion problems."
+  },
+  "V-222626": {
+   "static_review": "code+config",
+   "static_review_reason": "Configured paths for config vs user data are visible in repo",
+   "status": "proposed",
+   "summary": "Configuration and control files are kept in different directories from user data."
+  },
+  "V-222627": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews documentation of guidance followed for product configuration",
+   "status": "proposed",
+   "summary": "Products lacking a STIG or NSA guide are configured using the best available guidance."
+  },
+  "V-222628": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies registration with the PPSM process",
+   "status": "proposed",
+   "summary": "New IP addresses, data services and ports the application uses are submitted for DoW PPSM approval."
+  },
+  "V-222629": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies registration in an external database",
+   "status": "proposed",
+   "summary": "The app and every port it uses appear in the DoW PPSM registry for production sites."
+  },
+  "V-222630": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews patch and STIG status of the CM server itself",
+   "status": "proposed",
+   "summary": "The configuration management repository is patched and compliant with applicable STIGs."
+  },
+  "V-222631": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews documented quarterly access reviews",
+   "status": "proposed",
+   "summary": "Who can access the source control or CM system is re-checked on a quarterly basis."
+  },
+  "V-222632": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies an SCM plan document via interview",
+   "status": "proposed",
+   "summary": "In-house developers maintain an SCM plan covering change control, versioning and team roles."
+  },
+  "V-222633": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews staff about CCB membership and meetings",
+   "status": "proposed",
+   "summary": "A configuration control board oversees configuration management and meets at least each release."
+  },
+  "V-222634": {
+   "static_review": "runtime",
+   "static_review_reason": "Check verifies the deployed environment against IPv6 standards",
+   "status": "proposed",
+   "summary": "Application services and interfaces work on IPv6 networks per DoW IPv6 profile guidance."
+  },
+  "V-222635": {
+   "static_review": "runtime",
+   "static_review_reason": "Check reviews what else is deployed on the production servers",
+   "status": "proposed",
+   "summary": "Critical or high-availability applications run on dedicated hosts, not shared general-purpose servers."
+  },
+  "V-222636": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews contingency plan documents",
+   "status": "proposed",
+   "summary": "A contingency plan matching the application's availability requirements exists per DoW policy."
+  },
+  "V-222637": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews the disaster recovery plan",
+   "status": "proposed",
+   "summary": "Secure, verifiable recovery procedures exist, and anything preventing trusted recovery is documented."
+  },
+  "V-222638": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews backup procedures and samples actual backups",
+   "status": "proposed",
+   "summary": "Backups are performed on the schedule DoW policy sets for the application's risk level."
+  },
+  "V-222639": {
+   "static_review": "process",
+   "static_review_reason": "Check verifies physical storage of backup copies",
+   "status": "proposed",
+   "summary": "Backup copies of application software or source are kept offsite or in a fire-rated container."
+  },
+  "V-222640": {
+   "static_review": "process",
+   "static_review_reason": "Check validates backup and recovery procedure documents",
+   "status": "proposed",
+   "summary": "Backup and restore procedures cover physical and technical protection of backup assets."
+  },
+  "V-222641": {
+   "static_review": "code+config",
+   "static_review_reason": "Key exchange/TLS settings and crypto modules are in code and config",
+   "status": "proposed",
+   "summary": "Key exchange is encrypted with validated crypto and endpoints are authenticated beforehand."
+  },
+  "V-222642": {
+   "static_review": "code",
+   "static_review_reason": "Check reviews source and config files for hardcoded credentials",
+   "status": "proposed",
+   "summary": "Source and config files contain no embedded passwords, keys or other authentication data."
+  },
+  "V-222643": {
+   "static_review": "code",
+   "static_review_reason": "Marking logic in report/output generation is visible in source",
+   "status": "proposed",
+   "summary": "Application can apply classification or sensitivity markings to output such as reports when needed."
+  },
+  "V-222644": {
+   "static_review": "process",
+   "static_review_reason": "Check requests test plans, procedures and results",
+   "status": "proposed",
+   "summary": "Test plans and procedures are written and run before each release, update or patch."
+  },
+  "V-222645": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for a demonstration or documentation of hash validation",
+   "status": "proposed",
+   "summary": "Application files are hashed before deployment so their integrity can be validated."
+  },
+  "V-222646": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews org chart and staff interviews",
+   "status": "proposed",
+   "summary": "Someone on the team has a named role for security testing, separate from feature testing."
+  },
+  "V-222647": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews documented test procedures and their annual execution",
+   "status": "proposed",
+   "summary": "Tests confirming a secure state on startup, shutdown and abort are defined and run yearly."
+  },
+  "V-222648": {
+   "static_review": "process",
+   "static_review_reason": "Check asks the team to describe and evidence its code review process",
+   "status": "proposed",
+   "summary": "The application's source code undergoes a code review."
+  },
+  "V-222649": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for maintained coverage statistics",
+   "status": "proposed",
+   "summary": "Code coverage figures are kept for every application release."
+  },
+  "V-222650": {
+   "static_review": "process",
+   "static_review_reason": "Check has team demonstrate flaw tracking in their tooling",
+   "status": "proposed",
+   "summary": "Issues raised in code reviews are logged and followed in a bug tracker."
+  },
+  "V-222651": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews CCB process documentation and interviews",
+   "status": "proposed",
+   "summary": "Application changes are evaluated for security and accreditation impact before they are made."
+  },
+  "V-222652": {
+   "static_review": "process",
+   "static_review_reason": "Check has team demonstrate how flaws enter the project plan",
+   "status": "proposed",
+   "summary": "Each known security bug is either remediated or has a planned slot in the project schedule."
+  },
+  "V-222653": {
+   "static_review": "process",
+   "static_review_reason": "Check asks the team about its coding standards",
+   "status": "proposed",
+   "summary": "Developers follow a defined set of coding standards."
+  },
+  "V-222654": {
+   "static_review": "process",
+   "static_review_reason": "Check requests the design document for the release",
+   "status": "proposed",
+   "summary": "A design document is produced and kept current for every release."
+  },
+  "V-222655": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews the threat model document",
+   "status": "proposed",
+   "summary": "Threat models are documented, reviewed each release, and updated for design changes or new threats."
+  },
+  "V-222656": {
+   "static_review": "code",
+   "static_review_reason": "Exception handling can be reviewed in source; check also cites scan results",
+   "status": "proposed",
+   "summary": "Application handles errors safely, without exploitable flaws like unhandled exceptions or leaks."
+  },
+  "V-222657": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews developers and reviews the response plan",
+   "status": "proposed",
+   "summary": "Developers provide an incident response plan covering reported vulnerabilities and fixes."
+  },
+  "V-222658": {
+   "static_review": "code+config",
+   "static_review_reason": "Dependency manifests show versions to compare against support status",
+   "status": "proposed",
+   "summary": "Every software component in the application is still supported by its vendor or developers."
+  },
+  "V-222659": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews about maintenance contracts and support status",
+   "status": "proposed",
+   "summary": "Application is retired once vendor or developer maintenance and security support end."
+  },
+  "V-222660": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews staff about decommission notification provisions",
+   "status": "proposed",
+   "summary": "Users get advance notice through a defined procedure before the application is retired."
+  },
+  "V-222661": {
+   "static_review": "runtime",
+   "static_review_reason": "Check examines the live account list for vendor or default accounts",
+   "status": "proposed",
+   "summary": "Built-in accounts the application does not need are disabled or removed."
+  },
+  "V-222662": {
+   "static_review": "runtime",
+   "static_review_reason": "Check tries published default passwords against the live application",
+   "status": "proposed",
+   "summary": "Vendor default passwords are changed so they cannot be used to log on."
+  },
+  "V-222663": {
+   "static_review": "process",
+   "static_review_reason": "Check requests and reviews the configuration guide document",
+   "status": "proposed",
+   "summary": "An application configuration guide documenting secure settings ships with the application."
+  },
+  "V-222664": {
+   "static_review": "process",
+   "static_review_reason": "Check reviews a security classification guide",
+   "status": "proposed",
+   "summary": "Applications holding classified data have a classification guide listing data elements and levels."
+  },
+  "V-222665": {
+   "static_review": "code",
+   "static_review_reason": "Mobile code types used can be identified in source; waivers are documents",
+   "status": "proposed",
+   "summary": "Application does not use uncategorized or emerging mobile code types without waiver."
+  },
+  "V-222666": {
+   "static_review": "process",
+   "static_review_reason": "Check interviews admin about export and sanitization procedures",
+   "status": "proposed",
+   "summary": "Data copied from production to test or dev is scrubbed of DBA credentials and sensitive records first."
+  },
+  "V-222667": {
+   "static_review": "process",
+   "static_review_reason": "Check starts from the threat model document, then verifies mitigations",
+   "status": "proposed",
+   "summary": "DoS mitigations identified in the threat model are actually implemented."
+  },
+  "V-222668": {
+   "static_review": "runtime",
+   "static_review_reason": "Check examines live monitoring and alerting capability",
+   "status": "proposed",
+   "summary": "Administrators are alerted automatically when the system runs low on resources."
+  },
+  "V-222669": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for a demonstration of alert subscriptions",
+   "status": "proposed",
+   "summary": "At least one administrator is subscribed to update and security alerts for all components."
+  },
+  "V-222670": {
+   "static_review": "runtime",
+   "static_review_reason": "Check has admin demonstrate the notification process",
+   "status": "proposed",
+   "summary": "Application notifies administrators when product updates or security patches become available."
+  },
+  "V-222671": {
+   "static_review": "runtime",
+   "static_review_reason": "Check is about live network routing of public traffic",
+   "status": "proposed",
+   "summary": "Traffic between the DoW enclave and public or commercial networks is routed through a DMZ."
+  },
+  "V-222672": {
+   "static_review": "code",
+   "static_review_reason": "Concurrent session detection and logging are visible in source",
+   "status": "proposed",
+   "summary": "Concurrent logons by one user from different workstations generate audit records."
+  },
+  "V-222673": {
+   "static_review": "process",
+   "static_review_reason": "Check asks for training completion evidence",
+   "status": "proposed",
+   "summary": "Program managers, designers, developers and testers all get yearly role-specific security training."
+  },
+  "V-265634": {
+   "static_review": "code+config",
+   "static_review_reason": "Crypto algorithms and modules are in code/config; classification is documented",
+   "status": "proposed",
+   "summary": "Classified data handled by the application is protected using NSA-approved cryptography."
+  }
+ }
+}

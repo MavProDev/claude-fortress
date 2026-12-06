@@ -14,6 +14,8 @@ Checks, with stable error codes:
   MANIFEST     marketplace/plugin manifest inconsistency
   PROVENANCE   data/ file without valid provenance block
   STALE        (warning) data/ file older than its refresh_days
+  STD_ID       standards ID in shipped Markdown/examples that the data pack rejects (D4);
+               IDs the data pack only warns about are reported as warnings
 
 Sources for the rules (fetched 2026-12; see audit/evidence/A1-claude-ci-models.md):
   agentskills.io/specification: name <=64, lowercase/digits/hyphens, no leading,
@@ -284,6 +286,37 @@ def check_provenance(root: Path, path: Path, data, today: date, res: Result):
             res.warnings.append(Issue("STALE", r, f"fetched {fetched}, older than refresh_days={rd}"))
 
 
+def _standards_module(skill_dir: Path):
+    """Import a skill's scripts/standards.py if it has a data pack; else None."""
+    mod_path = skill_dir / "scripts" / "standards.py"
+    if not mod_path.exists() or not (skill_dir / "data").is_dir():
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(f"_std_{abs(hash(str(skill_dir)))}", mod_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def check_std_ids(root: Path, skill_dir: Path, res: Result):
+    std = _standards_module(skill_dir)
+    if std is None:
+        return
+    targets = [p for p in skill_dir.rglob("*.md") if "data" not in p.relative_to(skill_dir).parts]
+    targets += list((skill_dir / "assets" / "examples").rglob("*.json")) if (skill_dir / "assets" / "examples").is_dir() else []
+    for p in sorted(targets):
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for sid in std.find_ids(line):
+                try:
+                    r = std.check(sid)
+                except FileNotFoundError:
+                    continue  # that data file isn't in this pack
+                if r["level"] == "error":
+                    res.errors.append(Issue("STD_ID", rel(root, p), f"{sid}: {r['message']}", i))
+                elif r["level"] == "warn":
+                    res.warnings.append(Issue("STD_ID", rel(root, p), f"{sid}: {r['message']}", i))
+
+
 def lint(root: Path, today: Optional[date] = None) -> Result:
     today = today or date.today()
     root = root.resolve()
@@ -296,6 +329,7 @@ def lint(root: Path, today: Optional[date] = None) -> Result:
 
     for skill in sorted(plugins_dir.glob("*/skills/*/SKILL.md")):
         check_skill(root, skill, res)
+        check_std_ids(root, skill.parent, res)
     for agent in sorted(plugins_dir.glob("*/agents/**/*.md")):
         check_agent(root, agent, res)
 

@@ -1,0 +1,25 @@
+{
+ "items": {
+  "ASI01": "Agent Goal Hijack",
+  "ASI02": "Tool Misuse and Exploitation",
+  "ASI03": "Identity and Privilege Abuse",
+  "ASI04": "Agentic Supply Chain Vulnerabilities",
+  "ASI05": "Unexpected Code Execution (RCE)",
+  "ASI06": "Memory & Context Poisoning",
+  "ASI07": "Insecure Inter-Agent Communication",
+  "ASI08": "Cascading Failures",
+  "ASI09": "Human-Agent Trust Exploitation",
+  "ASI10": "Rogue Agents"
+ },
+ "provenance": {
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py owasp_agentic",
+  "license": "CC BY-SA 4.0",
+  "note": "HTML page; hash changes with page chrome even when the list doesn't",
+  "refresh_days": 400,
+  "sha256": "c7d2ed6886ddb94ccc026a2e6a861c2ddc25eb86e63eb0b295d507c098361f28",
+  "source_title": "OWASP Top 10 for Agentic Applications for 2026",
+  "source_url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+  "version": "2026"
+ }
+}
