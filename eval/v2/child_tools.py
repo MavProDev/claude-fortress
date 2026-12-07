@@ -27,6 +27,7 @@ Every part 1..N must be given, each with its trailer and file count, so a cut-of
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
 import io
 import json
@@ -134,15 +135,17 @@ def unpack(bundles: list, dest: Path) -> dict:
 
 
 def results(outdir: Path, part: int, chunk: int) -> str:
+    # Every part is a separate call that rebuilds the archive, so it must be byte-identical each time:
+    # an uncompressed tar with fixed metadata, then gzip with its header timestamp fixed at 0.
     buf = io.BytesIO()
-    with tarfile.open(fileobj=buf, mode="w:gz", format=tarfile.PAX_FORMAT) as tar:
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tar:
         for p in sorted(outdir.rglob("*")):
             if p.is_file():
                 info = tar.gettarinfo(str(p), arcname=str(p.relative_to(outdir)))
                 info.mtime, info.uid, info.gid, info.uname, info.gname = 0, 0, 0, "", ""
                 with p.open("rb") as fh:
                     tar.addfile(info, fh)
-    data = buf.getvalue()
+    data = gzip.compress(buf.getvalue(), mtime=0)
     b64 = base64.b64encode(data).decode("ascii")
     parts = max(1, -(-len(b64) // chunk))
     if not 1 <= part <= parts:

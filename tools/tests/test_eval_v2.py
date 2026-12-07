@@ -154,9 +154,13 @@ class TestResultsTransport(Tmp):
         self.assertEqual(rep["files"], 2)  # files only; the empty runs/ folder isn't archived
         self.assertEqual(tree(self.d / "back"), tree(out))
 
-    def test_deterministic_archive(self):
+    def test_deterministic_archive_across_time(self):
+        # Parts are printed by separate calls minutes apart; the archive must not depend on the clock
+        # (a gzip header timestamp made parts from different seconds unjoinable).
         out = self.make_out()
-        self.assertEqual(child_tools.results(out, 1, 10 ** 9), child_tools.results(out, 1, 10 ** 9))
+        first = child_tools.results(out, 1, 10 ** 9)
+        with mock.patch("time.time", return_value=4102444800.0):  # a different second
+            self.assertEqual(child_tools.results(out, 1, 10 ** 9), first)
 
     def test_missing_part_and_corruption_detected(self):
         out = self.make_out()
@@ -262,6 +266,15 @@ class TestSessionMessage(unittest.TestCase):
         self.assertIn("curl -fsSL -o child_tools.py 'https://raw.example/t.py'", text)
         self.assertIn("printf '%s  child_tools.py\\n%s  manifest.json\\n' " + "a" * 64 + " " + "b" * 64, text)
         self.assertLess(len(text.encode()), 12000)  # short enough to send without retyping anything large
+
+    def test_group_template(self):
+        text = pack.session("u1", "a" * 64, "u2", "b" * 64, group="2", targets=["t-03", "t-17"])
+        self.assertNotIn("<<<", text)
+        self.assertIn("group 2", text)
+        self.assertIn("Your targets, in this order: `t-03`, `t-17`.", text)
+        for bad in (dict(group="1"), dict(targets=["t-01"]), dict(group="1", targets=["../x"]), dict(group="1", targets=[])):
+            with self.assertRaises(ValueError):
+                pack.session("u1", "a" * 64, "u2", "b" * 64, **bad)
 
     def test_bootstrap_hashes_committed_files(self):
         def fake(*args):

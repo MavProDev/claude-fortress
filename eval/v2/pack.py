@@ -156,11 +156,19 @@ def receive(texts: list, out: Path) -> dict:
     return {"files": len(names), "sha256": digest}
 
 
-def session(tools_url: str, tools_sha: str, manifest_url: str, manifest_sha: str) -> str:
-    """The eval session's opening message: SESSION.md with the two bootstrap URLs and their hashes."""
-    text = (HERE / "SESSION.md").read_text(encoding="utf-8")
+def session(tools_url: str, tools_sha: str, manifest_url: str, manifest_sha: str,
+            group: str | None = None, targets: list | None = None) -> str:
+    """The eval session's opening message: SESSION.md (or, for one v2 group, SESSION-v2-group.md with
+    its target list) with the two bootstrap URLs and their hashes."""
+    if (group is None) != (targets is None):
+        raise ValueError("a v2 group needs both a name and its targets")
+    text = (HERE / ("SESSION.md" if group is None else "SESSION-v2-group.md")).read_text(encoding="utf-8")
     fills = {"<<<TOOLS_URL>>>": tools_url, "<<<TOOLS_SHA256>>>": tools_sha,
              "<<<MANIFEST_URL>>>": manifest_url, "<<<MANIFEST_SHA256>>>": manifest_sha}
+    if group is not None:
+        if not targets or not all(re.match(r"^t-\d{2,}$", x) for x in targets):
+            raise ValueError("targets must be t-NN names")
+        fills.update({"<<<GROUP>>>": group, "<<<TARGETS>>>": ", ".join(f"`{x}`" for x in targets)})
     for k, v in fills.items():
         if text.count(k) != 1:
             raise ValueError(f"SESSION.md must contain {k} exactly once")
@@ -198,6 +206,8 @@ def main(argv=None) -> int:
     s.add_argument("--rev", required=True, help="pushed commit holding the manifest")
     s.add_argument("--manifest-path", required=True, help="repo path of the committed manifest")
     s.add_argument("--repo", default="MavProDev/claude-fortress")
+    s.add_argument("--group", help="render the v2 group template for this group name")
+    s.add_argument("--targets", help="comma-separated t-NN list for --group")
     s.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("receive")
     r.add_argument("dumps", nargs="+", type=Path)
@@ -217,7 +227,8 @@ def main(argv=None) -> int:
                               "legacy_commit": man["legacy_commit"]}))
         elif a.cmd == "session":
             b = bootstrap(a.rev, a.manifest_path, a.repo)
-            a.out.write_text(session(*b["tools"], *b["manifest"]), encoding="utf-8")
+            tg = a.targets.split(",") if a.targets else None
+            a.out.write_text(session(*b["tools"], *b["manifest"], group=a.group, targets=tg), encoding="utf-8")
             print(json.dumps({"bytes": a.out.stat().st_size}))
         else:
             print(json.dumps(receive([p.read_text(encoding="utf-8") for p in a.dumps], a.out)))
