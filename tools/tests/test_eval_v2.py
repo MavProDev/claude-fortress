@@ -187,8 +187,9 @@ class TestManifestAndFetch(Tmp):
         paths = [f["path"] for f in man["files"]]
         self.assertIn("plugin/skills/fortress/SKILL.md", paths)
         self.assertIn("plugin/agents/fortress-verifier.md", paths)
-        self.assertEqual(paths[-2:], ["requirements-ci.txt", "legacy/SKILL.md"])
-        self.assertFalse([p for p in paths if "eval" in p or "corpus" in p])
+        self.assertEqual(paths[-4:], ["requirements-ci.txt", "legacy/SKILL.md", "prompts/prompt-v2.md",
+                                      "prompts/prompt-legacy.md"])
+        self.assertFalse([f for f in man["files"] if "/eval/" in f["url"] and not f["path"].startswith("prompts/")])
         f = next(x for x in man["files"] if x["path"] == "plugin/skills/fortress/SKILL.md")
         self.assertEqual(f["url"], f"https://raw.githubusercontent.com/MavProDev/claude-fortress/{man['plugin_commit']}"
                                    "/plugins/fortress/skills/fortress/SKILL.md")
@@ -216,6 +217,26 @@ class TestManifestAndFetch(Tmp):
                 self.assertRaisesRegex(ValueError, "not on any pushed branch"):
             pack.manifest("x", "y", "o/r")
 
+    def test_bundles_included_only_if_they_are_bundles(self):
+        def fake(bundle_body):
+            def g(*args):
+                if args[0] == "rev-parse":
+                    return b"a" * 40 + b"\n"
+                if args[0] == "branch":
+                    return b"  origin/x\n"
+                if args[0] == "ls-tree" and args[-1] == "plugins/fortress":
+                    return b"plugins/fortress/skills/fortress/SKILL.md\n"
+                if args[0] == "ls-tree":
+                    return b"eval/results/r/bundle-1.txt\neval/results/r/bundle-2.txt\neval/results/r/notes.md\n"
+                return bundle_body if "bundle-" in args[-1] else b"data"
+            return g
+        with mock.patch.object(pack, "_git", side_effect=fake(b"FORTRESS-BUNDLE v1 part 1/2\n")):
+            man = pack.manifest("x", "y", "o/r", "eval/results/r")
+        self.assertEqual([f["path"] for f in man["files"]][-2:], ["bundles/bundle-1.txt", "bundles/bundle-2.txt"])
+        with mock.patch.object(pack, "_git", side_effect=fake(b'{"t-01": {"case": "x"}}')), \
+                self.assertRaisesRegex(ValueError, "not a targets bundle"):
+            pack.manifest("x", "y", "o/r", "eval/results/r")
+
     def test_fetch_checks_every_hash(self):
         files = {"https://x/a": b"alpha", "https://x/b": b"beta"}
         man = {"files": [{"path": "plugin/a.py", "url": "https://x/a", "sha256": hashlib.sha256(b"alpha").hexdigest()},
@@ -236,15 +257,24 @@ class TestManifestAndFetch(Tmp):
 
 class TestSessionMessage(unittest.TestCase):
     def test_render_fills_every_placeholder(self):
-        man = {"repo": "o/r", "plugin_commit": "a" * 40, "legacy_commit": "b" * 40, "files": []}
-        text = pack.session(man)
+        text = pack.session("https://raw.example/t.py", "a" * 64, "https://raw.example/m.json", "b" * 64)
         self.assertNotIn("<<<", text)
-        self.assertIn((EVAL / "v2" / "child_tools.py").read_text(), text)
-        self.assertIn("{skill_dir}", text)          # the v2 template, unfilled, for the session to fill
-        self.assertIn("{skill_path}", text)         # the legacy template
-        self.assertIn('"plugin_commit": "' + "a" * 40, text)
-        self.assertEqual(text.count("```"), 8)      # four fenced blocks, all closed
-        self.assertLess(len(text.encode()), 60000)
+        self.assertIn("curl -fsSL -o child_tools.py 'https://raw.example/t.py'", text)
+        self.assertIn("printf '%s  child_tools.py\\n%s  manifest.json\\n' " + "a" * 64 + " " + "b" * 64, text)
+        self.assertLess(len(text.encode()), 12000)  # short enough to send without retyping anything large
+
+    def test_bootstrap_hashes_committed_files(self):
+        def fake(*args):
+            if args[0] == "rev-parse":
+                return b"c" * 40 + b"\n"
+            if args[0] == "branch":
+                return b"  origin/x\n"
+            return b'{"files": []}' if args[2].endswith("manifest.json") else b"tools source"
+        with mock.patch.object(pack, "_git", side_effect=fake):
+            b = pack.bootstrap("x", "eval/results/r/manifest.json", "o/r")
+        self.assertEqual(b["tools"], ("https://raw.githubusercontent.com/o/r/" + "c" * 40 + "/eval/v2/child_tools.py",
+                                      hashlib.sha256(b"tools source").hexdigest()))
+        self.assertEqual(b["manifest"][1], hashlib.sha256(b'{"files": []}').hexdigest())
 
 
 class TestCollectJsonl(Tmp):

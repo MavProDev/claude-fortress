@@ -5,13 +5,18 @@ The eval session holds no repository and never sees the answer key. It gets:
   - a plugin manifest: every file of plugins/fortress/ at a pushed commit (plus tools/requirements-ci.txt
     for the `cvss` library, and the legacy root SKILL.md at its own commit), each with its raw GitHub URL
     and sha256, so it downloads exactly those bytes and nothing from eval/;
-  - the blind targets, as text bundles small enough for one message each.
+  - the blind targets, as text bundles committed beside the run's record (they hold only what the session
+    sees anyway; the answer key stays in DEST.key/ and is committed only after the run).
 
   python3 eval/v2/pack.py targets DEST [--seed N] [--parts K]
       prepare.py DEST (targets t-NN, answer key in DEST.key/) and write DEST/bundle-1.txt ... bundle-K.txt
-  python3 eval/v2/pack.py manifest --rev REV --legacy-rev REV --out MANIFEST.json [--repo OWNER/NAME]
-  python3 eval/v2/pack.py session MANIFEST.json --out SESSION.txt
-      The eval session's opening message (SESSION.md with the helper, manifest and both prompts).
+  python3 eval/v2/pack.py manifest --rev REV --legacy-rev REV [--bundles REPO_DIR] --out MANIFEST.json
+      Plugin files, requirements, legacy SKILL.md, the two reviewer prompts and (with --bundles) the
+      committed target bundles, each with its raw URL at REV and sha256.
+  python3 eval/v2/pack.py session --rev REV --manifest-path REPO_PATH --out SESSION.txt
+      The eval session's opening message: SESSION.md with the URL and sha256 of child_tools.py and of
+      the committed manifest. The session downloads everything else itself and checks every hash, so
+      nothing has to be retyped into a message.
   python3 eval/v2/pack.py receive DUMP.txt [DUMP2.txt ...] --out DIR
       Find the FORTRESS-RESULTS parts printed by child_tools.py in text dumps of the session's tool
       output, check the archive's sha256, and extract it safely into DIR.
@@ -82,7 +87,12 @@ def _git(*args) -> bytes:
     return subprocess.run(["git", "-C", str(ROOT), *args], check=True, capture_output=True).stdout
 
 
-def manifest(rev: str, legacy_rev: str, repo: str) -> dict:
+PROMPTS = (("eval/v2/prompt-v2.md", "prompts/prompt-v2.md"), ("eval/prompt.md", "prompts/prompt-legacy.md"))
+
+
+def manifest(rev: str, legacy_rev: str, repo: str, bundle_dir: str | None = None) -> dict:
+    """Files the eval session downloads. Nothing from eval/ except the two reviewer prompts and, if
+    given, the committed target bundles (checked to be bundles); never a case file or answer key."""
     sha, legacy = (_git("rev-parse", "--verify", f"{r}^{{commit}}").decode().strip() for r in (rev, legacy_rev))
     for r in (sha, legacy):
         if not _git("branch", "-r", "--contains", r).strip():
@@ -90,11 +100,21 @@ def manifest(rev: str, legacy_rev: str, repo: str) -> dict:
     picks = [(sha, p, "plugin/" + p[len("plugins/fortress/"):])
              for p in _git("ls-tree", "-r", "--name-only", sha, "plugins/fortress").decode().splitlines()]
     picks += [(sha, "tools/requirements-ci.txt", "requirements-ci.txt"), (legacy, "SKILL.md", "legacy/SKILL.md")]
+    for p in picks:
+        if any(x in p[1] for x in FORBIDDEN):
+            raise ValueError(f"refusing to ship eval material: {p[1]}")
+    allowed = [(sha, path, local) for path, local in PROMPTS]
+    if bundle_dir:
+        names = _git("ls-tree", "--name-only", sha, bundle_dir.rstrip("/") + "/").decode().splitlines()
+        bundles = sorted(n for n in names if re.match(r".*/bundle-\d+\.txt$", n))
+        if not bundles:
+            raise ValueError(f"no bundle-K.txt files in {bundle_dir} at {sha}")
+        allowed += [(sha, b, "bundles/" + b.rsplit("/", 1)[1]) for b in bundles]
     files = []
-    for commit, path, local in picks:
-        if any(x in path for x in FORBIDDEN):
-            raise ValueError(f"refusing to ship eval material: {path}")
+    for commit, path, local in picks + allowed:
         data = _git("cat-file", "blob", f"{commit}:{path}")
+        if local.startswith("bundles/") and not data.startswith(b"FORTRESS-BUNDLE v1 part "):
+            raise ValueError(f"{path} is not a targets bundle")
         files.append({"path": local, "url": RAW.format(repo=repo, sha=commit, path=path),
                       "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
     return {"repo": repo, "plugin_commit": sha, "legacy_commit": legacy, "files": files}
@@ -136,20 +156,29 @@ def receive(texts: list, out: Path) -> dict:
     return {"files": len(names), "sha256": digest}
 
 
-def session(man: dict) -> str:
-    """The eval session's opening message: SESSION.md with the helper, manifest and prompts filled in."""
+def session(tools_url: str, tools_sha: str, manifest_url: str, manifest_sha: str) -> str:
+    """The eval session's opening message: SESSION.md with the two bootstrap URLs and their hashes."""
     text = (HERE / "SESSION.md").read_text(encoding="utf-8")
-    raw = {"<<<CHILD_TOOLS>>>": ("python", (HERE / "child_tools.py").read_text(encoding="utf-8")),
-           "<<<MANIFEST>>>": (None, json.dumps(man, indent=1) + "\n"),
-           "<<<PROMPT_V2>>>": ("text", (HERE / "prompt-v2.md").read_text(encoding="utf-8")),
-           "<<<PROMPT_LEGACY>>>": ("text", (HERE.parent / "prompt.md").read_text(encoding="utf-8"))}
-    for key, (lang, content) in raw.items():
-        if text.count(key) != 1:
-            raise ValueError(f"SESSION.md must contain {key} exactly once")
-        if "```" in content:
-            raise ValueError(f"{key}: content contains a code fence")
-        text = text.replace(key, content.rstrip("\n") if lang is None else f"```{lang}\n{content}```")
+    fills = {"<<<TOOLS_URL>>>": tools_url, "<<<TOOLS_SHA256>>>": tools_sha,
+             "<<<MANIFEST_URL>>>": manifest_url, "<<<MANIFEST_SHA256>>>": manifest_sha}
+    for k, v in fills.items():
+        if text.count(k) != 1:
+            raise ValueError(f"SESSION.md must contain {k} exactly once")
+        text = text.replace(k, v)
     return text
+
+
+def bootstrap(rev: str, manifest_path: str, repo: str) -> dict:
+    """URLs and sha256 of child_tools.py and the committed manifest at a pushed commit."""
+    sha = _git("rev-parse", "--verify", f"{rev}^{{commit}}").decode().strip()
+    if not _git("branch", "-r", "--contains", sha).strip():
+        raise ValueError(f"{sha} is not on any pushed branch")
+    out = {}
+    for key, path in (("tools", "eval/v2/child_tools.py"), ("manifest", manifest_path)):
+        data = _git("cat-file", "blob", f"{sha}:{path}")
+        out[key] = (RAW.format(repo=repo, sha=sha, path=path), hashlib.sha256(data).hexdigest())
+    json.loads(_git("cat-file", "blob", f"{sha}:{manifest_path}"))  # must be the JSON manifest
+    return out
 
 
 def main(argv=None) -> int:
@@ -163,9 +192,12 @@ def main(argv=None) -> int:
     m.add_argument("--rev", required=True)
     m.add_argument("--legacy-rev", required=True)
     m.add_argument("--repo", default="MavProDev/claude-fortress")
+    m.add_argument("--bundles", help="repo path of committed bundle-K.txt files to include")
     m.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("session")
-    s.add_argument("manifest", type=Path)
+    s.add_argument("--rev", required=True, help="pushed commit holding the manifest")
+    s.add_argument("--manifest-path", required=True, help="repo path of the committed manifest")
+    s.add_argument("--repo", default="MavProDev/claude-fortress")
     s.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("receive")
     r.add_argument("dumps", nargs="+", type=Path)
@@ -179,12 +211,13 @@ def main(argv=None) -> int:
             print(json.dumps({"targets": len(mapping), "parts": a.parts,
                               "bytes": [(a.dest / f"bundle-{k}.txt").stat().st_size for k in range(1, a.parts + 1)]}))
         elif a.cmd == "manifest":
-            man = manifest(a.rev, a.legacy_rev, a.repo)
+            man = manifest(a.rev, a.legacy_rev, a.repo, a.bundles)
             a.out.write_text(json.dumps(man, indent=1) + "\n", encoding="utf-8")
             print(json.dumps({"files": len(man["files"]), "plugin_commit": man["plugin_commit"],
                               "legacy_commit": man["legacy_commit"]}))
         elif a.cmd == "session":
-            a.out.write_text(session(json.loads(a.manifest.read_text(encoding="utf-8"))), encoding="utf-8")
+            b = bootstrap(a.rev, a.manifest_path, a.repo)
+            a.out.write_text(session(*b["tools"], *b["manifest"]), encoding="utf-8")
             print(json.dumps({"bytes": a.out.stat().st_size}))
         else:
             print(json.dumps(receive([p.read_text(encoding="utf-8") for p in a.dumps], a.out)))
