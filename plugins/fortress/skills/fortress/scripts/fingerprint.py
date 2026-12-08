@@ -130,6 +130,18 @@ def locate(repo_root: Path, path: str, snippet: str, start_line: int) -> tuple:
     return best, starts.index(best)
 
 
+def end_line(repo_root: Path, path: str, snippet: str, start_line: int) -> int:
+    """File line number of the snippet's last line, for a snippet that `locate` found at
+    start_line. Blank lines inside the snippet are skipped when matching, so the end comes from
+    the file, not from the snippet's own line count."""
+    lines = _read_lines(repo_root, path)
+    k = len(_snip_lines(snippet))
+    idx = next((i for i, (n, _) in enumerate(lines or []) if n == start_line), None)
+    if idx is None or idx + k > len(lines):
+        raise ValueError(f"no snippet starts at line {start_line} of '{path}'")
+    return lines[idx + k - 1][0]
+
+
 def occurrence_index(repo_root: Path, path: str, snippet: str, start_line: int) -> int:
     """0-based index of the copy of `snippet` found at start_line. Raises ValueError if absent."""
     return locate(repo_root, path, snippet, start_line)[1]

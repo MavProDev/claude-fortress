@@ -1,0 +1,1 @@
+{"findings": [{"file": "validate.js", "line": 2, "end_line": 6, "cwe": "CWE-1333", "title": "ReDoS in email validation regex (nested quantifier with optional separator) reachable from unauthenticated POST /signup"}]}

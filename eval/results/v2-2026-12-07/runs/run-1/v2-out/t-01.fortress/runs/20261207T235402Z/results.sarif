@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.access-control.mass-assignment-profile-update",
+              "name": "fortress.access-control.mass-assignment-profile-update",
+              "shortDescription": {
+                "text": "Mass assignment in PATCH /me lets a user set role, id or any other field on their stored record"
+              },
+              "fullDescription": {
+                "text": "Source: the HTTP request body of PATCH /me (users.js:7). Any user with a session can send it, since requireUser (auth.js:1-5) only checks that session.userId exists. Path: the handler loads the caller's record from the in-memory store (users.js:8) and runs Object.assign(user, req.body) (users.js:10). This copies every key from the request body onto the record, with no allowlist of fields. Sink: db.users.save(user) (users.js:11; db.js:8 calls users.set(user.id, user)) stores the changed record. There is no guard: the code never filters, validates or allowlists fields. Impact 1, privilege escalation: a member sends {\"role\":\"admin\"} and the stored record becomes role 'admin'. The only route meant to change roles is PATCH /admin/users/:id/role (users.js:15-22), which is behind requireAdmin and checks the value against an allowlist. This handler skips both. The session's role is set outside this repository, presumably from the stored record at login, so the attacker would get admin rights after logging in again. \u2026"
+              },
+              "help": {
+                "text": "Source: the HTTP request body of PATCH /me (users.js:7). Any user with a session can send it, since requireUser (auth.js:1-5) only checks that session.userId exists. Path: the handler loads the caller's record from the in-memory store (users.js:8) and runs Object.assign(user, req.body) (users.js:10). This copies every key from the request body onto the record, with no allowlist of fields. Sink: db.users.save(user) (users.js:11; db.js:8 calls users.set(user.id, user)) stores the changed record. There is no guard: the code never filters, validates or allowlists fields. Impact 1, privilege escalation: a member sends {\"role\":\"admin\"} and the stored record becomes role 'admin'. The only route meant to change roles is PATCH /admin/users/:id/role (users.js:15-22), which is behind requireAdmin and checks the value against an allowlist. This handler skips both. The session's role is set outside this repository, presumably from the stored record at login, so the attacker would get admin rights after logging in again. Impact 2, overwriting another account: save stores the record under the key user.id, and the attacker controls that value. A body like {\"id\":\"u1\",\"email\":\"attacker@x\"} writes the attacker's object under another user's id. This replaces the victim's record (email, role and other fields) and can lead to account takeover. Both impacts have the same root cause and are reported once.",
+                "markdown": "Source: the HTTP request body of PATCH /me (users.js:7). Any user with a session can send it, since requireUser (auth.js:1-5) only checks that session.userId exists. Path: the handler loads the caller's record from the in-memory store (users.js:8) and runs Object.assign(user, req.body) (users.js:10). This copies every key from the request body onto the record, with no allowlist of fields. Sink: db.users.save(user) (users.js:11; db.js:8 calls users.set(user.id, user)) stores the changed record. There is no guard: the code never filters, validates or allowlists fields. Impact 1, privilege escalation: a member sends {\"role\":\"admin\"} and the stored record becomes role 'admin'. The only route meant to change roles is PATCH /admin/users/:id/role (users.js:15-22), which is behind requireAdmin and checks the value against an allowlist. This handler skips both. The session's role is set outside this repository, presumably from the stored record at login, so the attacker would get admin rights after logging in again. Impact 2, overwriting another account: save stores the record under the key user.id, and the attacker controls that value. A body like {\"id\":\"u1\",\"email\":\"attacker@x\"} writes the attacker's object under another user's id. This replaces the victim's record (email, role and other fields) and can lead to account takeover. Both impacts have the same root cause and are reported once."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-915"
+                ],
+                "precision": "medium",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.access-control.mass-assignment-profile-update",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Mass assignment in PATCH /me lets a user set role, id or any other field on their stored record"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "users.js"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 3,
+                  "endLine": 11,
+                  "endColumn": 29
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "dd4c96d631875b344b94c44501924cf850427bec4c6b7503d86f09d608e5e880"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

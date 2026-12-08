@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.access-control.order-idor",
+              "name": "fortress.access-control.order-idor",
+              "shortDescription": {
+                "text": "IDOR: GET /api/orders/:id returns any user's order without an ownership check"
+              },
+              "fullDescription": {
+                "text": "Source: req.params.id on GET /api/orders/:id (orders.js:13), which any logged-in user controls. Path: the value goes straight into db.query as the bound parameter for 'SELECT * FROM orders WHERE id = $1' (orders.js:14). Sink: the whole row is sent to the caller with res.json(rows[0]) (orders.js:16). Guard: the only middleware on the router is requireSession (orders.js:6). It checks that a session exists but does not check who owns the order. The query has no 'AND user_id = $2' using req.session.userId, unlike the list route at orders.js:9, which does scope by user. So any logged-in user can enumerate or guess order IDs and read every column (SELECT *) of other users' orders. The query is parameterized, so there is no SQL injection; the weakness is missing object-level authorization."
+              },
+              "help": {
+                "text": "Source: req.params.id on GET /api/orders/:id (orders.js:13), which any logged-in user controls. Path: the value goes straight into db.query as the bound parameter for 'SELECT * FROM orders WHERE id = $1' (orders.js:14). Sink: the whole row is sent to the caller with res.json(rows[0]) (orders.js:16). Guard: the only middleware on the router is requireSession (orders.js:6). It checks that a session exists but does not check who owns the order. The query has no 'AND user_id = $2' using req.session.userId, unlike the list route at orders.js:9, which does scope by user. So any logged-in user can enumerate or guess order IDs and read every column (SELECT *) of other users' orders. The query is parameterized, so there is no SQL injection; the weakness is missing object-level authorization.",
+                "markdown": "Source: req.params.id on GET /api/orders/:id (orders.js:13), which any logged-in user controls. Path: the value goes straight into db.query as the bound parameter for 'SELECT * FROM orders WHERE id = $1' (orders.js:14). Sink: the whole row is sent to the caller with res.json(rows[0]) (orders.js:16). Guard: the only middleware on the router is requireSession (orders.js:6). It checks that a session exists but does not check who owns the order. The query has no 'AND user_id = $2' using req.session.userId, unlike the list route at orders.js:9, which does scope by user. So any logged-in user can enumerate or guess order IDs and read every column (SELECT *) of other users' orders. The query is parameterized, so there is no SQL injection; the weakness is missing object-level authorization."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-639"
+                ],
+                "precision": "medium",
+                "security-severity": "7.1"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.access-control.order-idor",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "IDOR: GET /api/orders/:id returns any user's order without an ownership check"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "orders.js"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 3,
+                  "endLine": 14,
+                  "endColumn": 86
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "ece95f6760d136c8d72499d38b5bd3460d4365989cacee4a4deb622c0387a022"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 7.1,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

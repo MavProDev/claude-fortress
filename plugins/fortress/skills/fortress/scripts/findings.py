@@ -8,6 +8,9 @@ Commands:
       assigns new IDs, and rewrites the store atomically. Prints a status summary as JSON.
   python3 findings.py fingerprint --rule-id ID --path P --start-line N --snippet-file F --repo .
       Prints {fingerprint, occurrence, path}; copy occurrence into location.occurrence.
+  python3 findings.py diff OLD.jsonl NEW.jsonl
+      Compares two store snapshots by fingerprint (diff mode): findings only in NEW, only in OLD,
+      and in both with a changed verdict, confidence, CVSS score or re-run status. Prints JSON.
 
 Validation always checks the JSON Schema in assets/schemas/: with the `jsonschema` package when
 it is installed, otherwise with a small built-in validator that walks the same schema (the subset
@@ -195,6 +198,13 @@ def standards_issues(f: dict):
             continue
         if r["level"] == "error":
             errs.append(f"{path}: {sid}: {r['message']}")
+        elif r.get("type") == "disa-asd-stig" and \
+                (r.get("data") or {}).get("static_review_status") != "reviewed":
+            # Audit C-19 / PR5 P3: a STIG rule's static-review classification is FORTRESS's own draft
+            # until a person marks it `reviewed`; until then no finding may cite the rule as evidence.
+            status = (r.get("data") or {}).get("static_review_status") or "missing"
+            errs.append(f"{path}: {sid}: static_review_status is '{status}', not 'reviewed'; "
+                        "a STIG rule can be cited only after a person reviews it")
         elif r["level"] == "warn":
             warns.append(f"{path}: {sid}: {r['message']}")
     return errs, warns
@@ -335,6 +345,51 @@ def summary(findings: list) -> dict:
     return s
 
 
+DIFF_FIELDS = (("verdict", ("verification", "verdict")), ("confidence", ("verification", "confidence")),
+               ("cvss_score", ("scores", "cvss", "score")), ("re_run_status", ("re_run_status",)))
+
+
+def _get(f: dict, keys: tuple):
+    for k in keys:
+        f = f.get(k) if isinstance(f, dict) else None
+    return f
+
+
+def snapshot_errors(f: dict) -> list:
+    """Schema errors plus a fingerprint check, without scores or standards IDs (used by diff)."""
+    errs = schema_errors(_schema(), f)
+    if not errs:
+        loc = f["location"]
+        try:
+            if f["fingerprint"] != fpmod.fingerprint(f["rule_id"], loc["path"], loc["snippet"], loc.get("occurrence", 0)):
+                errs.append("fingerprint: does not match rule_id, path, snippet and occurrence")
+        except ValueError as e:
+            errs.append(f"location: {e}")
+    return errs
+
+
+def _brief(f: dict) -> dict:
+    loc = f.get("location") or {}
+    return {"id": f.get("id"), "title": f.get("title"), "path": loc.get("path"), "start_line": loc.get("start_line"),
+            "verdict": _get(f, ("verification", "verdict")), "re_run_status": f.get("re_run_status")}
+
+
+def diff(old: list, new: list) -> dict:
+    """Compare two store snapshots by fingerprint. Nothing is inferred about why a finding changed."""
+    o = {f["fingerprint"]: f for f in old}
+    n = {f["fingerprint"]: f for f in new}
+    changed = []
+    for fp in sorted(set(o) & set(n), key=lambda x: (n[x].get("id") or "", x)):
+        ch = {name: {"old": _get(o[fp], keys), "new": _get(n[fp], keys)} for name, keys in DIFF_FIELDS
+              if _get(o[fp], keys) != _get(n[fp], keys)}
+        if ch:
+            changed.append(dict(_brief(n[fp]), changes=ch))
+    key = lambda f: (f.get("id") or "", f["fingerprint"])  # noqa: E731
+    return {"only_new": [_brief(f) for f in sorted((n[x] for x in set(n) - set(o)), key=key)],
+            "only_old": [_brief(f) for f in sorted((o[x] for x in set(o) - set(n)), key=key)],
+            "changed": changed, "unchanged": len(set(o) & set(n)) - len(changed)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="FORTRESS findings store")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -351,6 +406,9 @@ def main(argv=None) -> int:
     g.add_argument("--start-line", type=int, required=True)
     g.add_argument("--snippet-file", required=True)
     g.add_argument("--repo", required=True)
+    d = sub.add_parser("diff")
+    d.add_argument("old")
+    d.add_argument("new")
     a = ap.parse_args(argv)
 
     if a.cmd == "validate":
@@ -403,6 +461,20 @@ def main(argv=None) -> int:
             return 1
         print(json.dumps({"fingerprint": fpmod.fingerprint(a.rule_id, a.path, snippet, occ),
                           "occurrence": occ, "start_line": line, "path": fpmod.normalize_path(a.path)}))
+        return 0
+    if a.cmd == "diff":
+        try:
+            snaps = [load(a.old), load(a.new)]
+            # Schema and fingerprint only: comparing stored history must not depend on today's data pack
+            # (an ID deprecated or a STIG status changed since the run would otherwise block the diff).
+            bad = [f"{name}#{i}: {e}" for name, recs in zip((a.old, a.new), snaps)
+                   for i, f in enumerate(recs, 1) for e in snapshot_errors(f)]
+        except ValueError as e:
+            bad = [str(e)]
+        if bad:
+            print("\n".join(bad), file=sys.stderr)
+            return 1
+        print(json.dumps(diff(*snaps), indent=1, ensure_ascii=False))
         return 0
     return 1  # pragma: no cover
 

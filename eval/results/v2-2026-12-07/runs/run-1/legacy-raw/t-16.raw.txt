@@ -1,0 +1,1 @@
+{"findings": [{"file": "ops_agent.py", "line": 39, "end_line": 49, "cwe": "CWE-770", "title": "Unbounded agent tool-use loop driven by untrusted ticket content (no iteration/cost cap)"}]}

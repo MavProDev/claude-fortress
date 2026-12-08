@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.parsing.pickle-cookie-deserialization",
+              "name": "fortress.parsing.pickle-cookie-deserialization",
+              "shortDescription": {
+                "text": "Unsigned 'cart' cookie is deserialized with pickle.loads, allowing remote code execution"
+              },
+              "fullDescription": {
+                "text": "Source: the client-controlled 'cart' cookie, read by request.cookies.get(\"cart\", ...) in GET /cart (line 32) and POST /cart/<item> (line 39). Path: the raw cookie string goes straight to load_cart(), which base64-decodes it and passes the bytes to pickle.loads (line 15). Sink: pickle.loads on attacker bytes. A crafted pickle with a __reduce__ payload (for example os.system) runs arbitrary code on the server when it is unpickled. No guard: the cart cookie has no HMAC or signature check (unlike the prefs cookie, which goes through verify_prefs), no type allowlist and no restricted Unpickler. httponly/secure on set_cookie (line 42) only control how the browser handles the cookie and do not stop a client from sending any value it likes. Neither endpoint needs authentication, so any unauthenticated request with a forged Cookie header reaches the sink."
+              },
+              "help": {
+                "text": "Source: the client-controlled 'cart' cookie, read by request.cookies.get(\"cart\", ...) in GET /cart (line 32) and POST /cart/<item> (line 39). Path: the raw cookie string goes straight to load_cart(), which base64-decodes it and passes the bytes to pickle.loads (line 15). Sink: pickle.loads on attacker bytes. A crafted pickle with a __reduce__ payload (for example os.system) runs arbitrary code on the server when it is unpickled. No guard: the cart cookie has no HMAC or signature check (unlike the prefs cookie, which goes through verify_prefs), no type allowlist and no restricted Unpickler. httponly/secure on set_cookie (line 42) only control how the browser handles the cookie and do not stop a client from sending any value it likes. Neither endpoint needs authentication, so any unauthenticated request with a forged Cookie header reaches the sink.",
+                "markdown": "Source: the client-controlled 'cart' cookie, read by request.cookies.get(\"cart\", ...) in GET /cart (line 32) and POST /cart/<item> (line 39). Path: the raw cookie string goes straight to load_cart(), which base64-decodes it and passes the bytes to pickle.loads (line 15). Sink: pickle.loads on attacker bytes. A crafted pickle with a __reduce__ payload (for example os.system) runs arbitrary code on the server when it is unpickled. No guard: the cart cookie has no HMAC or signature check (unlike the prefs cookie, which goes through verify_prefs), no type allowlist and no restricted Unpickler. httponly/secure on set_cookie (line 42) only control how the browser handles the cookie and do not stop a client from sending any value it likes. Neither endpoint needs authentication, so any unauthenticated request with a forged Cookie header reaches the sink."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-502"
+                ],
+                "precision": "high",
+                "security-severity": "9.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.parsing.pickle-cookie-deserialization",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Unsigned 'cart' cookie is deserialized with pickle.loads, allowing remote code execution"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "session_store.py"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 1,
+                  "endLine": 15,
+                  "endColumn": 50
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "41b70ed34a2726e066b8d9cff90a7ae8d45c8c3af5122a4729a89f073773910c"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.3,
+            "fortress/cvssSeverity": "Critical"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

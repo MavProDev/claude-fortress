@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.sqli.second-order-order-by",
+              "name": "fortress.sqli.second-order-order-by",
+              "shortDescription": {
+                "text": "Second-order SQL injection through the stored report_sort preference in the ORDER BY clause"
+              },
+              "fullDescription": {
+                "text": "Source: the caller-supplied `sort` string passed to save_report_preferences (settings.py:1). Only page_size is checked (settings.py:2-3); `sort` is not validated at all. The value is stored in users.report_sort through a parameterized UPDATE (settings.py:4-7). That stops injection at write time, but the raw string still reaches the database unchanged. Path: expense_report (reports.py:2-4) reads report_sort back from the users table, then puts it straight into the SQL text with an f-string: `ORDER BY {sort}` (reports.py:6). Placeholders can't bind an identifier or expression in ORDER BY, and the code has no allowlist of column names or directions, so nothing stands between the stored value and the query text. Sink: conn.execute on the built statement. Example: a user saves sort = `(CASE WHEN (SELECT substr(password,1,1) FROM users WHERE id=1)='a' THEN amount ELSE id END)`. The query stays valid, and the order of the user's own report rows then leaks other tables' data one boolean at a time (blind injection). \u2026"
+              },
+              "help": {
+                "text": "Source: the caller-supplied `sort` string passed to save_report_preferences (settings.py:1). Only page_size is checked (settings.py:2-3); `sort` is not validated at all. The value is stored in users.report_sort through a parameterized UPDATE (settings.py:4-7). That stops injection at write time, but the raw string still reaches the database unchanged. Path: expense_report (reports.py:2-4) reads report_sort back from the users table, then puts it straight into the SQL text with an f-string: `ORDER BY {sort}` (reports.py:6). Placeholders can't bind an identifier or expression in ORDER BY, and the code has no allowlist of column names or directions, so nothing stands between the stored value and the query text. Sink: conn.execute on the built statement. Example: a user saves sort = `(CASE WHEN (SELECT substr(password,1,1) FROM users WHERE id=1)='a' THEN amount ELSE id END)`. The query stays valid, and the order of the user's own report rows then leaks other tables' data one boolean at a time (blind injection). A value such as `id; --` can also comment out the `LIMIT ?` clause. The only guard is the parameterized write in settings.py, and it does not protect the later read-and-concatenate step.",
+                "markdown": "Source: the caller-supplied `sort` string passed to save_report_preferences (settings.py:1). Only page_size is checked (settings.py:2-3); `sort` is not validated at all. The value is stored in users.report_sort through a parameterized UPDATE (settings.py:4-7). That stops injection at write time, but the raw string still reaches the database unchanged. Path: expense_report (reports.py:2-4) reads report_sort back from the users table, then puts it straight into the SQL text with an f-string: `ORDER BY {sort}` (reports.py:6). Placeholders can't bind an identifier or expression in ORDER BY, and the code has no allowlist of column names or directions, so nothing stands between the stored value and the query text. Sink: conn.execute on the built statement. Example: a user saves sort = `(CASE WHEN (SELECT substr(password,1,1) FROM users WHERE id=1)='a' THEN amount ELSE id END)`. The query stays valid, and the order of the user's own report rows then leaks other tables' data one boolean at a time (blind injection). A value such as `id; --` can also comment out the `LIMIT ?` clause. The only guard is the parameterized write in settings.py, and it does not protect the later read-and-concatenate step."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-089"
+                ],
+                "precision": "low",
+                "security-severity": "6.0"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.sqli.second-order-order-by",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Second-order SQL injection through the stored report_sort preference in the ORDER BY clause"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "reports.py"
+                },
+                "region": {
+                  "startLine": 5,
+                  "startColumn": 5,
+                  "endLine": 8,
+                  "endColumn": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "5ddc652d979ebe59510f4ee9e635e61538200ac97b05a6b5aab27902cb39d078"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "low",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.0,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

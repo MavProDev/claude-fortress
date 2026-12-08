@@ -1,0 +1,1 @@
+{"findings": [{"file": "preview.py", "line": 35, "end_line": 38, "cwe": "CWE-918", "title": "SSRF via DNS rebinding: host is checked with one DNS lookup, then requests looks it up again when it connects"}, {"file": "preview.py", "line": 38, "end_line": 39, "cwe": "CWE-400", "title": "Whole response body from an attacker-chosen URL is read into memory with no size limit"}]}

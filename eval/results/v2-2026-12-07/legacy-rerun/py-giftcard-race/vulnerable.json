@@ -1,0 +1,1 @@
+{"findings": [{"file": "giftcards.py", "line": 6, "end_line": 14, "cwe": "CWE-367", "title": "Gift card double redemption: the redeemed_by check and the update are not atomic (TOCTOU race)"}]}

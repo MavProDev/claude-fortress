@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.web-injection.prototype-pollution-merge",
+              "name": "fortress.web-injection.prototype-pollution-merge",
+              "shortDescription": {
+                "text": "Prototype pollution via recursive merge of unauthenticated JSON body"
+              },
+              "fullDescription": {
+                "text": "Source: req.body from PUT /settings/:user, parsed by express.json() (settings.js:3). JSON.parse makes \"__proto__\" (and \"constructor\") ordinary own keys, so Object.keys(source) at line 9 returns them. Path: the handler calls merge(current, req.body) at line 22. For key \"__proto__\", source[key] is an object, so the branch at line 10 is taken. target[\"__proto__\"] resolves to Object.prototype, which is truthy, so line 11 does not replace it, and line 12 recurses with target = Object.prototype. Sink: line 14 `target[key] = source[key]` writes attacker-chosen properties onto Object.prototype. Example body: {\"__proto__\":{\"isAdmin\":true}}. Guard: there is no key denylist (no __proto__/constructor/prototype check), no hasOwnProperty check, no Object.create(null) target and no schema validation. The pollution affects every object in the server process: it can tamper with properties that application or library logic reads (Express/body-parser options and the like), lead to denial of service (for example by polluting to\u2026"
+              },
+              "help": {
+                "text": "Source: req.body from PUT /settings/:user, parsed by express.json() (settings.js:3). JSON.parse makes \"__proto__\" (and \"constructor\") ordinary own keys, so Object.keys(source) at line 9 returns them. Path: the handler calls merge(current, req.body) at line 22. For key \"__proto__\", source[key] is an object, so the branch at line 10 is taken. target[\"__proto__\"] resolves to Object.prototype, which is truthy, so line 11 does not replace it, and line 12 recurses with target = Object.prototype. Sink: line 14 `target[key] = source[key]` writes attacker-chosen properties onto Object.prototype. Example body: {\"__proto__\":{\"isAdmin\":true}}. Guard: there is no key denylist (no __proto__/constructor/prototype check), no hasOwnProperty check, no Object.create(null) target and no schema validation. The pollution affects every object in the server process: it can tamper with properties that application or library logic reads (Express/body-parser options and the like), lead to denial of service (for example by polluting toString or hasOwnProperty), and possibly lead to code execution through gadgets in dependencies.",
+                "markdown": "Source: req.body from PUT /settings/:user, parsed by express.json() (settings.js:3). JSON.parse makes \"__proto__\" (and \"constructor\") ordinary own keys, so Object.keys(source) at line 9 returns them. Path: the handler calls merge(current, req.body) at line 22. For key \"__proto__\", source[key] is an object, so the branch at line 10 is taken. target[\"__proto__\"] resolves to Object.prototype, which is truthy, so line 11 does not replace it, and line 12 recurses with target = Object.prototype. Sink: line 14 `target[key] = source[key]` writes attacker-chosen properties onto Object.prototype. Example body: {\"__proto__\":{\"isAdmin\":true}}. Guard: there is no key denylist (no __proto__/constructor/prototype check), no hasOwnProperty check, no Object.create(null) target and no schema validation. The pollution affects every object in the server process: it can tamper with properties that application or library logic reads (Express/body-parser options and the like), lead to denial of service (for example by polluting toString or hasOwnProperty), and possibly lead to code execution through gadgets in dependencies."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-1321"
+                ],
+                "precision": "high",
+                "security-severity": "8.8"
+              }
+            },
+            {
+              "id": "fortress.access-control.settings-missing-authz",
+              "name": "fortress.access-control.settings-missing-authz",
+              "shortDescription": {
+                "text": "No authentication or authorization: any client can overwrite and read any user's settings"
+              },
+              "fullDescription": {
+                "text": "Source: the :user path param and the JSON body of PUT /settings/:user. Path: the route at line 20 has no auth middleware; the app uses only express.json() (line 3). The handler looks up userSettings by the attacker-supplied req.params.user (line 21) and stores the merged result back under that key (line 22). Sink: line 23 returns the target user's full settings in the response. Guard: none. The handler never establishes or checks who the caller is, and never compares the caller with the :user param. An unauthenticated attacker can change any user's settings (for example turn off security notifications) and read them back. Sending an empty body {} reads a user's settings without changing them."
+              },
+              "help": {
+                "text": "Source: the :user path param and the JSON body of PUT /settings/:user. Path: the route at line 20 has no auth middleware; the app uses only express.json() (line 3). The handler looks up userSettings by the attacker-supplied req.params.user (line 21) and stores the merged result back under that key (line 22). Sink: line 23 returns the target user's full settings in the response. Guard: none. The handler never establishes or checks who the caller is, and never compares the caller with the :user param. An unauthenticated attacker can change any user's settings (for example turn off security notifications) and read them back. Sending an empty body {} reads a user's settings without changing them.",
+                "markdown": "Source: the :user path param and the JSON body of PUT /settings/:user. Path: the route at line 20 has no auth middleware; the app uses only express.json() (line 3). The handler looks up userSettings by the attacker-supplied req.params.user (line 21) and stores the merged result back under that key (line 22). Sink: line 23 returns the target user's full settings in the response. Guard: none. The handler never establishes or checks who the caller is, and never compares the caller with the :user param. An unauthenticated attacker can change any user's settings (for example turn off security notifications) and read them back. Sending an empty body {} reads a user's settings without changing them."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-639"
+                ],
+                "precision": "medium",
+                "security-severity": "6.9"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.web-injection.prototype-pollution-merge",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Prototype pollution via recursive merge of unauthenticated JSON body"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "settings.js"
+                },
+                "region": {
+                  "startLine": 9,
+                  "startColumn": 3,
+                  "endLine": 14,
+                  "endColumn": 33
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "974b128a79e2972dc82466c3f5f3688354301530a14a402930f88a08518703c9"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.8,
+            "fortress/cvssSeverity": "High"
+          }
+        },
+        {
+          "ruleId": "fortress.access-control.settings-missing-authz",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "No authentication or authorization: any client can overwrite and read any user's settings"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "settings.js"
+                },
+                "region": {
+                  "startLine": 20,
+                  "startColumn": 1,
+                  "endLine": 23,
+                  "endColumn": 47
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "79235f048f5d31adc7e4ec0c934ba9968d680bf1cbf1c6416807aaffce919d37"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.9,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}
