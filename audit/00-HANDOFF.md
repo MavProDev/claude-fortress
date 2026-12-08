@@ -9,7 +9,7 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 core done (#10), after-run eval pending; PR6–PR9 not started | PRs #5–#8, #10 |
+| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 done incl. after-run (#10), awaiting owner review; PR6–PR9 not started | PRs #5–#8, #10 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
 ## Phase 4 progress (updated 2026-12-06, after the audit fixes)
@@ -46,12 +46,16 @@
      rejected and unscored findings, validates everything); `fingerprint.end_line`; `findings.py diff`;
      `tools/tests/test_assemble.py` incl. the P4 two-run end-to-end test through the real CLIs.
   PR5 design calls made this session are listed in `04-PLAN.md` §7 ("Decisions taken while building PR5").
-  **Remaining PR5 work, in order:**
-  5. Watch CI on #10 (`review-with-tracking` fails only on the empty `CLAUDE_CODE_OAUTH_TOKEN` secret).
-  6. After-run (P7) via a separate cloud session holding only the blind targets and the plugin (no repo), plus a
-     legacy re-run under the same harness; score; write METHOD.md. Needs the owner's OK to create that session.
-     The eval harness's v2 mode (plugin via `--plugin-dir`, Bash limited to the plugin's scripts, findings read
-     from `.fortress/findings.jsonl`) is not built yet: check `eval/run_claude.py` before starting.
+  5. **After-run (P7): done** (`eval/results/v2-2026-12-07/METHOD.md`). Harness in `eval/v2/` (isolated sessions with
+     no repository, hash-checked downloads, answer key committed after). Result on the seeded corpus: both arms strict
+     recall 25/25; precision legacy re-run 1.000 vs FORTRESS 2.0 0.963 (one needs-review decoy FP); FORTRESS 2.0 about
+     3.7x tokens per target and about 5.8x measured spend. Confirmed-only: recall 22/25, precision 1.000. The verifier
+     caps confidence on fragments with no visible entry point (calibration note; not tuned against the corpus).
+     Lessons: subagents here have no Agent tool, so FORTRESS must run at a session's top level; run sessions in auto
+     mode need the owner to confirm in their own chat before running downloaded helper code.
+  **Remaining PR5 work:** owner review of PR #10 and of the after-run's reading (detection at ceiling; v2's value is
+  verifiable evidence, not measured recall). Possible follow-ups, not started: harder corpus cases or running v2 on
+  the external benchmarks (`eval/external/`) to find a recall difference; verifier calibration on real repositories.
 - **Claude Security sample:** child cloud session "Claude Security sample scan for FORTRESS ingest fixtures" is waiting
   for the owner to approve the plugin install in that session; it pushes to `fortress-v2/csec-sample`
   (`tools/tests/fixtures/claude-security-sample/`). Review the files before adding the adapter entry.
