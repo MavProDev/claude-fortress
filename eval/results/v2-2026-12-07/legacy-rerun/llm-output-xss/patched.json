@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/ChatMessage.tsx", "line": 15, "end_line": 16, "cwe": "CWE-201", "title": "LLM output rendered as HTML allows remote images, enabling markdown-image data exfiltration via prompt injection"}]}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.files.zip-decompression-bomb",
+              "name": "fortress.files.zip-decompression-bomb",
+              "shortDescription": {
+                "text": "ZIP import has no limit on decompressed size or member count (zip bomb)"
+              },
+              "fullDescription": {
+                "text": "The caller passes an archive_path to import_zip (importer.py:10). Each member's decompressed stream goes to shutil.copyfileobj(src, out) (line 24) with no check of info.file_size, the compression ratio, the running total of bytes written or the number of entries (lines 16-25). The only guard, realpath plus commonpath at lines 19-21, protects the path and nothing else. A small, highly compressed upload (for example a few MB of deflated zeros) can expand to many GB, or to millions of files, under /srv/imports/<job_id>. That fills the disk shared by every import job and the host. The amplification is the compression ratio, which deflate allows to reach about 1000:1, and more with nested or overlapping entries."
+              },
+              "help": {
+                "text": "The caller passes an archive_path to import_zip (importer.py:10). Each member's decompressed stream goes to shutil.copyfileobj(src, out) (line 24) with no check of info.file_size, the compression ratio, the running total of bytes written or the number of entries (lines 16-25). The only guard, realpath plus commonpath at lines 19-21, protects the path and nothing else. A small, highly compressed upload (for example a few MB of deflated zeros) can expand to many GB, or to millions of files, under /srv/imports/<job_id>. That fills the disk shared by every import job and the host. The amplification is the compression ratio, which deflate allows to reach about 1000:1, and more with nested or overlapping entries.",
+                "markdown": "The caller passes an archive_path to import_zip (importer.py:10). Each member's decompressed stream goes to shutil.copyfileobj(src, out) (line 24) with no check of info.file_size, the compression ratio, the running total of bytes written or the number of entries (lines 16-25). The only guard, realpath plus commonpath at lines 19-21, protects the path and nothing else. A small, highly compressed upload (for example a few MB of deflated zeros) can expand to many GB, or to millions of files, under /srv/imports/<job_id>. That fills the disk shared by every import job and the host. The amplification is the compression ratio, which deflate allows to reach about 1000:1, and more with nested or overlapping entries."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-409"
+                ],
+                "precision": "low",
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "fortress.files.tar-decompression-bomb",
+              "name": "fortress.files.tar-decompression-bomb",
+              "shortDescription": {
+                "text": "TAR import extracts all members with no size or count limits (compression bomb)"
+              },
+              "fullDescription": {
+                "text": "import_tar (importer.py:29) opens a caller-supplied archive with tarfile.open. In its default mode this detects gzip, bz2 and xz compression on its own. It then calls tf.extractall(dest, filter=\"data\") (line 34) without first looking at the members' sizes or how many there are. The 'data' filter blocks absolute paths, traversal, links that point outside dest and special files, so path safety holds. It does not limit member sizes, the total extracted bytes or the entry count. A small .tar.gz or .tar.xz holding huge runs of zeros, or a very large number of entries, expands without bound under /srv/imports/<job_id> and fills the shared file system."
+              },
+              "help": {
+                "text": "import_tar (importer.py:29) opens a caller-supplied archive with tarfile.open. In its default mode this detects gzip, bz2 and xz compression on its own. It then calls tf.extractall(dest, filter=\"data\") (line 34) without first looking at the members' sizes or how many there are. The 'data' filter blocks absolute paths, traversal, links that point outside dest and special files, so path safety holds. It does not limit member sizes, the total extracted bytes or the entry count. A small .tar.gz or .tar.xz holding huge runs of zeros, or a very large number of entries, expands without bound under /srv/imports/<job_id> and fills the shared file system.",
+                "markdown": "import_tar (importer.py:29) opens a caller-supplied archive with tarfile.open. In its default mode this detects gzip, bz2 and xz compression on its own. It then calls tf.extractall(dest, filter=\"data\") (line 34) without first looking at the members' sizes or how many there are. The 'data' filter blocks absolute paths, traversal, links that point outside dest and special files, so path safety holds. It does not limit member sizes, the total extracted bytes or the entry count. A small .tar.gz or .tar.xz holding huge runs of zeros, or a very large number of entries, expands without bound under /srv/imports/<job_id> and fills the shared file system."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-409"
+                ],
+                "precision": "low",
+                "security-severity": "7.0"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.files.zip-decompression-bomb",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "ZIP import has no limit on decompressed size or member count (zip bomb) [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "importer.py"
+                },
+                "region": {
+                  "startLine": 23,
+                  "startColumn": 13,
+                  "endLine": 24,
+                  "endColumn": 45
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "a9954fad0158027b291f56f9ee44ca0864b473c4ffd6a646f0848d011df842cd"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "low",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:L",
+            "fortress/cvssScore": 6.0,
+            "fortress/cvssSeverity": "Medium"
+          }
+        },
+        {
+          "ruleId": "fortress.files.tar-decompression-bomb",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "TAR import extracts all members with no size or count limits (compression bomb) [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "importer.py"
+                },
+                "region": {
+                  "startLine": 33,
+                  "startColumn": 5,
+                  "endLine": 34,
+                  "endColumn": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "c14c5dfe55414ce5bad36c506d949f174ea244985f53af9422e334e305d7f20f"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "low",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:H",
+            "fortress/cvssScore": 7.0,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

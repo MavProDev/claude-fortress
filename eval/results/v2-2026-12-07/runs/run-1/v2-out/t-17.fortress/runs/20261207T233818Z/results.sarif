@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.logic.giftcard-double-redeem-race",
+              "name": "fortress.logic.giftcard-double-redeem-race",
+              "shortDescription": {
+                "text": "Race condition in redeem() lets one gift card be credited more than once"
+              },
+              "fullDescription": {
+                "text": "Source: the caller passes in a gift card `code` and an `account_id`. Path: redeem() reads the card with a plain SELECT (line 6). It checks `redeemed_by is not None` in Python (line 10). Then it runs two separate updates: it credits accounts.balance_cents with the card value (line 12), and it marks the card redeemed with `UPDATE gift_cards SET redeemed_by = ? WHERE id = ?` (line 13). Sink: the balance credit at line 12. The guard fails for two reasons. The mark-redeemed UPDATE has no `AND redeemed_by IS NULL` condition, and nobody checks rowcount. The SELECT also runs outside any locking transaction: Python sqlite3 opens a transaction only at the first DML statement, and there is no SELECT ... FOR UPDATE or BEGIN IMMEDIATE. The interleaving: requests A and B redeem the same code at the same time. Both SELECTs see redeemed_by = NULL, so both pass the check. A credits the balance, marks the card and commits. B's UPDATE then waits for the write lock or retries, and once it gets the lock it credits the balance ag\u2026"
+              },
+              "help": {
+                "text": "Source: the caller passes in a gift card `code` and an `account_id`. Path: redeem() reads the card with a plain SELECT (line 6). It checks `redeemed_by is not None` in Python (line 10). Then it runs two separate updates: it credits accounts.balance_cents with the card value (line 12), and it marks the card redeemed with `UPDATE gift_cards SET redeemed_by = ? WHERE id = ?` (line 13). Sink: the balance credit at line 12. The guard fails for two reasons. The mark-redeemed UPDATE has no `AND redeemed_by IS NULL` condition, and nobody checks rowcount. The SELECT also runs outside any locking transaction: Python sqlite3 opens a transaction only at the first DML statement, and there is no SELECT ... FOR UPDATE or BEGIN IMMEDIATE. The interleaving: requests A and B redeem the same code at the same time. Both SELECTs see redeemed_by = NULL, so both pass the check. A credits the balance, marks the card and commits. B's UPDATE then waits for the write lock or retries, and once it gets the lock it credits the balance again and overwrites redeemed_by. The card's value is credited twice or more, to the same account or to several attacker accounts, which creates money. spend() does not have this problem because it uses a single conditional UPDATE and checks rowcount. redeem() has no equivalent atomic claim.",
+                "markdown": "Source: the caller passes in a gift card `code` and an `account_id`. Path: redeem() reads the card with a plain SELECT (line 6). It checks `redeemed_by is not None` in Python (line 10). Then it runs two separate updates: it credits accounts.balance_cents with the card value (line 12), and it marks the card redeemed with `UPDATE gift_cards SET redeemed_by = ? WHERE id = ?` (line 13). Sink: the balance credit at line 12. The guard fails for two reasons. The mark-redeemed UPDATE has no `AND redeemed_by IS NULL` condition, and nobody checks rowcount. The SELECT also runs outside any locking transaction: Python sqlite3 opens a transaction only at the first DML statement, and there is no SELECT ... FOR UPDATE or BEGIN IMMEDIATE. The interleaving: requests A and B redeem the same code at the same time. Both SELECTs see redeemed_by = NULL, so both pass the check. A credits the balance, marks the card and commits. B's UPDATE then waits for the write lock or retries, and once it gets the lock it credits the balance again and overwrites redeemed_by. The card's value is credited twice or more, to the same account or to several attacker accounts, which creates money. spend() does not have this problem because it uses a single conditional UPDATE and checks rowcount. redeem() has no equivalent atomic claim."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-367"
+                ],
+                "precision": "low",
+                "security-severity": "2.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.logic.giftcard-double-redeem-race",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Race condition in redeem() lets one gift card be credited more than once [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "giftcards.py"
+                },
+                "region": {
+                  "startLine": 10,
+                  "startColumn": 5,
+                  "endLine": 13,
+                  "endColumn": 94
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "2dcbe2065ea4fcbad0e14689a9a8dcc0a4d40d40067efed78c55f4e625872334"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "low",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 2.3,
+            "fortress/cvssSeverity": "Low"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

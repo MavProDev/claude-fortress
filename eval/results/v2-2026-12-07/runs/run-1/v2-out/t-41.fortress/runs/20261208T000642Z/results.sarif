@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.injection.ping-shell-command-injection",
+              "name": "fortress.injection.ping-shell-command-injection",
+              "shortDescription": {
+                "text": "OS command injection via unvalidated 'host' parameter in /ping run by sh -c"
+              },
+              "fullDescription": {
+                "text": "Source: unauthenticated GET /ping query parameter 'host' (main.go:12, server listens on :8080 on all interfaces with no auth, main.go:34). Path: the raw value is concatenated into the string \"ping -c 1 \"+host with no validation or quoting. Sink: exec.Command(\"sh\", \"-c\", ...) at main.go:13, so the shell interprets metacharacters (;, |, &&, $(), backticks, newlines). Guard: none. The hostRe allowlist (main.go:9) is applied only in the traceroute handler (main.go:23), never in ping. Example: /ping?host=127.0.0.1;id runs `id` as the service user. CombinedOutput is written back to the client at main.go:18 when the command exits 0 (e.g. host=x;id or host=127.0.0.1;cat%20/etc/passwd), so the attacker sees the output. Impact: unauthenticated remote code execution."
+              },
+              "help": {
+                "text": "Source: unauthenticated GET /ping query parameter 'host' (main.go:12, server listens on :8080 on all interfaces with no auth, main.go:34). Path: the raw value is concatenated into the string \"ping -c 1 \"+host with no validation or quoting. Sink: exec.Command(\"sh\", \"-c\", ...) at main.go:13, so the shell interprets metacharacters (;, |, &&, $(), backticks, newlines). Guard: none. The hostRe allowlist (main.go:9) is applied only in the traceroute handler (main.go:23), never in ping. Example: /ping?host=127.0.0.1;id runs `id` as the service user. CombinedOutput is written back to the client at main.go:18 when the command exits 0 (e.g. host=x;id or host=127.0.0.1;cat%20/etc/passwd), so the attacker sees the output. Impact: unauthenticated remote code execution.",
+                "markdown": "Source: unauthenticated GET /ping query parameter 'host' (main.go:12, server listens on :8080 on all interfaces with no auth, main.go:34). Path: the raw value is concatenated into the string \"ping -c 1 \"+host with no validation or quoting. Sink: exec.Command(\"sh\", \"-c\", ...) at main.go:13, so the shell interprets metacharacters (;, |, &&, $(), backticks, newlines). Guard: none. The hostRe allowlist (main.go:9) is applied only in the traceroute handler (main.go:23), never in ping. Example: /ping?host=127.0.0.1;id runs `id` as the service user. CombinedOutput is written back to the client at main.go:18 when the command exits 0 (e.g. host=x;id or host=127.0.0.1;cat%20/etc/passwd), so the attacker sees the output. Impact: unauthenticated remote code execution."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-078"
+                ],
+                "precision": "high",
+                "security-severity": "9.3"
+              }
+            },
+            {
+              "id": "fortress.ssrf.traceroute-internal-network-probe",
+              "name": "fortress.ssrf.traceroute-internal-network-probe",
+              "shortDescription": {
+                "text": "Unauthenticated server-side network probing of client-chosen internal hosts with output reflected (traceroute)"
+              },
+              "fullDescription": {
+                "text": "Source: unauthenticated GET /traceroute query parameter 'host' (main.go:22). The hostRe guard (main.go:9, main.go:23) checks only the hostname's syntax. It accepts internal IPs and names such as 10.0.0.1, 169.254.169.254, localhost and internal DNS names, and it has no allowlist and no private-range check. Sink: exec.Command(\"traceroute\", \"-m\", \"5\", host) at main.go:27 sends probes from the server's own network position, and the full CombinedOutput (hop IPs, reverse-DNS names of internal routers, reachability, latency, and the resolved address of internal DNS names) goes back to the client at main.go:28 whether or not the command succeeds. An external attacker can use the server as a pivot to map internal network topology and find live internal hosts behind the firewall. The same applies to /ping, but that root cause is already covered by the command injection. The guard holds against argument injection (the first character must be alphanumeric) but does nothing to limit which hosts can be targeted."
+              },
+              "help": {
+                "text": "Source: unauthenticated GET /traceroute query parameter 'host' (main.go:22). The hostRe guard (main.go:9, main.go:23) checks only the hostname's syntax. It accepts internal IPs and names such as 10.0.0.1, 169.254.169.254, localhost and internal DNS names, and it has no allowlist and no private-range check. Sink: exec.Command(\"traceroute\", \"-m\", \"5\", host) at main.go:27 sends probes from the server's own network position, and the full CombinedOutput (hop IPs, reverse-DNS names of internal routers, reachability, latency, and the resolved address of internal DNS names) goes back to the client at main.go:28 whether or not the command succeeds. An external attacker can use the server as a pivot to map internal network topology and find live internal hosts behind the firewall. The same applies to /ping, but that root cause is already covered by the command injection. The guard holds against argument injection (the first character must be alphanumeric) but does nothing to limit which hosts can be targeted.",
+                "markdown": "Source: unauthenticated GET /traceroute query parameter 'host' (main.go:22). The hostRe guard (main.go:9, main.go:23) checks only the hostname's syntax. It accepts internal IPs and names such as 10.0.0.1, 169.254.169.254, localhost and internal DNS names, and it has no allowlist and no private-range check. Sink: exec.Command(\"traceroute\", \"-m\", \"5\", host) at main.go:27 sends probes from the server's own network position, and the full CombinedOutput (hop IPs, reverse-DNS names of internal routers, reachability, latency, and the resolved address of internal DNS names) goes back to the client at main.go:28 whether or not the command succeeds. An external attacker can use the server as a pivot to map internal network topology and find live internal hosts behind the firewall. The same applies to /ping, but that root cause is already covered by the command injection. The guard holds against argument injection (the first character must be alphanumeric) but does nothing to limit which hosts can be targeted."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-918"
+                ],
+                "precision": "medium",
+                "security-severity": "6.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.injection.ping-shell-command-injection",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "OS command injection via unvalidated 'host' parameter in /ping run by sh -c"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 2,
+                  "endLine": 13,
+                  "endColumn": 74
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "9b0f837d8f594e7981fc810e70111ab35ad57227e3dac8074ec0deae0aae4e69"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.3,
+            "fortress/cvssSeverity": "Critical"
+          }
+        },
+        {
+          "ruleId": "fortress.ssrf.traceroute-internal-network-probe",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Unauthenticated server-side network probing of client-chosen internal hosts with output reflected (traceroute) [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "main.go"
+                },
+                "region": {
+                  "startLine": 27,
+                  "startColumn": 2,
+                  "endLine": 28,
+                  "endColumn": 14
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "031c3534fbe46326df780fb3da5255e3104f40a05d3fda86d733017695cb44f7"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:L/SI:N/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

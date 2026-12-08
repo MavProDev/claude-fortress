@@ -1,0 +1,3 @@
+scope: . (whole target)
+excluded by default: vendored and generated code, node_modules/, build output, test fixtures, .git/, .fortress/
+mode: full, 1 hunt pass, offline

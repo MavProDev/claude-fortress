@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.files.read-file-sibling-prefix-bypass",
+              "name": "fortress.files.read-file-sibling-prefix-bypass",
+              "shortDescription": {
+                "text": "read_file workspace confinement bypassable via sibling-directory string-prefix check"
+              },
+              "fullDescription": {
+                "text": "Source: the 'path' argument of the read_file tool, chosen by the LLM. Prompt-injected content (for example workspace files whose text dispatch returns to the model) can steer this argument. Path: dispatch() (tools.py:30-32) -> read_file(path) -> os.path.realpath(os.path.join(WORKSPACE, path)) -> `full.startswith(WORKSPACE)` -> open(full).read(100_000) -> contents returned to the model context. Guard failure: config.py sets WORKSPACE with os.path.realpath, which strips the trailing separator (default '/srv/agent/workspace'). The check is a plain string-prefix test with no os.sep boundary and no commonpath, so any resolved path in a sibling directory whose name begins with the workspace name passes. Example: path='../workspace-secrets/creds.env' or '../workspace.bak/.env' resolves to '/srv/agent/workspace-secrets/creds.env', and that string starts with '/srv/agent/workspace'. A symlink inside the workspace that points to such a sibling also passes, because realpath resolves it before the check. Absolute paths \u2026"
+              },
+              "help": {
+                "text": "Source: the 'path' argument of the read_file tool, chosen by the LLM. Prompt-injected content (for example workspace files whose text dispatch returns to the model) can steer this argument. Path: dispatch() (tools.py:30-32) -> read_file(path) -> os.path.realpath(os.path.join(WORKSPACE, path)) -> `full.startswith(WORKSPACE)` -> open(full).read(100_000) -> contents returned to the model context. Guard failure: config.py sets WORKSPACE with os.path.realpath, which strips the trailing separator (default '/srv/agent/workspace'). The check is a plain string-prefix test with no os.sep boundary and no commonpath, so any resolved path in a sibling directory whose name begins with the workspace name passes. Example: path='../workspace-secrets/creds.env' or '../workspace.bak/.env' resolves to '/srv/agent/workspace-secrets/creds.env', and that string starts with '/srv/agent/workspace'. A symlink inside the workspace that points to such a sibling also passes, because realpath resolves it before the check. Absolute paths such as '/etc/passwd' are rejected, so the bypass reaches only paths that share the prefix. Up to 100,000 characters of the out-of-workspace file go back to the model and can be exfiltrated through its output. list_dir does the same job correctly with Path.resolve() plus is_relative_to, which shows the intended boundary.",
+                "markdown": "Source: the 'path' argument of the read_file tool, chosen by the LLM. Prompt-injected content (for example workspace files whose text dispatch returns to the model) can steer this argument. Path: dispatch() (tools.py:30-32) -> read_file(path) -> os.path.realpath(os.path.join(WORKSPACE, path)) -> `full.startswith(WORKSPACE)` -> open(full).read(100_000) -> contents returned to the model context. Guard failure: config.py sets WORKSPACE with os.path.realpath, which strips the trailing separator (default '/srv/agent/workspace'). The check is a plain string-prefix test with no os.sep boundary and no commonpath, so any resolved path in a sibling directory whose name begins with the workspace name passes. Example: path='../workspace-secrets/creds.env' or '../workspace.bak/.env' resolves to '/srv/agent/workspace-secrets/creds.env', and that string starts with '/srv/agent/workspace'. A symlink inside the workspace that points to such a sibling also passes, because realpath resolves it before the check. Absolute paths such as '/etc/passwd' are rejected, so the bypass reaches only paths that share the prefix. Up to 100,000 characters of the out-of-workspace file go back to the model and can be exfiltrated through its output. list_dir does the same job correctly with Path.resolve() plus is_relative_to, which shows the intended boundary."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-023"
+                ],
+                "precision": "medium",
+                "security-severity": "2.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.files.read-file-sibling-prefix-bypass",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "read_file workspace confinement bypassable via sibling-directory string-prefix check"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools.py"
+                },
+                "region": {
+                  "startLine": 16,
+                  "startColumn": 5,
+                  "endLine": 18,
+                  "endColumn": 47
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "26660be2695c8893b474a124179e7de8354c90f547ba2f4f4f3aa9aa8c4df53b"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 2.3,
+            "fortress/cvssSeverity": "Low",
+            "fortress/aivssVector": "AIVSS:1.0/LC:X/CP:X/AP:X/RH:X/ES:X",
+            "fortress/aivss": 2.3,
+            "fortress/aivssProvisional": true
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

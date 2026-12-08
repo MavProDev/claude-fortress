@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/ChatMessage.tsx", "line": 14, "end_line": 15, "cwe": "CWE-79", "title": "Unsanitized marked() HTML from assistant content rendered via dangerouslySetInnerHTML (XSS)"}]}

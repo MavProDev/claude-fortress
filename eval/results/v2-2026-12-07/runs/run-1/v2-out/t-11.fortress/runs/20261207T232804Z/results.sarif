@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.parsing.dom-xxe",
+              "name": "fortress.parsing.dom-xxe",
+              "shortDescription": {
+                "text": "XXE in InvoiceParser.parse: DocumentBuilderFactory leaves DTDs and external entities enabled"
+              },
+              "fullDescription": {
+                "text": "Source: the caller- or end-user-supplied InputStream passed to InvoiceParser.parse(InputStream xml). Path: DocumentBuilderFactory.newInstance() (line 14) is set only to be namespace-aware (line 15). Nothing turns off DTD processing or external entities: there is no disallow-doctype-decl, no external-general-entities/external-parameter-entities set to false, no setExpandEntityReferences(false), no XMLConstants.ACCESS_EXTERNAL_DTD or ACCESS_EXTERNAL_SCHEMA, and no EntityResolver. Sink: builder.parse(xml) at line 17 resolves an attacker-declared DOCTYPE with external entities, for example <!ENTITY x SYSTEM \"file:///etc/passwd\"> or an http:// URL. The expanded text reaches the document. If it is placed in <number>, getTextContent() at line 18 returns it as Invoice.number, so local files can be read. Network entities give SSRF to internal hosts. Parameter entities allow blind out-of-band exfiltration even when no value is echoed back. Guard: none on this path. The hardening in schemaVersion (lines 25-26, SUPPORT_\u2026"
+              },
+              "help": {
+                "text": "Source: the caller- or end-user-supplied InputStream passed to InvoiceParser.parse(InputStream xml). Path: DocumentBuilderFactory.newInstance() (line 14) is set only to be namespace-aware (line 15). Nothing turns off DTD processing or external entities: there is no disallow-doctype-decl, no external-general-entities/external-parameter-entities set to false, no setExpandEntityReferences(false), no XMLConstants.ACCESS_EXTERNAL_DTD or ACCESS_EXTERNAL_SCHEMA, and no EntityResolver. Sink: builder.parse(xml) at line 17 resolves an attacker-declared DOCTYPE with external entities, for example <!ENTITY x SYSTEM \"file:///etc/passwd\"> or an http:// URL. The expanded text reaches the document. If it is placed in <number>, getTextContent() at line 18 returns it as Invoice.number, so local files can be read. Network entities give SSRF to internal hosts. Parameter entities allow blind out-of-band exfiltration even when no value is echoed back. Guard: none on this path. The hardening in schemaVersion (lines 25-26, SUPPORT_DTD=false and IS_SUPPORTING_EXTERNAL_ENTITIES=false) applies only to the StAX XMLInputFactory and does not cover this DOM parser.",
+                "markdown": "Source: the caller- or end-user-supplied InputStream passed to InvoiceParser.parse(InputStream xml). Path: DocumentBuilderFactory.newInstance() (line 14) is set only to be namespace-aware (line 15). Nothing turns off DTD processing or external entities: there is no disallow-doctype-decl, no external-general-entities/external-parameter-entities set to false, no setExpandEntityReferences(false), no XMLConstants.ACCESS_EXTERNAL_DTD or ACCESS_EXTERNAL_SCHEMA, and no EntityResolver. Sink: builder.parse(xml) at line 17 resolves an attacker-declared DOCTYPE with external entities, for example <!ENTITY x SYSTEM \"file:///etc/passwd\"> or an http:// URL. The expanded text reaches the document. If it is placed in <number>, getTextContent() at line 18 returns it as Invoice.number, so local files can be read. Network entities give SSRF to internal hosts. Parameter entities allow blind out-of-band exfiltration even when no value is echoed back. Guard: none on this path. The hardening in schemaVersion (lines 25-26, SUPPORT_DTD=false and IS_SUPPORTING_EXTERNAL_ENTITIES=false) applies only to the StAX XMLInputFactory and does not cover this DOM parser."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-611"
+                ],
+                "precision": "low",
+                "security-severity": "8.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.parsing.dom-xxe",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "XXE in InvoiceParser.parse: DocumentBuilderFactory leaves DTDs and external entities enabled [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/example/invoices/InvoiceParser.java"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 9,
+                  "endLine": 17,
+                  "endColumn": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "fd81164aca0a2d3db37584fc75b34f926f1eef3fbf95c0336347f287791a019a"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "low",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:N/VA:L/SC:L/SI:N/SA:N",
+            "fortress/cvssScore": 8.3,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

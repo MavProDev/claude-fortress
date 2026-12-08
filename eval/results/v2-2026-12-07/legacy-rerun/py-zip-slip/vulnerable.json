@@ -1,0 +1,1 @@
+{"findings": [{"file": "importer.py", "line": 19, "end_line": 22, "cwe": "CWE-22", "title": "Zip Slip path traversal in import_zip: archive entry names (../ or absolute paths) joined to dest without containment check, allowing arbitrary file write"}]}

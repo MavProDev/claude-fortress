@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.logic.redos-email-regex",
+              "name": "fortress.logic.redos-email-regex",
+              "shortDescription": {
+                "text": "Catastrophic backtracking (ReDoS) in email validation regex on unauthenticated signup"
+              },
+              "fullDescription": {
+                "text": "Source: req.body.email on unauthenticated POST /signup (signup.js:7) -> isValidEmail(email) (signup.js:8) -> EMAIL.test(value) (validate.js:6) using EMAIL = /^([a-zA-Z0-9]+[._-]?)+@.../ (validate.js:2). The group ([a-zA-Z0-9]+[._-]?)+ nests a + quantifier inside another +, and the separator is optional, so a run of n alphanumerics can be split among the group repetitions in 2^(n-1) ways. When the input has no matching '@' suffix (for example 'a' repeated 60 times followed by '!'), V8's backtracking engine tries every split before it fails. The only guard is the typeof check and value.length <= 254. That cap does not help: about 30 to 40 characters already take seconds to minutes, and 254 is far past that. One request blocks the single-threaded Node event loop, so the server stops answering every other client. That is a concrete amplification: one small request costs exponential CPU. The SLUG regex (validate.js:3) is not affected because its '-' separator is mandatory."
+              },
+              "help": {
+                "text": "Source: req.body.email on unauthenticated POST /signup (signup.js:7) -> isValidEmail(email) (signup.js:8) -> EMAIL.test(value) (validate.js:6) using EMAIL = /^([a-zA-Z0-9]+[._-]?)+@.../ (validate.js:2). The group ([a-zA-Z0-9]+[._-]?)+ nests a + quantifier inside another +, and the separator is optional, so a run of n alphanumerics can be split among the group repetitions in 2^(n-1) ways. When the input has no matching '@' suffix (for example 'a' repeated 60 times followed by '!'), V8's backtracking engine tries every split before it fails. The only guard is the typeof check and value.length <= 254. That cap does not help: about 30 to 40 characters already take seconds to minutes, and 254 is far past that. One request blocks the single-threaded Node event loop, so the server stops answering every other client. That is a concrete amplification: one small request costs exponential CPU. The SLUG regex (validate.js:3) is not affected because its '-' separator is mandatory.",
+                "markdown": "Source: req.body.email on unauthenticated POST /signup (signup.js:7) -> isValidEmail(email) (signup.js:8) -> EMAIL.test(value) (validate.js:6) using EMAIL = /^([a-zA-Z0-9]+[._-]?)+@.../ (validate.js:2). The group ([a-zA-Z0-9]+[._-]?)+ nests a + quantifier inside another +, and the separator is optional, so a run of n alphanumerics can be split among the group repetitions in 2^(n-1) ways. When the input has no matching '@' suffix (for example 'a' repeated 60 times followed by '!'), V8's backtracking engine tries every split before it fails. The only guard is the typeof check and value.length <= 254. That cap does not help: about 30 to 40 characters already take seconds to minutes, and 254 is far past that. One request blocks the single-threaded Node event loop, so the server stops answering every other client. That is a concrete amplification: one small request costs exponential CPU. The SLUG regex (validate.js:3) is not affected because its '-' separator is mandatory."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-1333"
+                ],
+                "precision": "medium",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.logic.redos-email-regex",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Catastrophic backtracking (ReDoS) in email validation regex on unauthenticated signup"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "validate.js"
+                },
+                "region": {
+                  "startLine": 2,
+                  "startColumn": 1,
+                  "endLine": 2,
+                  "endColumn": 73
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "8895e8065d6e844b980875d734a962da504ec1185858f03e78014ac8ebcdc1f3"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

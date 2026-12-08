@@ -1,0 +1,1 @@
+{"findings": [{"file": "auth.ts", "line": 14, "end_line": 18, "cwe": "CWE-347", "title": "requireUser accepts JWTs without verifying the signature (jwt.decode), allowing forged identity and admin role"}]}

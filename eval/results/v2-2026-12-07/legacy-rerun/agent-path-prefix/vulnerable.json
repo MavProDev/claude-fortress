@@ -1,0 +1,1 @@
+{"findings": [{"file": "tools.py", "line": 16, "end_line": 20, "cwe": "CWE-22", "title": "read_file containment check uses string prefix match, allowing reads from sibling directories outside the workspace (e.g. ../workspace-secrets/...)"}]}
