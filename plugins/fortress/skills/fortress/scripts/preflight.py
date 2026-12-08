@@ -42,8 +42,8 @@ TOOLS = [
      "install": ["npm install -g @cdxgen/cdxgen --ignore-scripts --min-release-age=2", "brew install cdxgen"],
      "docs": "https://github.com/CycloneDX/cdxgen"},
 ]
-LOCKFILES = ("package-lock.json", "requirements.txt", "Pipfile.lock", "poetry.lock", "go.mod")
-SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", ".fortress"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import osv_lookup  # noqa: E402  (one lockfile matcher, so the disclosure matches what is sent)
 
 
 def _version(bin_path: str, args):
@@ -66,12 +66,7 @@ def _python_cvss():
 
 
 def lockfiles(repo: Path) -> list:
-    found = []
-    for p in sorted(repo.rglob("*")):
-        rel = p.relative_to(repo)
-        if p.is_file() and p.name in LOCKFILES and not (set(rel.parts) & SKIP_DIRS):
-            found.append(rel.as_posix())
-    return found
+    return osv_lookup.lockfile_paths(Path(repo))
 
 
 def preflight(repo: Path, offline: bool = False, which=shutil.which) -> dict:

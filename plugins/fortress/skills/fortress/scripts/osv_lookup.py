@@ -31,10 +31,12 @@ def _pypi_name(n: str) -> str:
 
 
 def _line_of(lines: list, *needles) -> int:
+    """First line containing every needle, or 0 if none does (the hit is then reported without a
+    snippet rather than pinned to a guessed line)."""
     for i, ln in enumerate(lines, 1):
         if all(n in ln for n in needles):
             return i
-    return 1
+    return 0
 
 
 def parse_package_lock(text: str) -> list:
@@ -51,7 +53,9 @@ def parse_package_lock(text: str) -> list:
         def walk(deps):
             for name, meta in (deps or {}).items():
                 if isinstance(meta, dict) and "version" in meta:
-                    out.append(("npm", name, meta["version"], _line_of(lines, f'"{name}"')))
+                    # The package's own entry is `"name": {`; a bare `"name"` may be another package's requires.
+                    out.append(("npm", name, meta["version"],
+                                _line_of(lines, f'"{name}": {{') or _line_of(lines, f'"{name}"')))
                     walk(meta.get("dependencies"))
         walk(d.get("dependencies"))
     return out
@@ -75,7 +79,8 @@ def parse_pipfile_lock(text: str) -> list:
         for name, meta in (d.get(section) or {}).items():
             v = (meta or {}).get("version", "")
             if v.startswith("=="):
-                out.append(("PyPI", _pypi_name(name), v[2:], _line_of(lines, f'"{name}"')))
+                out.append(("PyPI", _pypi_name(name), v[2:],
+                            _line_of(lines, f'"{name}": {{') or _line_of(lines, f'"{name}"')))
     return out
 
 
@@ -115,21 +120,31 @@ def parse_go_mod(text: str) -> list:
 
 PARSERS = {"package-lock.json": parse_package_lock, "Pipfile.lock": parse_pipfile_lock,
            "poetry.lock": parse_poetry_lock, "go.mod": parse_go_mod}
+REQUIREMENTS_RE = re.compile(r"^requirements.*\.txt$")
+
+
+def parser_for(name: str):
+    """The parser for a lockfile name, or None. preflight.py uses this too, so the list of files it says
+    will be sent to OSV is exactly the list this script reads."""
+    return PARSERS.get(name) or (parse_requirements if REQUIREMENTS_RE.match(name) else None)
+
+
+def lockfile_paths(repo: Path) -> list:
+    """Repo-relative paths of every lockfile collect() reads, sorted."""
+    return [p.relative_to(repo).as_posix() for p in sorted(Path(repo).rglob("*"))
+            if p.is_file() and parser_for(p.name) and not (set(p.relative_to(repo).parts) & SKIP_DIRS)]
 
 
 def collect(repo: Path) -> tuple:
     """Return (packages, problems). Each package: {ecosystem, name, version, file, line}."""
     pkgs, problems = [], []
-    for p in sorted(Path(repo).rglob("*")):
-        rel = p.relative_to(repo)
-        if not p.is_file() or set(rel.parts) & SKIP_DIRS:
-            continue
-        parser = PARSERS.get(p.name) or (parse_requirements if re.match(r"^requirements.*\.txt$", p.name) else None)
-        if not parser:
-            continue
+    for rel_s in lockfile_paths(Path(repo)):
+        p = Path(repo) / rel_s
+        rel = Path(rel_s)
+        parser = parser_for(p.name)
         try:
             found = parser(p.read_text(encoding="utf-8", errors="replace"))
-        except (ValueError, KeyError) as e:
+        except (ValueError, KeyError, AttributeError, TypeError) as e:  # malformed lockfile: report, don't abort
             problems.append({"file": rel.as_posix(), "error": str(e)[:200]})
             continue
         for eco, name, ver, line in found:

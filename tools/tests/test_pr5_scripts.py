@@ -157,6 +157,23 @@ class TestOsv(unittest.TestCase):
         self.assertEqual(fp.locate(r, hit["file"], hit["snippet"], hit["line"]), (6, 0))  # passes the A1 check
         self.assertTrue(hit["links"][0].startswith("https://osv.dev/vulnerability/GHSA-"))
 
+    def test_malformed_lockfiles_reported_not_fatal(self):
+        r = self.repo({"package-lock.json": "[]", "Pipfile.lock": '{"default": {"x": "1.0"}}',
+                       "requirements.txt": "requests==2.34.2\n"})
+        pkgs, problems = osv.collect(r)
+        self.assertEqual([p["name"] for p in pkgs], ["requests"])
+        self.assertEqual(sorted(p["file"] for p in problems), ["Pipfile.lock", "package-lock.json"])
+
+    def test_v1_lockfile_line_is_the_package_entry(self):
+        text = ('{"lockfileVersion": 1, "dependencies": {\n'
+                ' "a": {"version": "1.0.0", "requires": {\n'
+                '   "lodash": "^4.0.0"}},\n'
+                ' "lodash": {\n'
+                '   "version": "4.17.15"}}}\n')
+        found = {n: ln for _, n, _, ln in osv.parse_package_lock(text)}
+        self.assertEqual(found["lodash"], 4)
+        self.assertEqual(osv._line_of(["x"], "absent"), 0)
+
     def test_offline_sends_nothing(self):
         r = self.repo({"requirements.txt": "requests==2.34.2\n"})
         res = osv.lookup(r, offline=True, post=lambda p: self.fail("network used offline"))
@@ -175,6 +192,16 @@ class TestPreflight(unittest.TestCase):
             self.assertEqual(res["lockfiles"], ["go.mod"])
             self.assertEqual(res["network"][0]["host"], "api.osv.dev")
             self.assertEqual(pf.preflight(Path(d), offline=True, which=lambda b: None)["network"], [])
+
+    def test_disclosure_lists_every_file_osv_reads(self):
+        # Review fix: preflight once matched only `requirements.txt` while OSV reads `requirements*.txt`.
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "tools").mkdir()
+            (Path(d) / "tools" / "requirements-ci.txt").write_text("requests==2.34.2\n")
+            res = pf.preflight(Path(d), which=lambda b: None)
+            self.assertEqual(res["lockfiles"], ["tools/requirements-ci.txt"])
+            self.assertEqual(res["lockfiles"], sorted({p["file"] for p in osv.collect(Path(d))[0]}))
+            self.assertEqual(res["network"][0]["host"], "api.osv.dev")
 
     def test_present_tool_has_no_install_hint(self):
         with tempfile.TemporaryDirectory() as d:

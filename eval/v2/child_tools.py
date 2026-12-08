@@ -118,8 +118,13 @@ def parse_bundles(texts: list) -> list:
 
 def unpack(bundles: list, dest: Path) -> dict:
     report = {"files": 0, "whitespace_only": [], "errors": []}
+    seen = set()
     for f in parse_bundles([Path(b).read_text(encoding="utf-8") for b in bundles]):
         rel = safe_rel(f["path"])
+        if str(rel) in seen:  # a second copy would silently replace the first
+            report["errors"].append(f"{rel} (duplicate)")
+            continue
+        seen.add(str(rel))
         text = "\n".join(f["body"]) + ("\n" if f["eol"] else "")
         exact = hashlib.sha256(text.encode("utf-8")).hexdigest() == f["sha256"]
         if not exact:

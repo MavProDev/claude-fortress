@@ -355,6 +355,19 @@ def _get(f: dict, keys: tuple):
     return f
 
 
+def snapshot_errors(f: dict) -> list:
+    """Schema errors plus a fingerprint check, without scores or standards IDs (used by diff)."""
+    errs = schema_errors(_schema(), f)
+    if not errs:
+        loc = f["location"]
+        try:
+            if f["fingerprint"] != fpmod.fingerprint(f["rule_id"], loc["path"], loc["snippet"], loc.get("occurrence", 0)):
+                errs.append("fingerprint: does not match rule_id, path, snippet and occurrence")
+        except ValueError as e:
+            errs.append(f"location: {e}")
+    return errs
+
+
 def _brief(f: dict) -> dict:
     loc = f.get("location") or {}
     return {"id": f.get("id"), "title": f.get("title"), "path": loc.get("path"), "start_line": loc.get("start_line"),
@@ -452,8 +465,10 @@ def main(argv=None) -> int:
     if a.cmd == "diff":
         try:
             snaps = [load(a.old), load(a.new)]
+            # Schema and fingerprint only: comparing stored history must not depend on today's data pack
+            # (an ID deprecated or a STIG status changed since the run would otherwise block the diff).
             bad = [f"{name}#{i}: {e}" for name, recs in zip((a.old, a.new), snaps)
-                   for i, f in enumerate(recs, 1) for e in validate(f)]
+                   for i, f in enumerate(recs, 1) for e in snapshot_errors(f)]
         except ValueError as e:
             bad = [str(e)]
         if bad:

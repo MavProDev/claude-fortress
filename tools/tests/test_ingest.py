@@ -79,6 +79,11 @@ class TestGenericReader(unittest.TestCase):
                              ("os.system('ping ' + host)", "file"))
             self.assertEqual((c[0]["title"], c[0]["description"]), ("Something bad", "Something bad\nmore detail"))
 
+    def test_unreadable_snippet_is_skipped_and_counted(self):
+        with Repo() as r:
+            c, summ = ing.ingest(log([result(line=400)]), r)  # region past the end of the file
+            self.assertEqual((c, summ["skipped"]), ([], {"no-snippet": 1}))
+
     def test_cwe_styles(self):
         cases = [
             ({"properties": {"tags": ["security", "external/cwe/cwe-078"]}}, {}, "CWE-78"),

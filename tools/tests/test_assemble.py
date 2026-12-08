@@ -218,6 +218,21 @@ class TestBuild(RepoCase):
         self.assertEqual(f["scores"], {"cvss": None, "aivss": None})
         self.assertIn("not scored", unscored)
 
+    def test_non_rejected_without_vector_is_listed_unscored(self):
+        f, unscored = self.build(self.piece(mapping=None))
+        self.assertEqual(f["scores"], {"cvss": None, "aivss": None})
+        self.assertIn("no mapping", unscored)
+        f, unscored = self.build(self.piece(mapping=mapping(vector=None)))
+        self.assertIn("no CVSS 4.0 vector", unscored)
+        _, unscored = self.build(self.piece(verdict=verdict("rejected", "high", "Guarded."), mapping=None))
+        self.assertIsNone(unscored)  # rejected findings are never scored, by design
+
+    def test_non_string_description_is_a_line_error_not_a_crash(self):
+        bad = self.piece(candidate=cand("fortress.injection.sql", "app.py", 7, SQL, description=["a", "b"]))
+        summ = assemble.run_build(self.jsonl("p.jsonl", [bad, self.piece()]), self.root / "o.jsonl", self.root, TODAY)
+        self.assertEqual((summ["assembled"], [e["line"] for e in summ["errors"]]), (1, [1]))
+        self.assertIn("description must be a string", summ["errors"][0]["error"])
+
     def test_run_build_summary_duplicates_and_exit_code(self):
         rows = [self.piece(), self.piece(), self.piece(verdict=verdict("maybe")), "{oops",
                 self.piece(candidate=cand("fortress.injection.cmd", "app.py", 12, CMD, title="Command injection"),
@@ -259,6 +274,19 @@ def run(*args, ok=(0,)):
     if p.returncode not in ok:
         raise AssertionError(f"{args[0]} exited {p.returncode}: {p.stderr}{p.stdout}")
     return p
+
+
+class TestDiffSnapshots(RepoCase):
+    def test_diff_ignores_data_pack_drift_but_checks_fingerprints(self):
+        f, _ = assemble.build({"candidate": cand("fortress.injection.sql", "app.py", 7, SQL, title="SQL injection"),
+                               "verdict": verdict(), "mapping": mapping()}, self.root, TODAY)
+        f["id"] = "FTR-0001"
+        f["mappings"] = {"asd_stig": ["V-222387"]}  # fails today's STIG gate, as an old snapshot might
+        a = self.jsonl("a.jsonl", [f])
+        self.assertEqual(store.main(["diff", str(a), str(a)]), 0)
+        g = dict(f, fingerprint="0" * 64)
+        b = self.jsonl("b.jsonl", [g])
+        self.assertEqual(store.main(["diff", str(a), str(b)]), 1)
 
 
 class TestTwoRunsEndToEndP4(RepoCase):

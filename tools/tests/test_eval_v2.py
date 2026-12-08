@@ -102,6 +102,15 @@ class TestTargetsBundle(Tmp):
         with self.assertRaisesRegex(ValueError, "doesn't fit"):
             child_tools.unpack(self.write_parts([texts[0], texts[0]]), self.d / "o4")
 
+    def test_duplicate_path_across_parts_rejected(self):
+        e1 = pack.bundle_entry("t-01/a.py", b"x = 1\n")
+        e2 = pack.bundle_entry("t-01/a.py", b"x = 2\n")
+        parts = [f"FORTRESS-BUNDLE v1 part 1/2\n{e1}FORTRESS-BUNDLE-END part 1/2 files=1\n",
+                 f"FORTRESS-BUNDLE v1 part 2/2\n{e2}FORTRESS-BUNDLE-END part 2/2 files=1\n"]
+        rep = child_tools.unpack(self.write_parts(parts), self.d / "dup")
+        self.assertEqual(rep["errors"], ["t-01/a.py (duplicate)"])
+        self.assertEqual((self.d / "dup" / "t-01" / "a.py").read_text(), "x = 1\n")
+
     def test_dropped_line_rejected(self):
         text = pack.bundles(self.targets, 1)[0]
         lines = text.split("\n")

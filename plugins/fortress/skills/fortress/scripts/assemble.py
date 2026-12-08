@@ -115,7 +115,7 @@ def _scores(mp: dict, assigned_by: str, human_confirmed: bool, today: date):
     if not vector:
         if wants_aivss:
             raise PieceError("AIVSS needs a CVSS 4.0 vector (mapping.cvss_vector)")
-        return {"cvss": None, "aivss": None}, None
+        return {"cvss": None, "aivss": None}, "not scored: the mapping proposed no CVSS 4.0 vector"
     try:
         cv = cvss4.score(vector)
         av = None
@@ -172,8 +172,11 @@ def build(pieces, repo, today: date):
 
     mp = pieces.get("mapping")
     unscored = None
-    if verdict == "rejected" or mp is None:
+    if verdict == "rejected":
         scores, mappings, cwe = {"cvss": None, "aivss": None}, {}, cand.get("cwe")
+    elif mp is None:
+        scores, mappings, cwe = {"cvss": None, "aivss": None}, {}, cand.get("cwe")
+        unscored = "not scored: no mapping (the mapper's reply was missing or unusable)"
     else:
         mp = _obj(mp, "mapping")
         scores, unscored = _scores(mp, assigned_by, human_confirmed, today)
@@ -182,13 +185,16 @@ def build(pieces, repo, today: date):
     src = cand.get("source") or {}
     src = _obj(src, "candidate.source")
     title = _str(cand, "title", "candidate").strip().splitlines()[0][:255]
+    description = cand.get("description")
+    if description is not None and not isinstance(description, str):
+        raise PieceError("candidate.description must be a string")
     finding = {
         "schema": "fortressFinding/v1",
         "id": "FTR-0000",  # findings.py merge assigns the real ID
         "fingerprint": fpmod.fingerprint(rule_id, loc["path"], loc["snippet"], loc["occurrence"]),
         "rule_id": rule_id,
         "title": title,
-        "description": (cand.get("description") or "").strip() or title,
+        "description": (description or "").strip() or title,
         "cwe": cwe,
         "location": loc,
         "source": {"tool": src.get("tool") or "fortress-hunter", "tool_version": src.get("tool_version"),

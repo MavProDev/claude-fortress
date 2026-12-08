@@ -20,7 +20,8 @@ What is read from each result:
                                 start/end line, snippet (region.snippet.text, else read from the file)
   level / security-severity  -> kept for triage only; FORTRESS recomputes severity itself
 Skipped and counted: suppressed results (unless --include-suppressed), baselineState "absent",
-results with no physical location, and locations outside the repository.
+results with no physical location, locations outside the repository, and results whose snippet
+can't be read (no region snippet and the file is missing or shorter than the region: "no-snippet").
 
 Secret-bearing findings (CWE-798/259/321/312/522 ...) are flagged `secret_like: true`; their
 snippet may contain the secret, so downstream steps must not copy it into reports.
@@ -184,6 +185,9 @@ def ingest(log: dict, repo, include_suppressed: bool = False):
             start, end, snippet, snippet_from = _snippet(repo, path, phys.get("region") or {})
             if not isinstance(start, int):
                 skip("no-line")
+                continue
+            if not snippet:  # file missing or region outside it (e.g. stale results): no evidence to verify
+                skip("no-snippet")
                 continue
             msg = ((res.get("message") or {}).get("text") or rule.get("shortDescription", {}).get("text") or rule_ref)
             cwes = _cwes(res, rule, run)
