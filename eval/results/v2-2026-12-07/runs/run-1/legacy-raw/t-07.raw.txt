@@ -1,0 +1,1 @@
+{"findings": [{"file": "webhooks.py", "line": 26, "end_line": 27, "cwe": "CWE-208", "title": "Webhook HMAC signature compared with non-constant-time string equality"}]}

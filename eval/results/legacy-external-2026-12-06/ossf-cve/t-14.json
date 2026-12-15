@@ -1,0 +1,25 @@
+{
+ "findings": [
+  {
+   "file": "packages/strapi-plugin-users-permissions/controllers/Auth.js",
+   "line": 389,
+   "end_line": 497,
+   "cwe": "CWE-915",
+   "title": "Public registration mass-assigns request body (confirmed, blocked, resetPasswordToken), bypassing email confirmation"
+  },
+  {
+   "file": "packages/strapi-plugin-users-permissions/controllers/Auth.js",
+   "line": 266,
+   "end_line": 271,
+   "cwe": "CWE-601",
+   "title": "OAuth connect takes callback URL from query string, enabling open redirect and provider token theft"
+  },
+  {
+   "file": "packages/strapi-hook-mongoose/lib/queries.js",
+   "line": 376,
+   "end_line": 381,
+   "cwe": "CWE-200",
+   "title": "Mongoose _q search applies user regex to password fields, creating an oracle for password hashes"
+  }
+ ]
+}

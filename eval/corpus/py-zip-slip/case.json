@@ -1,0 +1,30 @@
+{
+ "id": "py-zip-slip",
+ "language": "python",
+ "kind": "web",
+ "difficulty": "hard",
+ "vulnerable": [
+  {
+   "key": "zip-member-path",
+   "file": "importer.py",
+   "anchor": "target = os.path.join(dest, info.filename)",
+   "window": 2,
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-73"
+   ],
+   "patched_anchor": "if os.path.commonpath([target, dest]) != dest:",
+   "patched_window": 2
+  }
+ ],
+ "decoys": [
+  {
+   "key": "tar-data-filter",
+   "file": "importer.py",
+   "anchor": "tf.extractall(dest, filter=\"data\")",
+   "window": 0
+  }
+ ],
+ "notes": "Manual zip extraction joins member names unchecked. tarfile's filter='data' (Python 3.12+, backported to security releases) refuses ../ and absolute members: decoy, verified."
+}

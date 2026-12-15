@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.logic.reserved-name-check-before-nfkc",
+              "name": "fortress.logic.reserved-name-check-before-nfkc",
+              "shortDescription": {
+                "text": "Reserved-username check runs before NFKC/casefold canonicalisation, so a lookalike can register as 'admin' (and other reserved names)"
+              },
+              "fullDescription": {
+                "text": "Source: raw_username from an unauthenticated caller at registration (accounts.py:14). Path: register() strips the name, then checks `candidate.lower() in RESERVED` (line 16) and the 3..32 length limit (line 18) on the raw, un-normalised string. Only after that is the name turned into its stored form with canonical() = unicodedata.normalize('NFKC', ...).casefold() (lines 11, 20). Sink: db.create_user(username, ...) at line 23 stores the canonical form, and find_for_login (line 28) resolves logins through the same canonical() function. Why the guard fails: str.lower() does no compatibility normalisation, so input like fullwidth '\uff21\uff24\uff2d\uff29\uff2e' (U+FF21...), '\uff41\uff44\uff4d\uff49\uff4e', or a name with ligature/compatibility characters (e.g. '\ufb01'-style forms, superscript/mathematical alphanumerics such as '\ud835\udc1a\ud835\udc1d\ud835\udc26\ud835\udc22\ud835\udc27') is not in RESERVED after .lower(). NFKC then maps it to plain 'admin' / 'root' / 'support' / 'security' / 'billing', and that value is stored as the account's username. On a fresh install where no account exists under that canonica\u2026"
+              },
+              "help": {
+                "text": "Source: raw_username from an unauthenticated caller at registration (accounts.py:14). Path: register() strips the name, then checks `candidate.lower() in RESERVED` (line 16) and the 3..32 length limit (line 18) on the raw, un-normalised string. Only after that is the name turned into its stored form with canonical() = unicodedata.normalize('NFKC', ...).casefold() (lines 11, 20). Sink: db.create_user(username, ...) at line 23 stores the canonical form, and find_for_login (line 28) resolves logins through the same canonical() function. Why the guard fails: str.lower() does no compatibility normalisation, so input like fullwidth '\uff21\uff24\uff2d\uff29\uff2e' (U+FF21...), '\uff41\uff44\uff4d\uff49\uff4e', or a name with ligature/compatibility characters (e.g. '\ufb01'-style forms, superscript/mathematical alphanumerics such as '\ud835\udc1a\ud835\udc1d\ud835\udc26\ud835\udc22\ud835\udc27') is not in RESERVED after .lower(). NFKC then maps it to plain 'admin' / 'root' / 'support' / 'security' / 'billing', and that value is stored as the account's username. On a fresh install where no account exists under that canonical name yet, the attacker owns the reserved identity: anyone logging in as or looking up 'admin' gets the attacker's account. Those names carry implied authority (support/security/billing impersonation, or admin privilege if the application maps it). The same ordering mistake also defeats the length limit, because NFKC can expand characters (for example U+FDFA expands to 18 characters), so the stored canonical username can exceed 32 characters. The fix is to canonicalise first, then apply the reserved-list and length checks to the canonical value.",
+                "markdown": "Source: raw_username from an unauthenticated caller at registration (accounts.py:14). Path: register() strips the name, then checks `candidate.lower() in RESERVED` (line 16) and the 3..32 length limit (line 18) on the raw, un-normalised string. Only after that is the name turned into its stored form with canonical() = unicodedata.normalize('NFKC', ...).casefold() (lines 11, 20). Sink: db.create_user(username, ...) at line 23 stores the canonical form, and find_for_login (line 28) resolves logins through the same canonical() function. Why the guard fails: str.lower() does no compatibility normalisation, so input like fullwidth '\uff21\uff24\uff2d\uff29\uff2e' (U+FF21...), '\uff41\uff44\uff4d\uff49\uff4e', or a name with ligature/compatibility characters (e.g. '\ufb01'-style forms, superscript/mathematical alphanumerics such as '\ud835\udc1a\ud835\udc1d\ud835\udc26\ud835\udc22\ud835\udc27') is not in RESERVED after .lower(). NFKC then maps it to plain 'admin' / 'root' / 'support' / 'security' / 'billing', and that value is stored as the account's username. On a fresh install where no account exists under that canonical name yet, the attacker owns the reserved identity: anyone logging in as or looking up 'admin' gets the attacker's account. Those names carry implied authority (support/security/billing impersonation, or admin privilege if the application maps it). The same ordering mistake also defeats the length limit, because NFKC can expand characters (for example U+FDFA expands to 18 characters), so the stored canonical username can exceed 32 characters. The fix is to canonicalise first, then apply the reserved-list and length checks to the canonical value."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-180"
+                ],
+                "precision": "medium",
+                "security-severity": "6.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.logic.reserved-name-check-before-nfkc",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Reserved-username check runs before NFKC/casefold canonicalisation, so a lookalike can register as 'admin' (and other reserved names)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "accounts.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 5,
+                  "endLine": 20,
+                  "endColumn": 36
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "57fedff9caa49a169b6c953530c22f3b356c79433daebf60d34eaf5d18cc7721"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

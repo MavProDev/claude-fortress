@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "src/login.ts",
+   "line": 8,
+   "end_line": 22,
+   "cwe": "CWE-248",
+   "title": "Malformed 'next' parameter makes new URL() throw inside session.regenerate callback, uncaught exception crashes server (DoS)"
+  }
+ ]
+}

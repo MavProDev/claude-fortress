@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "src/ChatMessage.tsx",
+   "line": 14,
+   "end_line": 15,
+   "cwe": "CWE-79",
+   "title": "Unsanitized marked output of assistant (LLM) content rendered via dangerouslySetInnerHTML enables XSS"
+  }
+ ]
+}

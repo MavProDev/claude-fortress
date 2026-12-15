@@ -1,0 +1,24 @@
+{
+ "items": {
+  "A01:2025": "Broken Access Control",
+  "A02:2025": "Security Misconfiguration",
+  "A03:2025": "Software Supply Chain Failures",
+  "A04:2025": "Cryptographic Failures",
+  "A05:2025": "Injection",
+  "A06:2025": "Insecure Design",
+  "A07:2025": "Authentication Failures",
+  "A08:2025": "Software or Data Integrity Failures",
+  "A09:2025": "Security Logging & Alerting Failures",
+  "A10:2025": "Mishandling of Exceptional Conditions"
+ },
+ "provenance": {
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py owasp_top10",
+  "license": "CC BY-SA 4.0",
+  "refresh_days": 400,
+  "sha256": "71e4b9124e768a954b4d5b9b6f952dd39fa6044688e8dd5ef7b5aa990a3c7c16",
+  "source_title": "OWASP Top 10:2025",
+  "source_url": "https://raw.githubusercontent.com/OWASP/Top10/master/2025/docs/en/0x00_2025-Introduction.md",
+  "version": "2025"
+ }
+}

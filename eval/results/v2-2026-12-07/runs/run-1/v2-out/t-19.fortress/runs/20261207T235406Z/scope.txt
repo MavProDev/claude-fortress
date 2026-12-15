@@ -1,0 +1,2 @@
+scope: . (repository root: /root/fortress-eval/v2/t-19)
+excluded by default: vendored and generated code, node_modules/, build output, test fixtures, .git/, .fortress/

@@ -1,0 +1,14 @@
+{
+  "name": "fortress",
+  "displayName": "FORTRESS",
+  "version": "2.0.0-alpha.1",
+  "description": "Development build of FORTRESS 2.0: AI-assisted security review with independent verification, script-computed CVSS 4.0 and AIVSS scores, standards IDs checked against a pinned data pack, a findings store across runs, and SARIF output. Compliance reports and remediation are not included yet.",
+  "author": {
+    "name": "MavProDev",
+    "url": "https://github.com/MavProDev"
+  },
+  "homepage": "https://github.com/MavProDev/claude-fortress",
+  "repository": "https://github.com/MavProDev/claude-fortress",
+  "license": "MIT",
+  "keywords": ["security", "compliance", "oscal", "sarif", "stig", "cvss", "aivss"]
+}

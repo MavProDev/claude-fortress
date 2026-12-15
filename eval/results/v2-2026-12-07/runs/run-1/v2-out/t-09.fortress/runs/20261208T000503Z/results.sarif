@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.injection.sqli-products-category",
+              "name": "fortress.injection.sqli-products-category",
+              "shortDescription": {
+                "text": "SQL injection via 'category' query parameter in GET /products"
+              },
+              "fullDescription": {
+                "text": "Source: unauthenticated GET /products?category=... (request.args.get('category') at app.py:13). Path: the value is concatenated without any change into a SQL string at app.py:19 and run with cursor.execute(query) at app.py:20 against shop.db. Guard: there isn't one for category. The 'sort' parameter is checked against the allowlist ('name','price') at lines 15-16, so ORDER BY is safe, but category is never validated, escaped or bound as a parameter. A payload such as category=x' UNION SELECT name, sql, 1 FROM sqlite_master-- breaks out of the string literal and returns any data in the database (schema, other tables) in the JSON response. Contrast: the /products/<int:pid> route correctly uses a ? placeholder."
+              },
+              "help": {
+                "text": "Source: unauthenticated GET /products?category=... (request.args.get('category') at app.py:13). Path: the value is concatenated without any change into a SQL string at app.py:19 and run with cursor.execute(query) at app.py:20 against shop.db. Guard: there isn't one for category. The 'sort' parameter is checked against the allowlist ('name','price') at lines 15-16, so ORDER BY is safe, but category is never validated, escaped or bound as a parameter. A payload such as category=x' UNION SELECT name, sql, 1 FROM sqlite_master-- breaks out of the string literal and returns any data in the database (schema, other tables) in the JSON response. Contrast: the /products/<int:pid> route correctly uses a ? placeholder.",
+                "markdown": "Source: unauthenticated GET /products?category=... (request.args.get('category') at app.py:13). Path: the value is concatenated without any change into a SQL string at app.py:19 and run with cursor.execute(query) at app.py:20 against shop.db. Guard: there isn't one for category. The 'sort' parameter is checked against the allowlist ('name','price') at lines 15-16, so ORDER BY is safe, but category is never validated, escaped or bound as a parameter. A payload such as category=x' UNION SELECT name, sql, 1 FROM sqlite_master-- breaks out of the string literal and returns any data in the database (schema, other tables) in the JSON response. Contrast: the /products/<int:pid> route correctly uses a ? placeholder."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-089"
+                ],
+                "precision": "high",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.injection.sqli-products-category",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL injection via 'category' query parameter in GET /products"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app.py"
+                },
+                "region": {
+                  "startLine": 19,
+                  "startColumn": 5,
+                  "endLine": 20,
+                  "endColumn": 26
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "bb72c3d790713518cbf18987f588a7f6330b1c4da6ee1ae136d6dda00b2408ff"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

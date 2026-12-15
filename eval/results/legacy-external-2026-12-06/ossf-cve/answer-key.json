@@ -1,0 +1,405 @@
+{
+ "bench": "ossf-cve",
+ "dataset": {
+  "url": "https://github.com/ossf-cve-benchmark/ossf-cve-benchmark",
+  "commit": "91c59fd54b2b768c0f310bb0027d2ac59cdf74d4"
+ },
+ "seed": 20261206,
+ "targets": {
+  "t-01": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/ChristoPy/serve-here.js.git",
+   "commit": "cefb51d03290b6a88dd13143ab2de31b8cf57c39",
+   "cve": "CVE-2019-5444",
+   "cwes": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36",
+    "CWE-73",
+    "CWE-99"
+   ],
+   "cwe": "CWE-22",
+   "vulnerable": "ad077637bf7a9fe0dee3262f011aed19a45ce92c",
+   "patched": "cefb51d03290b6a88dd13143ab2de31b8cf57c39",
+   "weaknesses": [
+    {
+     "file": "source/server.js",
+     "line": 26
+    }
+   ]
+  },
+  "t-02": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/strapi/strapi.git",
+   "commit": "10e39516b6abbcfd3beed22a14e66b0afab5adf6",
+   "cve": "CVE-2019-18818",
+   "cwes": [
+    "CWE-89"
+   ],
+   "cwe": "CWE-89",
+   "vulnerable": "10e39516b6abbcfd3beed22a14e66b0afab5adf6",
+   "patched": "e0424d4b880831dd643afff9c6ba475acdbae0be",
+   "weaknesses": [
+    {
+     "file": "packages/strapi-admin/controllers/Auth.js",
+     "line": 253
+    }
+   ]
+  },
+  "t-03": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/knex/knex.git",
+   "commit": "988fb243898d746a759d422762685a79eddf99ca",
+   "cve": "CVE-2019-10757",
+   "cwes": [
+    "CWE-116"
+   ],
+   "cwe": "CWE-116",
+   "vulnerable": "516b0747901c1d3efb4097bb89f2f7bce7e7ba36",
+   "patched": "988fb243898d746a759d422762685a79eddf99ca",
+   "weaknesses": [
+    {
+     "file": "lib/dialects/mssql/index.js",
+     "line": 210
+    }
+   ]
+  },
+  "t-04": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/TooTallNate/node-https-proxy-agent.git",
+   "commit": "1c24219df87524e6ed973127e81f30801d658f07",
+   "cve": "CVE-2018-3736",
+   "cwes": [
+    "CWE-770"
+   ],
+   "cwe": "CWE-770",
+   "vulnerable": "c58d365dd153104d1147967a0a6b4e1dd1698e50",
+   "patched": "1c24219df87524e6ed973127e81f30801d658f07",
+   "weaknesses": [
+    {
+     "file": "index.js",
+     "line": 207
+    }
+   ]
+  },
+  "t-05": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/Khan/simple-markdown.git",
+   "commit": "74c304d65ca77fdf5357398d893a6a498c78193f",
+   "cve": "CVE-2019-9844",
+   "cwes": [
+    "CWE-20"
+   ],
+   "cwe": "CWE-20",
+   "vulnerable": "74c304d65ca77fdf5357398d893a6a498c78193f",
+   "patched": "8ad751f8333ce136d1a0a120d78596a30eb1e1d9",
+   "weaknesses": [
+    {
+     "file": "simple-markdown.js",
+     "line": 564
+    }
+   ]
+  },
+  "t-06": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/facebookarchive/nuclide.git",
+   "commit": "65f6bbd683404be1bb569b8d1be84b5d4c74a324",
+   "cve": "CVE-2018-6333",
+   "cwes": [
+    "CWE-601"
+   ],
+   "cwe": "CWE-601",
+   "vulnerable": "ee8e058c8b90cb008f3ee151c52aec40cad1174a",
+   "patched": "65f6bbd683404be1bb569b8d1be84b5d4c74a324",
+   "weaknesses": [
+    {
+     "file": "pkg/nuclide-hhvm/lib/main.js",
+     "line": 129
+    }
+   ]
+  },
+  "t-07": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/mysticatea/eslint-utils.git",
+   "commit": "587cca2f82c245f5fc4a8b9fb2cf6b35c0d02552",
+   "cve": "CVE-2019-15657",
+   "cwes": [
+    "CWE-94"
+   ],
+   "cwe": "CWE-94",
+   "vulnerable": "587cca2f82c245f5fc4a8b9fb2cf6b35c0d02552",
+   "patched": "08158db1c98fd71cf0f32ddefbc147e2620e724c",
+   "weaknesses": [
+    {
+     "file": "src/get-static-value.js",
+     "line": 179
+    }
+   ]
+  },
+  "t-08": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/ChristoPy/serve-here.js.git",
+   "commit": "ad077637bf7a9fe0dee3262f011aed19a45ce92c",
+   "cve": "CVE-2019-5444",
+   "cwes": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-36",
+    "CWE-73",
+    "CWE-99"
+   ],
+   "cwe": "CWE-22",
+   "vulnerable": "ad077637bf7a9fe0dee3262f011aed19a45ce92c",
+   "patched": "cefb51d03290b6a88dd13143ab2de31b8cf57c39",
+   "weaknesses": [
+    {
+     "file": "source/server.js",
+     "line": 26
+    }
+   ]
+  },
+  "t-09": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/mysticatea/eslint-utils.git",
+   "commit": "08158db1c98fd71cf0f32ddefbc147e2620e724c",
+   "cve": "CVE-2019-15657",
+   "cwes": [
+    "CWE-94"
+   ],
+   "cwe": "CWE-94",
+   "vulnerable": "587cca2f82c245f5fc4a8b9fb2cf6b35c0d02552",
+   "patched": "08158db1c98fd71cf0f32ddefbc147e2620e724c",
+   "weaknesses": [
+    {
+     "file": "src/get-static-value.js",
+     "line": 179
+    }
+   ]
+  },
+  "t-10": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/facebookarchive/nuclide.git",
+   "commit": "ee8e058c8b90cb008f3ee151c52aec40cad1174a",
+   "cve": "CVE-2018-6333",
+   "cwes": [
+    "CWE-601"
+   ],
+   "cwe": "CWE-601",
+   "vulnerable": "ee8e058c8b90cb008f3ee151c52aec40cad1174a",
+   "patched": "65f6bbd683404be1bb569b8d1be84b5d4c74a324",
+   "weaknesses": [
+    {
+     "file": "pkg/nuclide-hhvm/lib/main.js",
+     "line": 129
+    }
+   ]
+  },
+  "t-11": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/peterbraden/node-opencv.git",
+   "commit": "81a4b8620188e89f7e4fc985f3c89b58d4bcc86b",
+   "cve": "CVE-2019-10061",
+   "cwes": [
+    "CWE-78",
+    "CWE-88"
+   ],
+   "cwe": "CWE-78",
+   "vulnerable": "cfc96ba0af8c13d017d9c72f2c61ec968f1c15fb",
+   "patched": "81a4b8620188e89f7e4fc985f3c89b58d4bcc86b",
+   "weaknesses": [
+    {
+     "file": "utils/find-opencv.js",
+     "line": 15
+    }
+   ]
+  },
+  "t-12": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/TooTallNate/node-https-proxy-agent.git",
+   "commit": "c58d365dd153104d1147967a0a6b4e1dd1698e50",
+   "cve": "CVE-2018-3736",
+   "cwes": [
+    "CWE-770"
+   ],
+   "cwe": "CWE-770",
+   "vulnerable": "c58d365dd153104d1147967a0a6b4e1dd1698e50",
+   "patched": "1c24219df87524e6ed973127e81f30801d658f07",
+   "weaknesses": [
+    {
+     "file": "index.js",
+     "line": 207
+    }
+   ]
+  },
+  "t-13": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/joyent/node-sshpk.git",
+   "commit": "46065d38a5e6d1bccf86d3efb2fb83c14e3f9957",
+   "cve": "CVE-2018-3737",
+   "cwes": [
+    "CWE-730",
+    "CWE-400"
+   ],
+   "cwe": "CWE-730",
+   "vulnerable": "4d01aede236ddfefa55ba9bef07308dca315603d",
+   "patched": "46065d38a5e6d1bccf86d3efb2fb83c14e3f9957",
+   "weaknesses": [
+    {
+     "file": "lib/formats/ssh.js",
+     "line": 19
+    }
+   ]
+  },
+  "t-14": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/strapi/strapi.git",
+   "commit": "e0424d4b880831dd643afff9c6ba475acdbae0be",
+   "cve": "CVE-2019-18818",
+   "cwes": [
+    "CWE-89"
+   ],
+   "cwe": "CWE-89",
+   "vulnerable": "10e39516b6abbcfd3beed22a14e66b0afab5adf6",
+   "patched": "e0424d4b880831dd643afff9c6ba475acdbae0be",
+   "weaknesses": [
+    {
+     "file": "packages/strapi-admin/controllers/Auth.js",
+     "line": 253
+    }
+   ]
+  },
+  "t-15": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/peterbraden/node-opencv.git",
+   "commit": "cfc96ba0af8c13d017d9c72f2c61ec968f1c15fb",
+   "cve": "CVE-2019-10061",
+   "cwes": [
+    "CWE-78",
+    "CWE-88"
+   ],
+   "cwe": "CWE-78",
+   "vulnerable": "cfc96ba0af8c13d017d9c72f2c61ec968f1c15fb",
+   "patched": "81a4b8620188e89f7e4fc985f3c89b58d4bcc86b",
+   "weaknesses": [
+    {
+     "file": "utils/find-opencv.js",
+     "line": 15
+    }
+   ]
+  },
+  "t-16": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/jgraph/mxgraph.git",
+   "commit": "76e8e2809b622659a9c5ffdc4f19922b7a68cfa3",
+   "cve": "CVE-2019-13127",
+   "cwes": [
+    "CWE-79",
+    "CWE-116"
+   ],
+   "cwe": "CWE-79",
+   "vulnerable": "33911ed7e055c17b74d0367f5f1f6c9ee4b4fd44",
+   "patched": "76e8e2809b622659a9c5ffdc4f19922b7a68cfa3",
+   "weaknesses": [
+    {
+     "file": "javascript/examples/grapheditor/www/js/Format.js",
+     "line": 1047
+    }
+   ]
+  },
+  "t-17": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/jgraph/mxgraph.git",
+   "commit": "33911ed7e055c17b74d0367f5f1f6c9ee4b4fd44",
+   "cve": "CVE-2019-13127",
+   "cwes": [
+    "CWE-79",
+    "CWE-116"
+   ],
+   "cwe": "CWE-79",
+   "vulnerable": "33911ed7e055c17b74d0367f5f1f6c9ee4b4fd44",
+   "patched": "76e8e2809b622659a9c5ffdc4f19922b7a68cfa3",
+   "weaknesses": [
+    {
+     "file": "javascript/examples/grapheditor/www/js/Format.js",
+     "line": 1047
+    }
+   ]
+  },
+  "t-18": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/knex/knex.git",
+   "commit": "516b0747901c1d3efb4097bb89f2f7bce7e7ba36",
+   "cve": "CVE-2019-10757",
+   "cwes": [
+    "CWE-116"
+   ],
+   "cwe": "CWE-116",
+   "vulnerable": "516b0747901c1d3efb4097bb89f2f7bce7e7ba36",
+   "patched": "988fb243898d746a759d422762685a79eddf99ca",
+   "weaknesses": [
+    {
+     "file": "lib/dialects/mssql/index.js",
+     "line": 210
+    }
+   ]
+  },
+  "t-19": {
+   "bench": "ossf-cve",
+   "variant": "vulnerable",
+   "repo": "https://github.com/joyent/node-sshpk.git",
+   "commit": "4d01aede236ddfefa55ba9bef07308dca315603d",
+   "cve": "CVE-2018-3737",
+   "cwes": [
+    "CWE-730",
+    "CWE-400"
+   ],
+   "cwe": "CWE-730",
+   "vulnerable": "4d01aede236ddfefa55ba9bef07308dca315603d",
+   "patched": "46065d38a5e6d1bccf86d3efb2fb83c14e3f9957",
+   "weaknesses": [
+    {
+     "file": "lib/formats/ssh.js",
+     "line": 19
+    }
+   ]
+  },
+  "t-20": {
+   "bench": "ossf-cve",
+   "variant": "patched",
+   "repo": "https://github.com/Khan/simple-markdown.git",
+   "commit": "8ad751f8333ce136d1a0a120d78596a30eb1e1d9",
+   "cve": "CVE-2019-9844",
+   "cwes": [
+    "CWE-20"
+   ],
+   "cwe": "CWE-20",
+   "vulnerable": "74c304d65ca77fdf5357398d893a6a498c78193f",
+   "patched": "8ad751f8333ce136d1a0a120d78596a30eb1e1d9",
+   "weaknesses": [
+    {
+     "file": "simple-markdown.js",
+     "line": 564
+    }
+   ]
+  }
+ },
+ "skipped": []
+}

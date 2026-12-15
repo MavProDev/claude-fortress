@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.ssrf.unrestricted-preview-fetch",
+              "name": "fortress.ssrf.unrestricted-preview-fetch",
+              "shortDescription": {
+                "text": "Anonymous SSRF via /preview url parameter, with no host/IP check and redirects followed"
+              },
+              "fullDescription": {
+                "text": "Source: the anonymous query parameter `url` on GET /preview (preview.py:10-11). Path: urlparse(url) is used only to check that the scheme is http or https (lines 12-14). There is no check on hostname, resolved IP, port or redirect target. Sink: requests.get(url, timeout=5) at line 15 fetches the raw user string. requests follows redirects by default (allow_redirects=True for GET), so an external URL that answers with a 302 to an internal address also reaches internal targets. Example inputs that pass the scheme check: http://169.254.169.254/latest/meta-data/iam/security-credentials/ (cloud metadata), http://127.0.0.1:<port>/admin, http://10.0.0.5/. The response status and the first 200 characters of the body go back to the caller at line 16, so this is non-blind SSRF that reads data from internal services. Guard: the only guard is the scheme allowlist, which does nothing to stop internal destinations. The route has no authentication or other middleware."
+              },
+              "help": {
+                "text": "Source: the anonymous query parameter `url` on GET /preview (preview.py:10-11). Path: urlparse(url) is used only to check that the scheme is http or https (lines 12-14). There is no check on hostname, resolved IP, port or redirect target. Sink: requests.get(url, timeout=5) at line 15 fetches the raw user string. requests follows redirects by default (allow_redirects=True for GET), so an external URL that answers with a 302 to an internal address also reaches internal targets. Example inputs that pass the scheme check: http://169.254.169.254/latest/meta-data/iam/security-credentials/ (cloud metadata), http://127.0.0.1:<port>/admin, http://10.0.0.5/. The response status and the first 200 characters of the body go back to the caller at line 16, so this is non-blind SSRF that reads data from internal services. Guard: the only guard is the scheme allowlist, which does nothing to stop internal destinations. The route has no authentication or other middleware.",
+                "markdown": "Source: the anonymous query parameter `url` on GET /preview (preview.py:10-11). Path: urlparse(url) is used only to check that the scheme is http or https (lines 12-14). There is no check on hostname, resolved IP, port or redirect target. Sink: requests.get(url, timeout=5) at line 15 fetches the raw user string. requests follows redirects by default (allow_redirects=True for GET), so an external URL that answers with a 302 to an internal address also reaches internal targets. Example inputs that pass the scheme check: http://169.254.169.254/latest/meta-data/iam/security-credentials/ (cloud metadata), http://127.0.0.1:<port>/admin, http://10.0.0.5/. The response status and the first 200 characters of the body go back to the caller at line 16, so this is non-blind SSRF that reads data from internal services. Guard: the only guard is the scheme allowlist, which does nothing to stop internal destinations. The route has no authentication or other middleware."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-918"
+                ],
+                "precision": "high",
+                "security-severity": "7.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.ssrf.unrestricted-preview-fetch",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Anonymous SSRF via /preview url parameter, with no host/IP check and redirects followed"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "preview.py"
+                },
+                "region": {
+                  "startLine": 12,
+                  "startColumn": 5,
+                  "endLine": 16,
+                  "endColumn": 66
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "0e884a91ff2b3aa21e72b30ecc5e89bdbba3fd0e8a9bce60e087eaad146c2b9a"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:H/SI:N/SA:N",
+            "fortress/cvssScore": 7.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

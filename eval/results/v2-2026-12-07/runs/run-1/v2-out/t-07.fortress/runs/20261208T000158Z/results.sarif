@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.crypto.hmac-non-constant-time-compare",
+              "name": "fortress.crypto.hmac-non-constant-time-compare",
+              "shortDescription": {
+                "text": "Webhook HMAC signature checked with a non-constant-time string comparison"
+              },
+              "fullDescription": {
+                "text": "Source: the attacker-controlled X-Signature header (webhooks.py:22) on the unauthenticated POST /webhooks/billing route. Sink: line 26 compares it to the expected HMAC-SHA256 hex digest with Python's `!=`. That comparison stops at the first byte that differs, so how long it takes leaks how many leading characters of the supplied signature are right. Guard: none. hmac.compare_digest is not used, even though the hmac module is already imported. An attacker can choose any timestamp inside the 300s window and any body, then recover the valid signature for that (timestamp, body) pair one hex character at a time by measuring response times. This lets them forge billing events such as invoice.paid without knowing WEBHOOK_SECRET."
+              },
+              "help": {
+                "text": "Source: the attacker-controlled X-Signature header (webhooks.py:22) on the unauthenticated POST /webhooks/billing route. Sink: line 26 compares it to the expected HMAC-SHA256 hex digest with Python's `!=`. That comparison stops at the first byte that differs, so how long it takes leaks how many leading characters of the supplied signature are right. Guard: none. hmac.compare_digest is not used, even though the hmac module is already imported. An attacker can choose any timestamp inside the 300s window and any body, then recover the valid signature for that (timestamp, body) pair one hex character at a time by measuring response times. This lets them forge billing events such as invoice.paid without knowing WEBHOOK_SECRET.",
+                "markdown": "Source: the attacker-controlled X-Signature header (webhooks.py:22) on the unauthenticated POST /webhooks/billing route. Sink: line 26 compares it to the expected HMAC-SHA256 hex digest with Python's `!=`. That comparison stops at the first byte that differs, so how long it takes leaks how many leading characters of the supplied signature are right. Guard: none. hmac.compare_digest is not used, even though the hmac module is already imported. An attacker can choose any timestamp inside the 300s window and any body, then recover the valid signature for that (timestamp, body) pair one hex character at a time by measuring response times. This lets them forge billing events such as invoice.paid without knowing WEBHOOK_SECRET."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-208"
+                ],
+                "precision": "medium",
+                "security-severity": "6.3"
+              }
+            },
+            {
+              "id": "fortress.logic.replay-dedupe-in-memory-per-process",
+              "name": "fortress.logic.replay-dedupe-in-memory-per-process",
+              "shortDescription": {
+                "text": "Replay protection relies on an in-memory, per-process set of body hashes"
+              },
+              "fullDescription": {
+                "text": "Source: a valid signed webhook request that someone has captured (its headers and raw body). Path: the timestamp check (line 24) accepts the request for 300 seconds. After that, the only replay guard is the module-level `SEEN = set()` (line 12), which holds MD5 hashes of request bodies (lines 28-31). Why the guard fails: SEEN lives only in the memory of one process. It is empty after every restart or redeploy, and each worker of a multi-worker WSGI deployment (gunicorn/uwsgi) has its own copy that the others never see. A captured invoice.paid or invoice.voided request can therefore be replayed unchanged, with the same timestamp and signature, to another worker or right after a restart within the 300s window. It then passes every check and reaches record_invoice_event again, so the same billing event is processed twice."
+              },
+              "help": {
+                "text": "Source: a valid signed webhook request that someone has captured (its headers and raw body). Path: the timestamp check (line 24) accepts the request for 300 seconds. After that, the only replay guard is the module-level `SEEN = set()` (line 12), which holds MD5 hashes of request bodies (lines 28-31). Why the guard fails: SEEN lives only in the memory of one process. It is empty after every restart or redeploy, and each worker of a multi-worker WSGI deployment (gunicorn/uwsgi) has its own copy that the others never see. A captured invoice.paid or invoice.voided request can therefore be replayed unchanged, with the same timestamp and signature, to another worker or right after a restart within the 300s window. It then passes every check and reaches record_invoice_event again, so the same billing event is processed twice.",
+                "markdown": "Source: a valid signed webhook request that someone has captured (its headers and raw body). Path: the timestamp check (line 24) accepts the request for 300 seconds. After that, the only replay guard is the module-level `SEEN = set()` (line 12), which holds MD5 hashes of request bodies (lines 28-31). Why the guard fails: SEEN lives only in the memory of one process. It is empty after every restart or redeploy, and each worker of a multi-worker WSGI deployment (gunicorn/uwsgi) has its own copy that the others never see. A captured invoice.paid or invoice.voided request can therefore be replayed unchanged, with the same timestamp and signature, to another worker or right after a restart within the 300s window. It then passes every check and reaches record_invoice_event again, so the same billing event is processed twice."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-294"
+                ],
+                "precision": "medium",
+                "security-severity": "6.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.crypto.hmac-non-constant-time-compare",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Webhook HMAC signature checked with a non-constant-time string comparison"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "webhooks.py"
+                },
+                "region": {
+                  "startLine": 26,
+                  "startColumn": 5,
+                  "endLine": 27,
+                  "endColumn": 19
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "a33f688a1c868fbc5cc639c9a275ca89df47d3e2d85d25d67f320c77f40e0c6d"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        },
+        {
+          "ruleId": "fortress.logic.replay-dedupe-in-memory-per-process",
+          "ruleIndex": 1,
+          "level": "note",
+          "message": {
+            "text": "Replay protection relies on an in-memory, per-process set of body hashes [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "webhooks.py"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 5,
+                  "endLine": 31,
+                  "endColumn": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "7d362a6bff317bddb14dc3f9cec64cdbc027c1bb08ed248950a7164d05556d78"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

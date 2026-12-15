@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "namesrv/src/main/java/org/apache/rocketmq/namesrv/processor/DefaultRequestProcessor.java",
+   "line": 584,
+   "end_line": 590,
+   "cwe": "CWE-73",
+   "title": "Unauthenticated NameServer UPDATE_NAMESRV_CONFIG allows overwriting configStorePath, enabling arbitrary file write"
+  }
+ ]
+}

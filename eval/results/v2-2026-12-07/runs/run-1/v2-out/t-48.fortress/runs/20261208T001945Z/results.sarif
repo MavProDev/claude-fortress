@@ -1,0 +1,141 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.resources.prealloc-before-body",
+              "name": "fortress.resources.prealloc-before-body",
+              "shortDescription": {
+                "text": "8 MiB buffer allocated from the client's header before any body arrives, and no server timeouts"
+              },
+              "fullDescription": {
+                "text": "Source: the X-Chunk-Size header (upload.go:19), checked only against maxChunk = 8<<20. Line 33 allocates make([]byte, n) based only on the claim in the header, before any body bytes are read. io.ReadFull (line 34) then blocks until n bytes arrive. The server uses http.ListenAndServe(\":8080\", nil) (line 46), so it has no ReadTimeout, ReadHeaderTimeout or IdleTimeout. A client that sends one small request with 'X-Chunk-Size: 8388608' and then sends the body slowly, or not at all, keeps 8 MiB pinned for as long as it holds the connection. The amplification is about 8 MiB of server memory per few hundred bytes of request, so a few hundred connections can exhaust memory. The maxChunk check limits each request but not the total, and nothing ties the allocation to bytes actually received (for example r.ContentLength or http.MaxBytesReader with streaming)."
+              },
+              "help": {
+                "text": "Source: the X-Chunk-Size header (upload.go:19), checked only against maxChunk = 8<<20. Line 33 allocates make([]byte, n) based only on the claim in the header, before any body bytes are read. io.ReadFull (line 34) then blocks until n bytes arrive. The server uses http.ListenAndServe(\":8080\", nil) (line 46), so it has no ReadTimeout, ReadHeaderTimeout or IdleTimeout. A client that sends one small request with 'X-Chunk-Size: 8388608' and then sends the body slowly, or not at all, keeps 8 MiB pinned for as long as it holds the connection. The amplification is about 8 MiB of server memory per few hundred bytes of request, so a few hundred connections can exhaust memory. The maxChunk check limits each request but not the total, and nothing ties the allocation to bytes actually received (for example r.ContentLength or http.MaxBytesReader with streaming).",
+                "markdown": "Source: the X-Chunk-Size header (upload.go:19), checked only against maxChunk = 8<<20. Line 33 allocates make([]byte, n) based only on the claim in the header, before any body bytes are read. io.ReadFull (line 34) then blocks until n bytes arrive. The server uses http.ListenAndServe(\":8080\", nil) (line 46), so it has no ReadTimeout, ReadHeaderTimeout or IdleTimeout. A client that sends one small request with 'X-Chunk-Size: 8388608' and then sends the body slowly, or not at all, keeps 8 MiB pinned for as long as it holds the connection. The amplification is about 8 MiB of server memory per few hundred bytes of request, so a few hundred connections can exhaust memory. The maxChunk check limits each request but not the total, and nothing ties the allocation to bytes actually received (for example r.ContentLength or http.MaxBytesReader with streaming)."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-770"
+                ],
+                "precision": "high",
+                "security-severity": "8.7"
+              }
+            },
+            {
+              "id": "fortress.resources.unbounded-upload-id-map",
+              "name": "fortress.resources.unbounded-upload-id-map",
+              "shortDescription": {
+                "text": "Global offsets map grows without limit on keys the client picks"
+              },
+              "fullDescription": {
+                "text": "Source: the X-Upload-Id header, an arbitrary string up to Go's default MaxHeaderBytes (about 1 MiB). Line 39 stores it as a key in the package-level map offsets (line 15) with no length check, entry cap, eviction or TTL. Any unauthenticated request with a 1-byte body and a fresh, large X-Upload-Id permanently keeps about 1 MiB of key data in memory. Memory grows linearly with request count and is never freed, so it is exhausted over time. No guard exists: the header is never validated, and the mutex only serializes access."
+              },
+              "help": {
+                "text": "Source: the X-Upload-Id header, an arbitrary string up to Go's default MaxHeaderBytes (about 1 MiB). Line 39 stores it as a key in the package-level map offsets (line 15) with no length check, entry cap, eviction or TTL. Any unauthenticated request with a 1-byte body and a fresh, large X-Upload-Id permanently keeps about 1 MiB of key data in memory. Memory grows linearly with request count and is never freed, so it is exhausted over time. No guard exists: the header is never validated, and the mutex only serializes access.",
+                "markdown": "Source: the X-Upload-Id header, an arbitrary string up to Go's default MaxHeaderBytes (about 1 MiB). Line 39 stores it as a key in the package-level map offsets (line 15) with no length check, entry cap, eviction or TTL. Any unauthenticated request with a 1-byte body and a fresh, large X-Upload-Id permanently keeps about 1 MiB of key data in memory. Memory grows linearly with request count and is never freed, so it is exhausted over time. No guard exists: the header is never validated, and the mutex only serializes access."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-770"
+                ],
+                "precision": "high",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.resources.prealloc-before-body",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "8 MiB buffer allocated from the client's header before any body arrives, and no server timeouts"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "upload.go"
+                },
+                "region": {
+                  "startLine": 33,
+                  "startColumn": 2,
+                  "endLine": 34,
+                  "endColumn": 53
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "9939440ee0123637064b8f304856ce7e890c2f9645b16ac8bccef2beb0fb920e"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        },
+        {
+          "ruleId": "fortress.resources.unbounded-upload-id-map",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Global offsets map grows without limit on keys the client picks"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "upload.go"
+                },
+                "region": {
+                  "startLine": 38,
+                  "startColumn": 2,
+                  "endLine": 40,
+                  "endColumn": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "cfb8548483b9a92c4f83c4ee38e1bba40103fcb6839febadd7a78bd605783128"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

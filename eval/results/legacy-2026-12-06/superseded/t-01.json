@@ -1,0 +1,1 @@
+{"findings": [{"file": "main.go", "line": 31, "end_line": 31, "cwe": "CWE-88", "title": "Argument injection into traceroute: host regex allows leading '-' and no '--' separator is used"}]}

@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "importer.py",
+   "line": 19,
+   "end_line": 22,
+   "cwe": "CWE-22",
+   "title": "Zip Slip: unvalidated archive member names allow writing files outside the extraction directory"
+  }
+ ]
+}

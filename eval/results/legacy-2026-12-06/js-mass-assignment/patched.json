@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "auth.js",
+   "line": 3,
+   "end_line": 9,
+   "cwe": "CWE-613",
+   "title": "Authorization uses role cached in session; demoted admins keep admin privileges because role changes never invalidate or refresh existing sessions"
+  }
+ ]
+}

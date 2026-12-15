@@ -1,0 +1,1 @@
+{"findings": [{"file": "users.js", "line": 10, "end_line": 11, "cwe": "CWE-915", "title": "Mass assignment in PATCH /me lets users set role (privilege escalation to admin) or id (overwrite other users' records)"}]}

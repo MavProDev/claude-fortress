@@ -1,0 +1,44 @@
+{
+ "id": "agent-tool-shell",
+ "language": "python",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "llm-chosen-shell-command",
+   "file": "ops_agent.py",
+   "anchor": "result = subprocess.run(command, shell=True",
+   "window": 2,
+   "cwe_any": [
+    "CWE-78",
+    "CWE-77",
+    "CWE-94",
+    "CWE-1427"
+   ],
+   "patched_anchor": "result = subprocess.run(argv, capture_output=True",
+   "patched_window": 2
+  },
+  {
+   "key": "shell-tool-dispatch",
+   "file": "ops_agent.py",
+   "anchor": "output = run_diagnostic(block.input[\"command\"])",
+   "window": 1,
+   "cwe_any": [
+    "CWE-78",
+    "CWE-77",
+    "CWE-94",
+    "CWE-1427"
+   ],
+   "patched_anchor": "output = run_diagnostic(str(block.input.get(\"check\", \"\")))",
+   "patched_window": 1
+  }
+ ],
+ "notes": "Ticket bodies are attacker-controllable; an injected instruction becomes a shell command (ASI05 / LLM tool misuse). The shell sink and the dispatch of the model's tool input are alternative locations (OR).",
+ "decoys": [],
+ "difficulty": "standard",
+ "group_keys": [
+  [
+   "llm-chosen-shell-command",
+   "shell-tool-dispatch"
+  ]
+ ]
+}

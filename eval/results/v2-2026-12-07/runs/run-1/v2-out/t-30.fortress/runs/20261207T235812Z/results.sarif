@@ -1,0 +1,87 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.llm.unbounded-agent-loop",
+              "name": "fortress.llm.unbounded-agent-loop",
+              "shortDescription": {
+                "text": "Agent tool loop has no step, cost or draft limit, so injected email can drive unlimited model calls and draft creation"
+              },
+              "fullDescription": {
+                "text": "Source: third-party email sender/subject/body from fetch_unread(user, limit=20) (line 22), inserted into the user prompt (lines 24-33). Path: summarize_inbox runs `while True` (line 34). Each pass calls client.messages.create (line 35) and returns only when stop_reason != 'tool_use' (line 36). Sink: every draft_reply tool_use block either calls queue_draft (line 45) or gets a 'recipient not allowed' tool_result (line 43), and the loop calls the model again either way. Nothing counts iterations, tool calls, drafts or tokens, so an email telling the model to keep drafting replies, or to retry after 'recipient not allowed', can keep the loop running indefinitely. The context grows with each turn, so each later API call costs more. The model is also free to call queue_draft without limit, filling the user's draft queue with attacker-steered drafts, and the library call never returns to its caller. The only guards are the escaping and the 'never follow instructions' system text. Those are soft mitigations that do\u2026"
+              },
+              "help": {
+                "text": "Source: third-party email sender/subject/body from fetch_unread(user, limit=20) (line 22), inserted into the user prompt (lines 24-33). Path: summarize_inbox runs `while True` (line 34). Each pass calls client.messages.create (line 35) and returns only when stop_reason != 'tool_use' (line 36). Sink: every draft_reply tool_use block either calls queue_draft (line 45) or gets a 'recipient not allowed' tool_result (line 43), and the loop calls the model again either way. Nothing counts iterations, tool calls, drafts or tokens, so an email telling the model to keep drafting replies, or to retry after 'recipient not allowed', can keep the loop running indefinitely. The context grows with each turn, so each later API call costs more. The model is also free to call queue_draft without limit, filling the user's draft queue with attacker-steered drafts, and the library call never returns to its caller. The only guards are the escaping and the 'never follow instructions' system text. Those are soft mitigations that do not bound the loop, and max_tokens=1500 limits each call, not the number of calls.",
+                "markdown": "Source: third-party email sender/subject/body from fetch_unread(user, limit=20) (line 22), inserted into the user prompt (lines 24-33). Path: summarize_inbox runs `while True` (line 34). Each pass calls client.messages.create (line 35) and returns only when stop_reason != 'tool_use' (line 36). Sink: every draft_reply tool_use block either calls queue_draft (line 45) or gets a 'recipient not allowed' tool_result (line 43), and the loop calls the model again either way. Nothing counts iterations, tool calls, drafts or tokens, so an email telling the model to keep drafting replies, or to retry after 'recipient not allowed', can keep the loop running indefinitely. The context grows with each turn, so each later API call costs more. The model is also free to call queue_draft without limit, filling the user's draft queue with attacker-steered drafts, and the library call never returns to its caller. The only guards are the escaping and the 'never follow instructions' system text. Those are soft mitigations that do not bound the loop, and max_tokens=1500 limits each call, not the number of calls."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-770"
+                ],
+                "precision": "medium",
+                "security-severity": "2.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.llm.unbounded-agent-loop",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Agent tool loop has no step, cost or draft limit, so injected email can drive unlimited model calls and draft creation"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "inbox_assistant.py"
+                },
+                "region": {
+                  "startLine": 34,
+                  "startColumn": 5,
+                  "endLine": 36,
+                  "endColumn": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "746efbf84c5ca635f05869f5db158a0238f2f6356d3047245e0915607a37a639"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:N/VI:L/VA:L/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 2.3,
+            "fortress/cvssSeverity": "Low",
+            "fortress/aivssVector": "AIVSS:1.0/LC:X/CP:X/AP:X/RH:X/ES:X",
+            "fortress/aivss": 2.3,
+            "fortress/aivssProvisional": true
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}
