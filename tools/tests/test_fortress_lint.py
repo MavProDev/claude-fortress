@@ -462,3 +462,130 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SKILL_DIR = "plugins/fortress/skills/fortress"
+MODES_SKILL = """---
+name: fortress
+description: >-
+  Audits a repository. Modes: quick, full.
+license: MIT
+---
+# FORTRESS
+
+## Modes
+
+| Mode | Use for | Procedure |
+|---|---|---|
+| `quick` | a diff | [q](references/phases/mode-quick.md) |
+| `full` | everything | [f](references/phases/mode-full.md) |
+
+## Phases
+
+| `notamode` | rows outside the Modes section are ignored |
+"""
+
+
+class TestModesP1(LintCase):
+    def files(self, skill=MODES_SKILL, modes=("quick", "full")):
+        f = base_files()
+        f[f"{SKILL_DIR}/SKILL.md"] = skill
+        for m in modes:
+            f[f"{SKILL_DIR}/references/phases/mode-{m}.md"] = f"# {m}\n"
+        return f
+
+    def test_every_mode_has_a_procedure(self):
+        r = self.run_lint(self.files())
+        self.assertEqual(r.errors, [], [str(e) for e in r.errors])
+
+    def test_missing_procedure_flagged(self):
+        f = self.files(modes=("quick",))
+        f[f"{SKILL_DIR}/SKILL.md"] = MODES_SKILL.replace("[f](references/phases/mode-full.md)", "f")
+        r = self.run_lint(f)
+        self.assertEqual(self.codes(r), {"MODES"})
+        self.assertIn("mode 'full' has no", str(r.errors[0]))
+
+    def test_unlisted_procedure_flagged(self):
+        r = self.run_lint(self.files(modes=("quick", "full", "deep")))
+        self.assertEqual(self.codes(r), {"MODES"})
+        self.assertIn("mode-deep.md isn't in", str(r.errors[0]))
+
+    def test_description_must_match_table(self):
+        skill = MODES_SKILL.replace("Modes: quick, full.", "Modes: quick, full, verify.")
+        r = self.run_lint(self.files(skill=skill))
+        self.assertEqual(self.codes(r), {"MODES"})
+
+    def test_no_modes_section_and_no_files_is_fine(self):
+        r = self.run_lint(base_files())
+        self.assertNotIn("MODES", self.codes(r))
+
+
+class TestCountsC15(LintCase):
+    def files(self, text, agents=2):
+        f = base_files()
+        f[f"{SKILL_DIR}/references/phases/overview.md"] = text
+        for n in range(agents):
+            f[f"plugins/fortress/agents/a{n}.md"] = f"---\nname: a{n}\ndescription: d\n---\nx\n"
+        f[f"{SKILL_DIR}/references/checklists/README.md"] = "# Checklists\n"
+        f[f"{SKILL_DIR}/references/checklists/web.md"] = "# Web\n"
+        f[f"{SKILL_DIR}/references/checklists/llm.md"] = "# LLM\n"
+        return f
+
+    def test_correct_counts_pass(self):
+        r = self.run_lint(self.files("FORTRESS ships two subagents and 2 checklists.\n"))
+        self.assertEqual(r.errors, [], [str(e) for e in r.errors])
+
+    def test_wrong_counts_flagged(self):
+        for text in ("FORTRESS ships four subagents.\n", "It has 3 checklists.\n",
+                     "Two read-only agents and seven hunting checklists.\n"):
+            with self.subTest(text=text):
+                self.assertEqual(self.codes(self.run_lint(self.files(text))), {"COUNTS"})
+
+    def test_modifier_word_allowed_between(self):
+        r = self.run_lint(self.files("FORTRESS ships three read-only subagents.\n"))
+        self.assertEqual(self.codes(r), {"COUNTS"})
+
+    def test_one_and_fences_and_allow_ignored(self):
+        text = ("Dispatch one agent per candidate.\n```\nfive agents\n```\n"
+                "<!-- fortress-lint: allow count -- legacy figure quoted for comparison -->\nnine agents\n")
+        r = self.run_lint(self.files(text))
+        self.assertNotIn("COUNTS", self.codes(r), [str(e) for e in r.errors])
+
+    def test_generated_views_exempt(self):
+        f = self.files("ok\n")
+        f[f"{SKILL_DIR}/references/standards/x.md"] = "Lists five modes of failure.\n"
+        self.assertNotIn("COUNTS", self.codes(self.run_lint(f)))
+
+
+class TestTimingM6(LintCase):
+    def files(self, text):
+        f = base_files()
+        f[f"{SKILL_DIR}/references/phases/overview.md"] = text
+        return f
+
+    def test_legacy_estimates_flagged(self):
+        # Shapes taken from the legacy SKILL.md (audit M6).
+        for text in ("estimated time bracket (small: 5-10 min, medium: 10-20 min)",
+                     "| Estimated time per batch | 3–5 minutes |",
+                     "| Estimated total time | `batches * 4 minutes` |",
+                     "WARN: Phase X took > 30 minutes",
+                     "A full run takes about 2 hours.",
+                     "ETA for the hunt phase: soon",
+                     "wait 90s then 2 hrs"):
+            with self.subTest(text=text):
+                self.assertEqual(self.codes(self.run_lint(self.files(text + "\n"))), {"TIMING"})
+
+    def test_ordinary_text_not_flagged(self):
+        text = ("Phase 4 runs after phase 3. Cap at 12 components. Reassess within 90 days.\n"
+                "Use the system clock (`date -u`). Takes about a third of the cost.\n")
+        r = self.run_lint(self.files(text))
+        self.assertEqual(r.errors, [], [str(e) for e in r.errors])
+
+    def test_allow_with_reason(self):
+        text = "<!-- fortress-lint: allow timing -- the scanner's own documented timeout -->\nTimeout: 120 seconds.\n"
+        self.assertNotIn("TIMING", self.codes(self.run_lint(self.files(text))))
+
+    def test_generated_views_exempt(self):
+        f = self.files("ok\n")
+        f[f"{SKILL_DIR}/references/standards/x.md"] = "Sessions end after 15 minutes of inactivity.\n"
+        self.assertNotIn("TIMING", self.codes(self.run_lint(f)))

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.files.path-traversal-document-download",
+              "name": "fortress.files.path-traversal-document-download",
+              "shortDescription": {
+                "text": "Path traversal in GET /documents lets an unauthenticated caller read any file on the server"
+              },
+              "fullDescription": {
+                "text": "Source: the unauthenticated HTTP query parameter 'name' (@RequestParam at line 17). Path: it is passed straight to BASE.resolve(name) at line 18. Sink: Files.readAllBytes(file) at line 22, which sends the file's bytes back in the response body. Guard: none. The only check is Files.exists(file) at line 19, which confirms that the file exists. Nothing normalizes the resolved path or checks file.normalize().startsWith(BASE). Two inputs escape /srv/app/documents. First, name=../../../etc/passwd: resolve() keeps the '..' segments and the OS follows them. Second, an absolute path such as name=/etc/passwd: Path.resolve returns the absolute argument unchanged and drops BASE completely. Either way the attacker can read any file the JVM process can read, such as configuration files, credentials or keys. BASE itself being normalized at line 14 does not protect the resolved result."
+              },
+              "help": {
+                "text": "Source: the unauthenticated HTTP query parameter 'name' (@RequestParam at line 17). Path: it is passed straight to BASE.resolve(name) at line 18. Sink: Files.readAllBytes(file) at line 22, which sends the file's bytes back in the response body. Guard: none. The only check is Files.exists(file) at line 19, which confirms that the file exists. Nothing normalizes the resolved path or checks file.normalize().startsWith(BASE). Two inputs escape /srv/app/documents. First, name=../../../etc/passwd: resolve() keeps the '..' segments and the OS follows them. Second, an absolute path such as name=/etc/passwd: Path.resolve returns the absolute argument unchanged and drops BASE completely. Either way the attacker can read any file the JVM process can read, such as configuration files, credentials or keys. BASE itself being normalized at line 14 does not protect the resolved result.",
+                "markdown": "Source: the unauthenticated HTTP query parameter 'name' (@RequestParam at line 17). Path: it is passed straight to BASE.resolve(name) at line 18. Sink: Files.readAllBytes(file) at line 22, which sends the file's bytes back in the response body. Guard: none. The only check is Files.exists(file) at line 19, which confirms that the file exists. Nothing normalizes the resolved path or checks file.normalize().startsWith(BASE). Two inputs escape /srv/app/documents. First, name=../../../etc/passwd: resolve() keeps the '..' segments and the OS follows them. Second, an absolute path such as name=/etc/passwd: Path.resolve returns the absolute argument unchanged and drops BASE completely. Either way the attacker can read any file the JVM process can read, such as configuration files, credentials or keys. BASE itself being normalized at line 14 does not protect the resolved result."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-022"
+                ],
+                "precision": "high",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.files.path-traversal-document-download",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Path traversal in GET /documents lets an unauthenticated caller read any file on the server"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main/java/com/example/docs/DocumentController.java"
+                },
+                "region": {
+                  "startLine": 17,
+                  "startColumn": 5,
+                  "endLine": 22,
+                  "endColumn": 60
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "781b48c15f501e7041978f9b3f81ecbb84f5750b4a7265593d5b533abe81203d"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

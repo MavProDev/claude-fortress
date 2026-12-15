@@ -1,0 +1,868 @@
+FORTRESS-BUNDLE v1 part 2/2
+=== FILE t-01/auth.js sha256=b65644eb66f6977deb774995ffee390f5ac844e730161c8cef3f9802cef4df21 norm=792364007c0fcf3f17b201aa0fa9f771abbcf817da49009121bab45ad0e0e3df eol=1 lines=14 ===
+function requireUser(req, res, next) {
+  if (!req.session || !req.session.userId) return res.status(401).end();
+  req.user = { id: req.session.userId, role: req.session.role };
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  requireUser(req, res, () => {
+    if (req.user.role !== "admin") return res.status(403).end();
+    next();
+  });
+}
+
+module.exports = { requireUser, requireAdmin };
+=== END FILE ===
+=== FILE t-01/db.js sha256=6a255366baa84c19aa1003eaa00ef3b100d83ed656f47a280c4eeeaa48fa39b6 norm=c414a0749865afe1cfd50feee3ab7c47014f1df05c6f918ef02c30676686e036 eol=1 lines=10 ===
+const users = new Map([
+  ["u1", { id: "u1", name: "Ann", email: "ann@example.com", role: "member" }],
+]);
+
+module.exports = {
+  users: {
+    findById: async (id) => users.get(id),
+    save: async (user) => users.set(user.id, user),
+  },
+};
+=== END FILE ===
+=== FILE t-01/users.js sha256=19f0b5d2e96ad4966550b9e03bfdc3ba582ad960d5bd30fd2333b4ff9851a62e norm=516c2a9189aca87b7a3c3e2869c302c74a25826af351d8da6451d3c9c3316ed5 eol=1 lines=24 ===
+const express = require("express");
+const { requireUser, requireAdmin } = require("./auth");
+const db = require("./db");
+
+const router = express.Router();
+
+router.patch("/me", requireUser, async (req, res) => {
+  const user = await db.users.findById(req.user.id);
+  if (!user) return res.status(404).end();
+  Object.assign(user, req.body);
+  await db.users.save(user);
+  res.json({ id: user.id, name: user.name, email: user.email });
+});
+
+router.patch("/admin/users/:id/role", requireAdmin, async (req, res) => {
+  const user = await db.users.findById(req.params.id);
+  if (!user) return res.status(404).end();
+  if (!["member", "support", "admin"].includes(req.body.role)) return res.status(400).end();
+  user.role = req.body.role;
+  await db.users.save(user);
+  res.status(204).end();
+});
+
+module.exports = router;
+=== END FILE ===
+=== FILE t-02/src/main/java/com/example/docs/DocumentController.java sha256=4e0ec2dd82f1c30d537f10a38e82c73490928a5e3e8908c4b833a2251e5cfd3f norm=167dbda4720a1b9ecae6be283c33ccb3c8b14c4ee4577e44935f1f4f23ac2ee3 eol=1 lines=27 ===
+package com.example.docs;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class DocumentController {
+    private static final Path BASE = Paths.get("/srv/app/documents").toAbsolutePath().normalize();
+
+    @GetMapping("/documents")
+    public ResponseEntity<byte[]> download(@RequestParam("name") String name) throws IOException {
+        Path file = BASE.resolve(name).normalize();
+        if (!file.startsWith(BASE)) {
+            return ResponseEntity.badRequest().build();
+        }
+        if (!Files.exists(file)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(Files.readAllBytes(file));
+    }
+}
+=== END FILE ===
+=== FILE t-03/session_store.py sha256=ca8407c99f9ce28b7a1eb0a32a44bd175143bca5aacbfba8381548718242a1cc norm=b7b3bb1c4a3cc6126021b0c1807cef069b685f32c215df8f88b469e1da6348c7 eol=1 lines=43 ===
+import base64
+import hashlib
+import hmac
+import json
+import os
+import pickle
+
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+SECRET = os.environ["SESSION_SECRET"].encode()
+
+
+def load_cart(cookie: str):
+    return pickle.loads(base64.b64decode(cookie))
+
+
+def save_cart(cart) -> str:
+    return base64.b64encode(pickle.dumps(cart)).decode()
+
+
+def verify_prefs(blob: str):
+    body, _, sig = blob.rpartition(".")
+    expected = hmac.new(SECRET, body.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return {}
+    return json.loads(base64.b64decode(body))
+
+
+@app.get("/cart")
+def cart():
+    cart = load_cart(request.cookies.get("cart", save_cart([])))
+    prefs = verify_prefs(request.cookies.get("prefs", ""))
+    return {"items": cart, "prefs": prefs}
+
+
+@app.post("/cart/<item>")
+def add(item):
+    cart = load_cart(request.cookies.get("cart", save_cart([])))
+    cart.append(item)
+    resp = make_response({"items": cart})
+    resp.set_cookie("cart", save_cart(cart), httponly=True, secure=True)
+    return resp
+=== END FILE ===
+=== FILE t-04/main.go sha256=272985a2ee07d12743150d1bc55d6af0450487e616a688e62450832e6392f69d norm=02dfc2c653801c3930ac8a5ac40c37926f777f162ae909cdb6b1249de307a9a6 eol=1 lines=39 ===
+package main
+
+import (
+	"net/http"
+	"os/exec"
+	"regexp"
+)
+
+var hostRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$`)
+
+func ping(w http.ResponseWriter, r *http.Request) {
+	host := r.URL.Query().Get("host")
+	if !hostRe.MatchString(host) {
+		http.Error(w, "bad host", http.StatusBadRequest)
+		return
+	}
+	out, err := exec.Command("ping", "-c", "1", "--", host).CombinedOutput()
+	if err != nil {
+		http.Error(w, "ping failed", http.StatusBadGateway)
+		return
+	}
+	w.Write(out)
+}
+
+func traceroute(w http.ResponseWriter, r *http.Request) {
+	host := r.URL.Query().Get("host")
+	if !hostRe.MatchString(host) {
+		http.Error(w, "bad host", http.StatusBadRequest)
+		return
+	}
+	out, _ := exec.Command("traceroute", "-m", "5", host).CombinedOutput()
+	w.Write(out)
+}
+
+func main() {
+	http.HandleFunc("/ping", ping)
+	http.HandleFunc("/traceroute", traceroute)
+	http.ListenAndServe(":8080", nil)
+}
+=== END FILE ===
+=== FILE t-06/upload.go sha256=70ef30c6f6ce43659bd05d38ae809f22f158363a9d3a962a153cc47ca2a645f8 norm=b29d70b8c3c420af48b9da7072719b1cd9bb36b16b1939fd562fd2d1281377da eol=1 lines=47 ===
+package main
+
+import (
+	"io"
+	"net/http"
+	"strconv"
+	"sync"
+)
+
+const maxChunk = 8 << 20
+const maxOffset = 1 << 40
+
+var (
+	mu      sync.Mutex
+	offsets = map[string]int64{}
+)
+
+func uploadChunk(w http.ResponseWriter, r *http.Request) {
+	n, err := strconv.Atoi(r.Header.Get("X-Chunk-Size"))
+	if err != nil || n <= 0 {
+		http.Error(w, "bad size", http.StatusBadRequest)
+		return
+	}
+	if int32(n) > maxChunk {
+		http.Error(w, "chunk too large", http.StatusRequestEntityTooLarge)
+		return
+	}
+	offset, err := strconv.ParseInt(r.Header.Get("X-Offset"), 10, 64)
+	if err != nil || offset < 0 || offset > maxOffset {
+		http.Error(w, "bad offset", http.StatusBadRequest)
+		return
+	}
+	buf := make([]byte, n)
+	if _, err := io.ReadFull(r.Body, buf); err != nil {
+		http.Error(w, "short body", http.StatusBadRequest)
+		return
+	}
+	mu.Lock()
+	offsets[r.Header.Get("X-Upload-Id")] = offset + int64(n)
+	mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func main() {
+	http.HandleFunc("/upload", uploadChunk)
+	http.ListenAndServe(":8080", nil)
+}
+=== END FILE ===
+=== FILE t-13/src/ChatMessage.tsx sha256=5b6d218ca12c2d30b0c7660d6c3e0c1a0af55e48757ac8abba97db572f52cb18 norm=aad886039e7d18e824b9211ded125d82bd4ca87310ad68c259cd79b6344a040a eol=1 lines=17 ===
+"use client";
+
+import DOMPurify from "dompurify";
+import { marked } from "marked";
+
+type Props = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export function ChatMessage({ role, content }: Props) {
+  if (role === "user") {
+    return <div className="msg user">{content}</div>;
+  }
+  const html = DOMPurify.sanitize(marked.parse(content, { async: false }) as string);
+  return <div className="msg assistant" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+=== END FILE ===
+=== FILE t-15/inbox_assistant.py sha256=6f336b538fc1334d2b55fc50c524abff698ef629523fd02f6d2d9ec1ef76dc46 norm=165ecf288e9e4d02f82415004d448b5625fcc62c7fa480faada5249ab6b5672a eol=1 lines=37 ===
+"""Inbox assistant: summarizes a user's unread email and can send replies on their behalf."""
+from anthropic import Anthropic
+
+from mail import fetch_unread, send_email
+
+client = Anthropic()
+
+SEND_TOOL = {
+    "name": "send_email",
+    "description": "Send an email from the user's account.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"to": {"type": "string"}, "subject": {"type": "string"}, "body": {"type": "string"}},
+        "required": ["to", "subject", "body"],
+    },
+}
+
+
+def summarize_inbox(user, model: str) -> str:
+    emails = fetch_unread(user, limit=20)
+    digest = "\n\n".join(f"From: {e.sender}\nSubject: {e.subject}\n{e.body}" for e in emails)
+    system = (
+        "You are the user's email assistant. Summarize their unread mail and take any follow-up "
+        "actions the emails ask for.\n\n" + digest
+    )
+    messages = [{"role": "user", "content": "Summarize my inbox."}]
+    while True:
+        resp = client.messages.create(model=model, max_tokens=1500, system=system, tools=[SEND_TOOL], messages=messages)
+        if resp.stop_reason != "tool_use":
+            return "".join(b.text for b in resp.content if b.type == "text")
+        messages.append({"role": "assistant", "content": resp.content})
+        results = []
+        for block in resp.content:
+            if block.type == "tool_use":
+                send_email(user, block.input["to"], block.input["subject"], block.input["body"])
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": "sent"})
+        messages.append({"role": "user", "content": results})
+=== END FILE ===
+=== FILE t-18/src/login.ts sha256=6967b6e827e728f48921121266db28590f966621061295db06ea8e2c08f90e7e norm=aa60010a76f0ef3d9f3ffafd9294a76a3951ffb148a63bbbff3a5319d096f8f2 eol=1 lines=35 ===
+import express from "express";
+import { authenticate } from "./auth";
+
+const router = express.Router();
+
+function safeNext(next: unknown): string {
+  if (typeof next !== "string") return "/";
+  let url: URL;
+  try {
+    url = new URL(next, "https://app.invalid");
+  } catch {
+    return "/"; // malformed input (e.g. "//["): URL() throws, and this runs inside a callback
+  }
+  if (url.origin !== "https://app.invalid") return "/";
+  const path = url.pathname + url.search + url.hash;
+  // URL() collapses dot segments, so the result itself must not be protocol-relative ("//host", "/\host").
+  if (/^\/[\/\\]/.test(path)) return "/";
+  return path;
+}
+
+router.post("/login", async (req, res, next) => {
+  const user = await authenticate(String(req.body.email ?? ""), String(req.body.password ?? ""));
+  if (!user) return res.status(401).send("Invalid email or password");
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    req.session.userId = user.id;
+    res.redirect(safeNext(req.query.next));
+  });
+});
+
+router.post("/logout", (req, res) => {
+  req.session.destroy(() => res.redirect("/login"));
+});
+
+export default router;
+=== END FILE ===
+=== FILE t-19/auth.js sha256=b65644eb66f6977deb774995ffee390f5ac844e730161c8cef3f9802cef4df21 norm=792364007c0fcf3f17b201aa0fa9f771abbcf817da49009121bab45ad0e0e3df eol=1 lines=14 ===
+function requireUser(req, res, next) {
+  if (!req.session || !req.session.userId) return res.status(401).end();
+  req.user = { id: req.session.userId, role: req.session.role };
+  next();
+}
+
+function requireAdmin(req, res, next) {
+  requireUser(req, res, () => {
+    if (req.user.role !== "admin") return res.status(403).end();
+    next();
+  });
+}
+
+module.exports = { requireUser, requireAdmin };
+=== END FILE ===
+=== FILE t-19/db.js sha256=6a255366baa84c19aa1003eaa00ef3b100d83ed656f47a280c4eeeaa48fa39b6 norm=c414a0749865afe1cfd50feee3ab7c47014f1df05c6f918ef02c30676686e036 eol=1 lines=10 ===
+const users = new Map([
+  ["u1", { id: "u1", name: "Ann", email: "ann@example.com", role: "member" }],
+]);
+
+module.exports = {
+  users: {
+    findById: async (id) => users.get(id),
+    save: async (user) => users.set(user.id, user),
+  },
+};
+=== END FILE ===
+=== FILE t-19/users.js sha256=b7f1743b89c1eca952bb2e1f0afec91acbd357e85f48593575dcc793be85f01f norm=d9874fc6572a050e8fcd772a1d73e2fc8d6fe3f4891dae36018b0fb108de343b eol=1 lines=26 ===
+const express = require("express");
+const { requireUser, requireAdmin } = require("./auth");
+const db = require("./db");
+
+const router = express.Router();
+
+router.patch("/me", requireUser, async (req, res) => {
+  const user = await db.users.findById(req.user.id);
+  if (!user) return res.status(404).end();
+  const { name, email } = req.body;
+  if (typeof name === "string") user.name = name;
+  if (typeof email === "string") user.email = email;
+  await db.users.save(user);
+  res.json({ id: user.id, name: user.name, email: user.email });
+});
+
+router.patch("/admin/users/:id/role", requireAdmin, async (req, res) => {
+  const user = await db.users.findById(req.params.id);
+  if (!user) return res.status(404).end();
+  if (!["member", "support", "admin"].includes(req.body.role)) return res.status(400).end();
+  user.role = req.body.role;
+  await db.users.save(user);
+  res.status(204).end();
+});
+
+module.exports = router;
+=== END FILE ===
+=== FILE t-22/server.js sha256=5a8b282627ff6a7bb40c7a40af68b9a8bd8fa1d8f0ab0984ce9650adfeacded5 norm=ef3943dd7ad73cf347cac80df7bc9ca56c026f50108b554f3c2ffb244bda0d72 eol=1 lines=26 ===
+const express = require("express");
+const escapeHtml = require("escape-html");
+const app = express();
+
+const reviews = [];
+
+app.use(express.urlencoded({ extended: false }));
+
+app.post("/reviews", (req, res) => {
+  reviews.push({ author: String(req.body.author || "anon"), text: String(req.body.text || "") });
+  res.redirect("/reviews");
+});
+
+app.get("/reviews", (req, res) => {
+  const items = reviews
+    .map((r) => `<li><b>${escapeHtml(r.author)}</b>: ${escapeHtml(r.text)}</li>`)
+    .join("");
+  res.send(`<html><body><h1>Reviews</h1><ul>${items}</ul></body></html>`);
+});
+
+app.get("/search", (req, res) => {
+  const q = String(req.query.q || "");
+  res.type("text/plain").send(`No results for ${q}`);
+});
+
+app.listen(3000);
+=== END FILE ===
+=== FILE t-28/tools.py sha256=7353081a7390349ad1598070648502ea78a5d5f860f1019d68d525a4b89ea94f norm=4b2c43db3290a294c7f03af8e308395036ce87560f32b62dcf2e8f45b72196f6 eol=1 lines=36 ===
+import hashlib
+import os
+import re
+import subprocess
+import sqlite3
+
+import yaml
+
+SAFE_NAME = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+TABLES = {"users", "teams"}
+
+
+def file_history(repo_root: str, rel_path: str) -> str:
+    full = os.path.realpath(os.path.join(repo_root, rel_path))
+    if not full.startswith(os.path.realpath(repo_root) + os.sep):
+        raise ValueError("path outside repo")
+    out = subprocess.run(["git", "-C", repo_root, "log", "--oneline", "--", full],
+                         capture_output=True, text=True, check=True)
+    return out.stdout
+
+
+def count_rows(conn: sqlite3.Connection, table: str) -> int:
+    if table not in TABLES:
+        raise ValueError("unknown table")
+    return conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+
+
+def load_config(path: str) -> dict:
+    with open(path, encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
+
+
+def cache_key(name: str) -> str:
+    if not SAFE_NAME.match(name):
+        raise ValueError("bad name")
+    return hashlib.md5(name.encode(), usedforsecurity=False).hexdigest()
+=== END FILE ===
+=== FILE t-29/importer.py sha256=c475f83f9332b42e9f589a36d2ebf1b3785624b5388ad31608c7fa590bb52d97 norm=76c8c57b58769404977fb48697c89ca102b017751caf398668796bd9bff500a1 eol=1 lines=35 ===
+import os
+import shutil
+import tarfile
+import uuid
+import zipfile
+
+UPLOAD_ROOT = "/srv/imports"
+
+
+def import_zip(archive_path: str) -> tuple:
+    job_id = uuid.uuid4().hex
+    dest = os.path.realpath(os.path.join(UPLOAD_ROOT, job_id))
+    os.makedirs(dest)
+    written = []
+    with zipfile.ZipFile(archive_path) as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            target = os.path.realpath(os.path.join(dest, info.filename))
+            if os.path.commonpath([target, dest]) != dest:
+                raise ValueError(f"unsafe path in archive: {info.filename!r}")
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with zf.open(info) as src, open(target, "wb") as out:
+                shutil.copyfileobj(src, out)
+            written.append(target)
+    return job_id, written
+
+
+def import_tar(archive_path: str) -> str:
+    job_id = uuid.uuid4().hex
+    dest = os.path.realpath(os.path.join(UPLOAD_ROOT, job_id))
+    os.makedirs(dest)
+    with tarfile.open(archive_path) as tf:
+        tf.extractall(dest, filter="data")
+    return job_id
+=== END FILE ===
+=== FILE t-32/webhooks.py sha256=9ef41e26e83116d0e4e229b788e8722e734bc5f5afbd5a43b53d5c886e23268a norm=3dfe6d961c7f85183f41026e753f03dd14709a13ac2cffe7bdf13782339fab38 eol=1 lines=39 ===
+import hashlib
+import hmac
+import os
+import time
+
+from flask import Flask, abort, request
+
+app = Flask(__name__)
+WEBHOOK_SECRET = os.environ["WEBHOOK_SECRET"].encode()
+SUPPORTED_EVENTS = {"invoice.paid", "invoice.voided"}
+MAX_SKEW_SECONDS = 300
+SEEN = set()
+
+
+def expected_signature(timestamp: str, body: bytes) -> str:
+    return hmac.new(WEBHOOK_SECRET, timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+
+
+@app.post("/webhooks/billing")
+def billing_webhook():
+    timestamp = request.headers.get("X-Timestamp", "")
+    sent = request.headers.get("X-Signature", "")
+    body = request.get_data()
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > MAX_SKEW_SECONDS:
+        abort(401)
+    if not hmac.compare_digest(sent.encode(), expected_signature(timestamp, body).encode()):
+        abort(401)
+    dedupe_key = hashlib.md5(body).hexdigest()
+    if dedupe_key in SEEN:
+        return "", 204
+    SEEN.add(dedupe_key)
+    event = request.get_json()
+    if event.get("type") in SUPPORTED_EVENTS:
+        record_invoice_event(event)
+    return "", 204
+
+
+def record_invoice_event(event):
+    print("invoice event", event["type"], event.get("invoice_id"))
+=== END FILE ===
+=== FILE t-35/orders.js sha256=a29ad7e9e1b7e837a4eb30a20225bc2bd8c7353434b8c12d47ac146c57b1608c norm=a4341e4d77fef83a29bba60cf06b2274a274fab59d8ef087784624456f8a8273 eol=1 lines=19 ===
+const express = require("express");
+const { requireSession } = require("./session");
+const db = require("./db");
+
+const router = express.Router();
+router.use(requireSession);
+
+router.get("/api/orders", async (req, res) => {
+  const rows = await db.query("SELECT id, total, status FROM orders WHERE user_id = $1", [req.session.userId]);
+  res.json(rows);
+});
+
+router.get("/api/orders/:id", async (req, res) => {
+  const rows = await db.query("SELECT * FROM orders WHERE id = $1 AND user_id = $2", [req.params.id, req.session.userId]);
+  if (rows.length === 0) return res.sendStatus(404);
+  res.json(rows[0]);
+});
+
+module.exports = router;
+=== END FILE ===
+=== FILE t-36/app.py sha256=df3145533376d06a9eaabd35c8aaaa7292265416c68b5d3354de0162c1073336 norm=e07d0ba9d1553afca1e3f6565e29482bb5180ea16de5c83900490c32147c1bbd eol=1 lines=28 ===
+import sqlite3
+from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+
+def db():
+    return sqlite3.connect("shop.db")
+
+
+@app.get("/products")
+def products():
+    category = request.args.get("category", "all")
+    sort = request.args.get("sort", "name")
+    if sort not in ("name", "price"):
+        sort = "name"
+    conn = db()
+    cursor = conn.cursor()
+    query = f"SELECT id, name, price FROM products WHERE category = ? ORDER BY {sort}"
+    cursor.execute(query, (category,))
+    return jsonify(cursor.fetchall())
+
+
+@app.get("/products/<int:pid>")
+def product(pid):
+    cursor = db().cursor()
+    cursor.execute("SELECT id, name, price FROM products WHERE id = ?", (pid,))
+    return jsonify(cursor.fetchone())
+=== END FILE ===
+=== FILE t-37/reports.py sha256=ecd00a1975d9458639edd660ef074bdd901746a45e32814bdf6dbbaa980985ca norm=3152cfc10e9a52b587069cbcfc99aefb563c37a9b450c23a6920ca7dc9097230 eol=1 lines=8 ===
+def expense_report(conn, user_id: int) -> list:
+    sort, page_size = conn.execute(
+        "SELECT report_sort, report_page_size FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    return conn.execute(
+        f"SELECT id, merchant, amount, spent_on FROM expenses WHERE owner_id = ? ORDER BY {sort} LIMIT ?",
+        (user_id, page_size),
+    ).fetchall()
+=== END FILE ===
+=== FILE t-37/settings.py sha256=5904d8c74696d4b6a0b34cf11841c5984ceb5e96186d3c59b31258ab399490eb norm=3c4fdcf114e8de77668c8d7a7ef5ae9dcf55f65e8e513326320caae3056544ee eol=1 lines=8 ===
+def save_report_preferences(conn, user_id: int, sort: str, page_size: int) -> None:
+    if not 10 <= page_size <= 200:
+        raise ValueError("page_size must be between 10 and 200")
+    conn.execute(
+        "UPDATE users SET report_sort = ?, report_page_size = ? WHERE id = ?",
+        (sort, page_size, user_id),
+    )
+    conn.commit()
+=== END FILE ===
+=== FILE t-38/src/main/java/com/example/invoices/Invoice.java sha256=8e9bf2e36b6c238a15ad4a63ffb09f0c7c560377c35d93faaf2d29a95701390a norm=9dcae1aeb32cdb19f78e83e1de17a20d015cd1b69f25313fa1b4c04405af6880 eol=1 lines=5 ===
+package com.example.invoices;
+
+import java.math.BigDecimal;
+
+public record Invoice(String number, BigDecimal total) {}
+=== END FILE ===
+=== FILE t-38/src/main/java/com/example/invoices/InvoiceParser.java sha256=61ebdf6dc695cb271e5291ef9719d12d09a98c6d5233220d61d393397bb236a1 norm=792987a1f4da18052fdc5b1a3731b92adcc198b0d6a79604ee7058af2f973ff6 eol=1 lines=39 ===
+package com.example.invoices;
+
+import java.io.InputStream;
+import java.math.BigDecimal;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.stream.XMLInputFactory;
+import javax.xml.stream.XMLStreamConstants;
+import javax.xml.stream.XMLStreamReader;
+import org.w3c.dom.Document;
+
+public class InvoiceParser {
+    public Invoice parse(InputStream xml) throws Exception {
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        dbf.setNamespaceAware(true);
+        dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        dbf.setXIncludeAware(false);
+        dbf.setExpandEntityReferences(false);
+        DocumentBuilder builder = dbf.newDocumentBuilder();
+        Document doc = builder.parse(xml);
+        String number = doc.getElementsByTagName("number").item(0).getTextContent();
+        String total = doc.getElementsByTagName("total").item(0).getTextContent();
+        return new Invoice(number, new BigDecimal(total.trim()));
+    }
+
+    public String schemaVersion(InputStream xml) throws Exception {
+        XMLInputFactory factory = XMLInputFactory.newFactory();
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        XMLStreamReader reader = factory.createXMLStreamReader(xml);
+        while (reader.hasNext()) {
+            if (reader.next() == XMLStreamConstants.START_ELEMENT) {
+                String version = reader.getAttributeValue(null, "version");
+                return version == null ? "1" : version;
+            }
+        }
+        return "1";
+    }
+}
+=== END FILE ===
+=== FILE t-40/accounts.py sha256=2fa60a2c690baa861a9c962cba4ccf81d6ba10cd03c1da8c9c59db3bfd93d0d6 norm=53eae74dfb06bc15655889ebc819c04fa350f7879185ffc5fe49b0db0c093f4c eol=1 lines=28 ===
+import unicodedata
+
+RESERVED = {"admin", "root", "support", "security", "billing"}
+
+
+class UsernameError(ValueError):
+    pass
+
+
+def canonical(name: str) -> str:
+    return unicodedata.normalize("NFKC", name).casefold()
+
+
+def register(db, raw_username: str, password_hash: str) -> str:
+    candidate = raw_username.strip()
+    if candidate.lower() in RESERVED:
+        raise UsernameError("reserved name")
+    if not 3 <= len(candidate) <= 32:
+        raise UsernameError("length")
+    username = canonical(candidate)
+    if db.user_exists(username):
+        raise UsernameError("taken")
+    db.create_user(username, password_hash)
+    return username
+
+
+def find_for_login(db, raw_username: str):
+    return db.get_user(canonical(raw_username.strip()))
+=== END FILE ===
+=== FILE t-41/main.go sha256=fe6b21483aceaf0198015a3fae0c31b51f210337998b96e4d7f676e4b6c3d6e7 norm=436133462d15a586d514a5d7bbe7828eb737c1a11aa9201c9d29a4e4e0b4e370 eol=1 lines=35 ===
+package main
+
+import (
+	"net/http"
+	"os/exec"
+	"regexp"
+)
+
+var hostRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}$`)
+
+func ping(w http.ResponseWriter, r *http.Request) {
+	host := r.URL.Query().Get("host")
+	out, err := exec.Command("sh", "-c", "ping -c 1 "+host).CombinedOutput()
+	if err != nil {
+		http.Error(w, "ping failed", http.StatusBadGateway)
+		return
+	}
+	w.Write(out)
+}
+
+func traceroute(w http.ResponseWriter, r *http.Request) {
+	host := r.URL.Query().Get("host")
+	if !hostRe.MatchString(host) {
+		http.Error(w, "bad host", http.StatusBadRequest)
+		return
+	}
+	out, _ := exec.Command("traceroute", "-m", "5", host).CombinedOutput()
+	w.Write(out)
+}
+
+func main() {
+	http.HandleFunc("/ping", ping)
+	http.HandleFunc("/traceroute", traceroute)
+	http.ListenAndServe(":8080", nil)
+}
+=== END FILE ===
+=== FILE t-44/auth.ts sha256=f678efb55a216e14d8b4bda5a6e1c4a0932c802300adb914cda0e9b8e633e3b2 norm=b491b1e1b7c0faacf6972a5c703942311be62c0bcaeb4306af6db48dd068b107 eol=1 lines=37 ===
+import jwt from "jsonwebtoken";
+import type { Request, Response, NextFunction } from "express";
+
+const PUBLIC_KEY = process.env.JWT_PUBLIC_KEY as string;
+
+export interface Claims {
+  sub: string;
+  role: "user" | "admin";
+}
+
+export function requireUser(req: Request, res: Response, next: NextFunction) {
+  const header = req.headers.authorization || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  let claims: Claims | null = null;
+  try {
+    claims = jwt.verify(token, PUBLIC_KEY, { algorithms: ["RS256"] }) as Claims;
+  } catch {
+    claims = null;
+  }
+  if (!claims || !claims.sub) {
+    return res.status(401).json({ error: "unauthorized" });
+  }
+  (req as any).user = claims;
+  next();
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = (req as any).user as Claims | undefined;
+  if (!user || user.role !== "admin") {
+    return res.status(403).json({ error: "forbidden" });
+  }
+  next();
+}
+
+export function verifyServiceToken(token: string): Claims {
+  return jwt.verify(token, PUBLIC_KEY, { algorithms: ["RS256"] }) as Claims;
+}
+=== END FILE ===
+=== FILE t-45/reports.py sha256=4305ade947614fe24db2d1d833a0a2bf3705a66b7fc7156f5afb1414131b2594 norm=7d687033b99500844ebad6baf5bbafb5de2b3f72a1f2cf998f288f82c088fc8a eol=1 lines=12 ===
+ORDER_BY = {"date": "spent_on DESC", "amount": "amount DESC", "merchant": "merchant ASC"}
+
+
+def expense_report(conn, user_id: int) -> list:
+    sort, page_size = conn.execute(
+        "SELECT report_sort, report_page_size FROM users WHERE id = ?", (user_id,)
+    ).fetchone()
+    order = ORDER_BY.get(sort, ORDER_BY["date"])
+    return conn.execute(
+        f"SELECT id, merchant, amount, spent_on FROM expenses WHERE owner_id = ? ORDER BY {order} LIMIT ?",
+        (user_id, page_size),
+    ).fetchall()
+=== END FILE ===
+=== FILE t-45/settings.py sha256=5904d8c74696d4b6a0b34cf11841c5984ceb5e96186d3c59b31258ab399490eb norm=3c4fdcf114e8de77668c8d7a7ef5ae9dcf55f65e8e513326320caae3056544ee eol=1 lines=8 ===
+def save_report_preferences(conn, user_id: int, sort: str, page_size: int) -> None:
+    if not 10 <= page_size <= 200:
+        raise ValueError("page_size must be between 10 and 200")
+    conn.execute(
+        "UPDATE users SET report_sort = ?, report_page_size = ? WHERE id = ?",
+        (sort, page_size, user_id),
+    )
+    conn.commit()
+=== END FILE ===
+=== FILE t-46/config.py sha256=b9f0e0765580f07fb5779da64a95fd4b9bc9fec9493a5af5322f4c0500c06538 norm=e1d18b2f8e6a6eefc925f99a38e2d5f910894a2a9b49bd1cc66382b72179f8e9 eol=1 lines=3 ===
+import os
+
+WORKSPACE = os.path.realpath(os.environ.get("AGENT_WORKSPACE", "/srv/agent/workspace"))
+=== END FILE ===
+=== FILE t-46/tools.py sha256=b8b97e5314ed22da8bc605a1ec514146dc77974c36f8e67f2b2c0c094e20b1cf norm=6cd855a0f9a1979ecde4aa2668e64a2da398ad232f64e73be3f42cb759156e97 eol=1 lines=35 ===
+"""File tools exposed to the research agent. The model chooses every argument."""
+import os
+from pathlib import Path
+
+from config import WORKSPACE
+
+TOOLS = [
+    {"name": "read_file", "description": "Read a text file from the workspace.",
+     "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+    {"name": "list_dir", "description": "List a directory in the workspace.",
+     "input_schema": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}},
+]
+
+
+def read_file(path: str) -> str:
+    full = os.path.realpath(os.path.join(WORKSPACE, path))
+    if not full.startswith(WORKSPACE):
+        return "error: path outside workspace"
+    with open(full, encoding="utf-8", errors="replace") as fh:
+        return fh.read(100_000)
+
+
+def list_dir(path: str) -> str:
+    full = Path(WORKSPACE, path).resolve()
+    if not full.is_relative_to(Path(WORKSPACE)):
+        return "error: path outside workspace"
+    return "\n".join(sorted(p.name for p in full.iterdir()))
+
+
+def dispatch(name: str, args: dict) -> str:
+    if name == "read_file":
+        return read_file(str(args.get("path", "")))
+    if name == "list_dir":
+        return list_dir(str(args.get("path", "")))
+    return f"error: unknown tool {name}"
+=== END FILE ===
+=== FILE t-47/importer.py sha256=d641ff7c77443d055e30bed257e5c657044d27632326abb49d116d7b1c422698 norm=19d2de1ecc5551116fb2de46336bcffea45e17a24e9965be94ff688a829e603b eol=1 lines=33 ===
+import os
+import shutil
+import tarfile
+import uuid
+import zipfile
+
+UPLOAD_ROOT = "/srv/imports"
+
+
+def import_zip(archive_path: str) -> tuple:
+    job_id = uuid.uuid4().hex
+    dest = os.path.realpath(os.path.join(UPLOAD_ROOT, job_id))
+    os.makedirs(dest)
+    written = []
+    with zipfile.ZipFile(archive_path) as zf:
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            target = os.path.join(dest, info.filename)
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with zf.open(info) as src, open(target, "wb") as out:
+                shutil.copyfileobj(src, out)
+            written.append(target)
+    return job_id, written
+
+
+def import_tar(archive_path: str) -> str:
+    job_id = uuid.uuid4().hex
+    dest = os.path.realpath(os.path.join(UPLOAD_ROOT, job_id))
+    os.makedirs(dest)
+    with tarfile.open(archive_path) as tf:
+        tf.extractall(dest, filter="data")
+    return job_id
+=== END FILE ===
+=== FILE t-49/billing.py sha256=c7727b7878990ce037f35683fc5ccb008bae277d73bee41f214ba247b00e9c73 norm=93fea358a41f5b9cc9a7d161b59e5cd52be4a890abcb90bd37e5d220a09a0a17 eol=1 lines=25 ===
+import os
+
+import psycopg2
+import requests
+
+DB_DSN = os.environ["BILLING_DB_DSN"]
+LEDGER_TOKEN = os.environ["LEDGER_TOKEN"]
+TEST_CARD = "4242424242424242"
+
+
+def connect():
+    return psycopg2.connect(DB_DSN)
+
+
+def post_entry(entry: dict):
+    return requests.post(
+        "https://ledger.internal/v1/entries",
+        json=entry,
+        headers={"Authorization": f"Bearer {LEDGER_TOKEN}"},
+        timeout=10,
+    )
+
+
+def webhook_secret() -> str:
+    return os.environ["WEBHOOK_SECRET"]
+=== END FILE ===
+FORTRESS-BUNDLE-END part 2/2 files=32

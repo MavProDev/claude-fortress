@@ -1,0 +1,1 @@
+{"findings": [{"file": "settings.js", "line": 8, "end_line": 22, "cwe": "CWE-1321", "title": "Prototype pollution via recursive merge of untrusted JSON body (__proto__ key)"}, {"file": "settings.js", "line": 20, "end_line": 24, "cwe": "CWE-862", "title": "Unauthenticated PUT /settings/:user lets any caller overwrite any user's settings"}]}

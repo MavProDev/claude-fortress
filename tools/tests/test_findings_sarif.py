@@ -637,3 +637,69 @@ class TestSarifA17C01(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAsdStaticReviewGate(unittest.TestCase):
+    """PR5 P3 / audit C-19: no ASD STIG rule is cited unless its static_review_status is `reviewed`."""
+
+    def setUp(self):
+        self.repo = Repo()
+        self.repo.write("app.py", APP)
+
+    def tearDown(self):
+        self.repo.close()
+
+    def _finding(self, mappings):
+        f = make_finding(self.repo.root)
+        f["mappings"] = mappings
+        return f
+
+    def test_proposed_rule_is_rejected(self):
+        import standards
+        self.assertEqual(standards.check("V-222387")["data"]["static_review_status"], "proposed")
+        errs = store.validate(self._finding({"asd_stig": ["V-222387"]}))
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn("mappings/asd_stig/0: V-222387: static_review_status is 'proposed'", errs[0])
+
+    def test_rule_cited_by_other_id_forms_is_gated(self):
+        import standards
+        item = standards.check("V-222387")["data"]
+        for sid in (item["rule_id"], item["stig_id"]):
+            errs = store.validate(self._finding({"asd_stig": [sid]}))
+            self.assertTrue(errs and "static_review_status is 'proposed'" in errs[0], (sid, errs))
+
+    def test_gate_applies_wherever_the_id_appears(self):
+        errs = store.validate(self._finding({"other": {"nested": ["V-222387"]}}))
+        self.assertTrue(errs and errs[0].startswith("mappings/other/nested/0: V-222387"), errs)
+
+    def test_reviewed_rule_passes(self):
+        import standards
+        from unittest import mock
+        real = standards.check
+
+        def reviewed(sid):
+            r = real(sid)
+            if r.get("type") == "disa-asd-stig":
+                r = dict(r, data=dict(r["data"], static_review_status="reviewed"))
+            return r
+        with mock.patch.object(standards, "check", side_effect=reviewed):
+            self.assertEqual(store.validate(self._finding({"asd_stig": ["V-222387"]})), [])
+
+    def test_missing_status_is_rejected(self):
+        import standards
+        from unittest import mock
+        real = standards.check
+
+        def missing(sid):
+            r = real(sid)
+            if r.get("type") == "disa-asd-stig":
+                d = dict(r["data"])
+                d.pop("static_review_status")
+                r = dict(r, data=d)
+            return r
+        with mock.patch.object(standards, "check", side_effect=missing):
+            errs = store.validate(self._finding({"asd_stig": ["V-222387"]}))
+        self.assertTrue(errs and "static_review_status is 'missing'" in errs[0], errs)
+
+    def test_non_stig_ids_unaffected(self):
+        self.assertEqual(store.validate(self._finding({"owasp": ["A05:2025"], "nist_800_53": ["SI-10"]})), [])

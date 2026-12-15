@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/login.ts", "line": 6, "end_line": 17, "cwe": "CWE-601", "title": "Open redirect via protocol-relative next parameter (//evil.com or /\\evil.com passes startsWith('/') check)"}]}

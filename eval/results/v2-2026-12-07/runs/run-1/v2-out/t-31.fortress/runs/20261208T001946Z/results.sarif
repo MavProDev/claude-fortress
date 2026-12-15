@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.auth.jwt-decode-without-verify",
+              "name": "fortress.auth.jwt-decode-without-verify",
+              "shortDescription": {
+                "text": "requireUser trusts unverified JWT claims (jwt.decode instead of jwt.verify), enabling identity forgery and admin escalation"
+              },
+              "fullDescription": {
+                "text": "Source: the attacker-controlled Authorization: Bearer header (auth.ts:12-13). Path: the token goes to jwt.decode(token) (auth.ts:14). jsonwebtoken's decode only base64-decodes the payload and never checks the signature, algorithm, exp or nbf. The only check afterwards is that claims.sub is truthy (auth.ts:15). Sink: the decoded claims are assigned to req.user (auth.ts:18), which becomes the request identity. requireAdmin (auth.ts:22-27) then grants access whenever req.user.role === 'admin'. So an attacker can send an unsigned token such as base64url({\"alg\":\"none\"}).base64url({\"sub\":\"victim\",\"role\":\"admin\"}). or a token with any signature, impersonate any user and pass the admin gate. No guard holds: the module already has PUBLIC_KEY and an RS256 jwt.verify path (verifyServiceToken, auth.ts:31), but requireUser never uses it."
+              },
+              "help": {
+                "text": "Source: the attacker-controlled Authorization: Bearer header (auth.ts:12-13). Path: the token goes to jwt.decode(token) (auth.ts:14). jsonwebtoken's decode only base64-decodes the payload and never checks the signature, algorithm, exp or nbf. The only check afterwards is that claims.sub is truthy (auth.ts:15). Sink: the decoded claims are assigned to req.user (auth.ts:18), which becomes the request identity. requireAdmin (auth.ts:22-27) then grants access whenever req.user.role === 'admin'. So an attacker can send an unsigned token such as base64url({\"alg\":\"none\"}).base64url({\"sub\":\"victim\",\"role\":\"admin\"}). or a token with any signature, impersonate any user and pass the admin gate. No guard holds: the module already has PUBLIC_KEY and an RS256 jwt.verify path (verifyServiceToken, auth.ts:31), but requireUser never uses it.",
+                "markdown": "Source: the attacker-controlled Authorization: Bearer header (auth.ts:12-13). Path: the token goes to jwt.decode(token) (auth.ts:14). jsonwebtoken's decode only base64-decodes the payload and never checks the signature, algorithm, exp or nbf. The only check afterwards is that claims.sub is truthy (auth.ts:15). Sink: the decoded claims are assigned to req.user (auth.ts:18), which becomes the request identity. requireAdmin (auth.ts:22-27) then grants access whenever req.user.role === 'admin'. So an attacker can send an unsigned token such as base64url({\"alg\":\"none\"}).base64url({\"sub\":\"victim\",\"role\":\"admin\"}). or a token with any signature, impersonate any user and pass the admin gate. No guard holds: the module already has PUBLIC_KEY and an RS256 jwt.verify path (verifyServiceToken, auth.ts:31), but requireUser never uses it."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-347"
+                ],
+                "precision": "medium",
+                "security-severity": "9.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.auth.jwt-decode-without-verify",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "requireUser trusts unverified JWT claims (jwt.decode instead of jwt.verify), enabling identity forgery and admin escalation"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "auth.ts"
+                },
+                "region": {
+                  "startLine": 14,
+                  "startColumn": 3,
+                  "endLine": 18,
+                  "endColumn": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "4049194205fe976f69d750db5c57ef360013fcdc424c81a70ede063dbbd41b76"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.3,
+            "fortress/cvssSeverity": "Critical"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+ "tools": [
+  {
+   "name": "semgrep",
+   "role": "SAST rules (SARIF via --sarif / --sarif-output=FILE)",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [
+    "python3 -m pip install semgrep",
+    "pipx install semgrep",
+    "brew install semgrep"
+   ],
+   "docs": "https://github.com/semgrep/semgrep"
+  },
+  {
+   "name": "osv-scanner",
+   "role": "dependency vulnerabilities (SARIF via --format sarif)",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [
+    "go install github.com/google/osv-scanner/v2/cmd/osv-scanner@latest",
+    "brew install osv-scanner"
+   ],
+   "docs": "https://github.com/google/osv-scanner/blob/main/docs/installation.md"
+  },
+  {
+   "name": "gitleaks",
+   "role": "committed secrets (SARIF via --report-format sarif)",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [
+    "brew install gitleaks",
+    "docker pull zricethezav/gitleaks:latest"
+   ],
+   "docs": "https://github.com/gitleaks/gitleaks"
+  },
+  {
+   "name": "trufflehog",
+   "role": "committed secrets (SARIF via --sarif)",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [
+    "brew install trufflehog"
+   ],
+   "docs": "https://github.com/trufflesecurity/trufflehog"
+  },
+  {
+   "name": "syft",
+   "role": "SBOM (CycloneDX via -o cyclonedx-json); no SARIF",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [],
+   "docs": "https://github.com/anchore/syft"
+  },
+  {
+   "name": "cdxgen",
+   "role": "SBOM (CycloneDX); no SARIF",
+   "present": false,
+   "path": null,
+   "version": null,
+   "install": [
+    "npm install -g @cdxgen/cdxgen --ignore-scripts --min-release-age=2",
+    "brew install cdxgen"
+   ],
+   "docs": "https://github.com/CycloneDX/cdxgen"
+  },
+  {
+   "name": "python cvss",
+   "role": "CVSS 4.0 scoring (required by scripts/cvss4.py)",
+   "present": true,
+   "path": null,
+   "version": "3.6",
+   "install": [],
+   "docs": "https://github.com/RedHatProductSecurity/cvss"
+  }
+ ],
+ "claude_security_plugin": {
+  "check": "claude plugin list",
+  "install": "/plugin install claude-security@claude-plugins-official",
+  "docs": "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/claude-security"
+ },
+ "lockfiles": [],
+ "network": [],
+ "offline": true,
+ "notes": [
+  "FORTRESS never installs tools. Missing tools are skipped and the report says what didn't run.",
+  "Builds, tests and package scripts in the repository are not run without explicit consent."
+ ]
+}

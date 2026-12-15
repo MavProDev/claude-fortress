@@ -49,7 +49,8 @@ def prepare(dest: Path, seed: int = 0, corpus: Path = score.CORPUS, cases=None) 
 
 
 def collect(dest: Path, results: Path) -> int:
-    """Copy DEST/out/t-NN.{json,meta.json} into RESULTS/<case>/<variant>.* for score.py.
+    """Copy DEST/out/t-NN.{json,jsonl,meta.json} into RESULTS/<case>/<variant>.* for score.py.
+    (`.jsonl` is a FORTRESS 2.0 findings store; score.py prefers it over `.json`.)
 
     Also records every target of this run in RESULTS/expected.json (merged with earlier runs), so a
     target that produced no result file is scored as "missing" instead of vanishing (audit D-07), and
@@ -65,13 +66,13 @@ def collect(dest: Path, results: Path) -> int:
     n = 0
     for tid, m in mapping.items():
         expected.add((m["case"], m["variant"]))
-        for suffix in (".json", ".meta.json"):
+        for suffix in (".json", ".jsonl", ".meta.json"):
             src = Path(dest) / "out" / f"{tid}{suffix}"
             if src.exists():
                 out = results / m["case"] / f"{m['variant']}{suffix}"
                 out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(src, out)
-                n += suffix == ".json"
+                n += suffix in (".json", ".jsonl")
     exp_path.write_text(json.dumps(sorted(map(list, expected)), indent=1) + "\n")
     run = Path(dest) / "out" / "run.json"
     if run.exists():

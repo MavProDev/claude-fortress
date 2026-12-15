@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.parsing.chunk-size-int32-truncation",
+              "name": "fortress.parsing.chunk-size-int32-truncation",
+              "shortDescription": {
+                "text": "X-Chunk-Size size check works on an int32-truncated value, so the full 64-bit size reaches make()"
+              },
+              "fullDescription": {
+                "text": "Source: the X-Chunk-Size header, sent by an unauthenticated client (upload.go:19, strconv.Atoi gives a 64-bit int on amd64/arm64). Guard: line 20 rejects only n <= 0. Line 24 compares int32(n) against maxChunk (8 MiB), and that cast drops the high 32 bits. Two values get past it. With n = 4294967297 (2^32+1), int32(n) is 1. With n = 2147483648 (2^31), int32(n) is negative. Both are below maxChunk, so the check passes. Sink: line 33 runs make([]byte, n) with the untruncated n, which allocates 2 GiB to 16+ GiB per request. This happens before line 34 reads any body, so an attacker sends a few header-only requests at once and the server allocates many gigabytes. That leads to a Go 'fatal error: out of memory'. This is a runtime throw, not a panic, so net/http's per-request recover does not catch it, and the whole process dies. The amplification is concrete: a request of about 100 bytes forces an allocation of several GiB. Fix: compare n > maxChunk without the cast."
+              },
+              "help": {
+                "text": "Source: the X-Chunk-Size header, sent by an unauthenticated client (upload.go:19, strconv.Atoi gives a 64-bit int on amd64/arm64). Guard: line 20 rejects only n <= 0. Line 24 compares int32(n) against maxChunk (8 MiB), and that cast drops the high 32 bits. Two values get past it. With n = 4294967297 (2^32+1), int32(n) is 1. With n = 2147483648 (2^31), int32(n) is negative. Both are below maxChunk, so the check passes. Sink: line 33 runs make([]byte, n) with the untruncated n, which allocates 2 GiB to 16+ GiB per request. This happens before line 34 reads any body, so an attacker sends a few header-only requests at once and the server allocates many gigabytes. That leads to a Go 'fatal error: out of memory'. This is a runtime throw, not a panic, so net/http's per-request recover does not catch it, and the whole process dies. The amplification is concrete: a request of about 100 bytes forces an allocation of several GiB. Fix: compare n > maxChunk without the cast.",
+                "markdown": "Source: the X-Chunk-Size header, sent by an unauthenticated client (upload.go:19, strconv.Atoi gives a 64-bit int on amd64/arm64). Guard: line 20 rejects only n <= 0. Line 24 compares int32(n) against maxChunk (8 MiB), and that cast drops the high 32 bits. Two values get past it. With n = 4294967297 (2^32+1), int32(n) is 1. With n = 2147483648 (2^31), int32(n) is negative. Both are below maxChunk, so the check passes. Sink: line 33 runs make([]byte, n) with the untruncated n, which allocates 2 GiB to 16+ GiB per request. This happens before line 34 reads any body, so an attacker sends a few header-only requests at once and the server allocates many gigabytes. That leads to a Go 'fatal error: out of memory'. This is a runtime throw, not a panic, so net/http's per-request recover does not catch it, and the whole process dies. The amplification is concrete: a request of about 100 bytes forces an allocation of several GiB. Fix: compare n > maxChunk without the cast."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-197"
+                ],
+                "precision": "high",
+                "security-severity": "8.7"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.parsing.chunk-size-int32-truncation",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "X-Chunk-Size size check works on an int32-truncated value, so the full 64-bit size reaches make()"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "upload.go"
+                },
+                "region": {
+                  "startLine": 24,
+                  "startColumn": 2,
+                  "endLine": 33,
+                  "endColumn": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "1bc90137accad3f3bc4af055f2dd58cfcc667f3fe1b9030ed0f3f96fd72ba523"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 8.7,
+            "fortress/cvssSeverity": "High"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

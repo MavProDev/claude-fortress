@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/main/java/com/example/invoices/InvoiceParser.java", "line": 14, "end_line": 17, "cwe": "CWE-611", "title": "XXE: DocumentBuilderFactory parses untrusted invoice XML with DTDs and external entities enabled"}]}

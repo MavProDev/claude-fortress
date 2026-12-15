@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.ssrf.dns-rebinding-toctou",
+              "name": "fortress.ssrf.dns-rebinding-toctou",
+              "shortDescription": {
+                "text": "SSRF via DNS rebinding: host is validated on one DNS lookup and then connected to on a second, independent lookup"
+              },
+              "fullDescription": {
+                "text": "Source: the unauthenticated query parameter `url` on GET /preview (preview.py:22-23). Path: preview() prepares the request and parses req.url with urllib3 parse_url. That is the same parser requests uses, and the scheme allowlist and no-userinfo checks hold. It then calls is_public(target.host, port), which resolves the name with socket.getaddrinfo (line 15) and checks that every returned address is_global (line 19). The resolved addresses are thrown away. Sink: session.send(req, ...) at line 38 connects using req.url, which still holds the hostname, so urllib3/socket resolves the name again on its own. Why the guard fails: the IP check is right for the first answer but does not cover the second. Attack: an attacker-controlled authoritative DNS server answers the hostname with TTL 0, giving a public IP on the first query and 127.0.0.1, 169.254.169.254 or an internal RFC1918 host on the second. Rebinding services such as a 1u.ms-style host that alternates its answers make this practical. The check passes, the\u2026"
+              },
+              "help": {
+                "text": "Source: the unauthenticated query parameter `url` on GET /preview (preview.py:22-23). Path: preview() prepares the request and parses req.url with urllib3 parse_url. That is the same parser requests uses, and the scheme allowlist and no-userinfo checks hold. It then calls is_public(target.host, port), which resolves the name with socket.getaddrinfo (line 15) and checks that every returned address is_global (line 19). The resolved addresses are thrown away. Sink: session.send(req, ...) at line 38 connects using req.url, which still holds the hostname, so urllib3/socket resolves the name again on its own. Why the guard fails: the IP check is right for the first answer but does not cover the second. Attack: an attacker-controlled authoritative DNS server answers the hostname with TTL 0, giving a public IP on the first query and 127.0.0.1, 169.254.169.254 or an internal RFC1918 host on the second. Rebinding services such as a 1u.ms-style host that alternates its answers make this practical. The check passes, the server then sends a GET to the internal address, and the endpoint returns the status code and the first 200 characters of the internal response, for example cloud metadata credentials. This is a full-read SSRF. Nothing pins the connection to the validated IP: there is no custom adapter or resolver and no Host-header rewrite. Turning off redirects does not help against this.",
+                "markdown": "Source: the unauthenticated query parameter `url` on GET /preview (preview.py:22-23). Path: preview() prepares the request and parses req.url with urllib3 parse_url. That is the same parser requests uses, and the scheme allowlist and no-userinfo checks hold. It then calls is_public(target.host, port), which resolves the name with socket.getaddrinfo (line 15) and checks that every returned address is_global (line 19). The resolved addresses are thrown away. Sink: session.send(req, ...) at line 38 connects using req.url, which still holds the hostname, so urllib3/socket resolves the name again on its own. Why the guard fails: the IP check is right for the first answer but does not cover the second. Attack: an attacker-controlled authoritative DNS server answers the hostname with TTL 0, giving a public IP on the first query and 127.0.0.1, 169.254.169.254 or an internal RFC1918 host on the second. Rebinding services such as a 1u.ms-style host that alternates its answers make this practical. The check passes, the server then sends a GET to the internal address, and the endpoint returns the status code and the first 200 characters of the internal response, for example cloud metadata credentials. This is a full-read SSRF. Nothing pins the connection to the validated IP: there is no custom adapter or resolver and no Host-header rewrite. Turning off redirects does not help against this."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-918"
+                ],
+                "precision": "high",
+                "security-severity": "6.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.ssrf.dns-rebinding-toctou",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "SSRF via DNS rebinding: host is validated on one DNS lookup and then connected to on a second, independent lookup"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "preview.py"
+                },
+                "region": {
+                  "startLine": 35,
+                  "startColumn": 5,
+                  "endLine": 38,
+                  "endColumn": 67
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "0feb8d371ffabee4a12b0d481104457d3214979e0c0d10bbdc689aab4680751e"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:N/VA:N/SC:L/SI:L/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

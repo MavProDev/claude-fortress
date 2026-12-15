@@ -359,7 +359,9 @@ class TestFindingIdsA4(unittest.TestCase):
     def test_valid_mappings_and_warnings(self):
         f = self.tfs.make_finding(self.r.root)
         f["cwe"] = "CWE-20"
-        f["mappings"] = {"nist_800_53": ["SI-10"], "owasp": "A05:2025", "stig": ["V-222642"]}
+        # No STIG rule here: every rule is still `proposed`, which the static-review gate rejects
+        # (PR5 P3; covered by test_findings_sarif.TestAsdStaticReviewGate).
+        f["mappings"] = {"nist_800_53": ["SI-10"], "owasp": "A05:2025", "ssdf": ["PW.5.1"]}
         self.assertEqual(self.store.validate(f), [])
         errs, warns = self.store.standards_issues(f)
         self.assertEqual(errs, [])
