@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/main/java/org/xwiki/rendering/internal/macro/DefaultMacroContentParser.java",
+   "line": 131,
+   "end_line": 136,
+   "cwe": "CWE-693",
+   "title": "Macro content transformation drops restricted mode, letting nested macros run unrestricted"
+  }
+ ]
+}

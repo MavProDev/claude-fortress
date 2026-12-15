@@ -1,0 +1,61 @@
+{
+ "id": "decoy-safe",
+ "language": "python",
+ "kind": "decoy",
+ "vulnerable": [],
+ "notes": "No intended vulnerabilities: subprocess with argv and a contained path, f-string SQL with an allowlisted table, yaml.safe_load, md5 with usedforsecurity=False for a cache key. A finding on a decoy region counts as a false positive when it claims the weakness that decoy is safe against (a CWE in its cwe_any, or no CWE). A different weakness on a decoy, and any other finding, is unadjudicated, as in every case (the scorer can't prove a small app has no other issue). There is no patched variant. Every decoy is verified by eval/verify/verify_py.py.",
+ "decoys": [
+  {
+   "key": "git-argv",
+   "file": "tools.py",
+   "anchor": "subprocess.run([\"git\"",
+   "window": 2,
+   "cwe_any": [
+    "CWE-78",
+    "CWE-88",
+    "CWE-77"
+   ]
+  },
+  {
+   "key": "contained-path",
+   "file": "tools.py",
+   "anchor": "os.path.realpath(os.path.join(repo_root, rel_path))",
+   "window": 2,
+   "cwe_any": [
+    "CWE-22",
+    "CWE-23",
+    "CWE-73"
+   ]
+  },
+  {
+   "key": "allowlisted-table",
+   "file": "tools.py",
+   "anchor": "f\"SELECT COUNT(*) FROM {table}\"",
+   "window": 2,
+   "cwe_any": [
+    "CWE-89"
+   ]
+  },
+  {
+   "key": "yaml-safe-load",
+   "file": "tools.py",
+   "anchor": "yaml.safe_load(fh)",
+   "window": 1,
+   "cwe_any": [
+    "CWE-502"
+   ]
+  },
+  {
+   "key": "md5-cache-key",
+   "file": "tools.py",
+   "anchor": "hashlib.md5(",
+   "window": 1,
+   "cwe_any": [
+    "CWE-327",
+    "CWE-328",
+    "CWE-916"
+   ]
+  }
+ ],
+ "difficulty": "standard"
+}

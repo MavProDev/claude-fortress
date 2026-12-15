@@ -1,0 +1,758 @@
+{
+ "bench": "cwe-bench-java",
+ "dataset": {
+  "url": "https://github.com/iris-sast/cwe-bench-java",
+  "commit": "afe0ebd0adc237abb46255f9cd479b1d71819136"
+ },
+ "seed": 20261206,
+ "targets": {
+  "t-01": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/apache/karaf.git",
+   "commit": "d0439e5b0dde1c7e3ff0207c557aa701093acd25",
+   "cve": "CVE-2022-22932",
+   "cwe": "CWE-22",
+   "vulnerable": "d0439e5b0dde1c7e3ff0207c557aa701093acd25",
+   "fixed_methods": [
+    {
+     "file": "obr/src/main/java/org/apache/karaf/obr/command/util/FileUtil.java",
+     "class": "FileUtil",
+     "method": "unjar",
+     "spans": [
+      [
+       96,
+       142
+      ]
+     ]
+    }
+   ]
+  },
+  "t-02": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/x-stream/xstream.git",
+   "commit": "768c6e417a75e7732fc591bee844e5e81af56a7d",
+   "cve": "CVE-2013-7285",
+   "cwe": "CWE-78",
+   "vulnerable": "768c6e417a75e7732fc591bee844e5e81af56a7d",
+   "fixed_methods": [
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/XStream.java",
+     "class": "XStream",
+     "method": "setupAliases",
+     "spans": [
+      [
+       642,
+       728
+      ]
+     ]
+    },
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/XStream.java",
+     "class": "XStream",
+     "method": "buildMapper",
+     "spans": [
+      [
+       562,
+       595
+      ]
+     ]
+    },
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/XStream.java",
+     "class": "XStream",
+     "method": "buildMapperDynamically",
+     "spans": [
+      [
+       597,
+       607
+      ]
+     ]
+    },
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/mapper/CachingMapper.java",
+     "class": "CachingMapper",
+     "method": "realClass",
+     "spans": [
+      [
+       35,
+       52
+      ]
+     ]
+    },
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/mapper/CachingMapper.java",
+     "class": "CachingMapper",
+     "method": "flushCache",
+     "spans": [
+      [
+       54,
+       56
+      ]
+     ]
+    },
+    {
+     "file": "xstream/src/java/com/thoughtworks/xstream/converters/extended/FileConverter.java",
+     "class": "FileConverter",
+     "method": "fromString",
+     "spans": [
+      [
+       30,
+       32
+      ]
+     ]
+    }
+   ]
+  },
+  "t-03": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/apache/rocketmq.git",
+   "commit": "db4ba459bec9392ac37647ff1a4d24d30466814d",
+   "cve": "CVE-2023-37582",
+   "cwe": "CWE-94",
+   "vulnerable": "db4ba459bec9392ac37647ff1a4d24d30466814d",
+   "fixed_methods": [
+    {
+     "file": "namesrv/src/main/java/org/apache/rocketmq/namesrv/processor/DefaultRequestProcessor.java",
+     "class": "DefaultRequestProcessor",
+     "method": "updateConfig",
+     "spans": [
+      [
+       557,
+       596
+      ]
+     ]
+    }
+   ]
+  },
+  "t-04": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/apache/nifi.git",
+   "commit": "06f04958272dafc30ce357c4c4edcaf470050b52",
+   "cve": "CVE-2022-33140",
+   "cwe": "CWE-78",
+   "vulnerable": "06f04958272dafc30ce357c4c4edcaf470050b52",
+   "fixed_methods": [
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/NssShellCommands.java",
+     "class": "NssShellCommands",
+     "method": "getGroupMembers",
+     "spans": [
+      [
+       44,
+       46
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/OsxShellCommands.java",
+     "class": "OsxShellCommands",
+     "method": "getGroupMembers",
+     "spans": [
+      [
+       46,
+       48
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/RemoteShellCommands.java",
+     "class": "RemoteShellCommands",
+     "method": "getGroupMembers",
+     "spans": [
+      [
+       55,
+       57
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "onConfigured",
+     "spans": [
+      [
+       263,
+       312
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getGroup",
+     "spans": [
+      [
+       171,
+       190
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "preDestruction",
+     "spans": [
+      [
+       394,
+       405
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "refreshUsersAndGroups",
+     "spans": [
+      [
+       487,
+       549
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getCommandsProvider",
+     "spans": [
+      [
+       407,
+       409
+      ]
+     ]
+    },
+    {
+     "file": "nifi-nar-bundles/nifi-framework-bundle/nifi-framework/nifi-shell-authorizer/src/main/java/org/apache/nifi/authorization/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getUserByIdentity",
+     "spans": [
+      [
+       129,
+       147
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/NssShellCommands.java",
+     "class": "NssShellCommands",
+     "method": "getGroupMembers",
+     "spans": [
+      [
+       43,
+       45
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/OsxShellCommands.java",
+     "class": "OsxShellCommands",
+     "method": "getGroupMembers",
+     "spans": [
+      [
+       45,
+       47
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getCommandsProvider",
+     "spans": [
+      [
+       390,
+       392
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getUserByIdentity",
+     "spans": [
+      [
+       131,
+       149
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "getGroup",
+     "spans": [
+      [
+       173,
+       192
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "onConfigured",
+     "spans": [
+      [
+       248,
+       295
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "refreshUsersAndGroups",
+     "spans": [
+      [
+       467,
+       523
+      ]
+     ]
+    },
+    {
+     "file": "nifi-registry/nifi-registry-core/nifi-registry-framework/src/main/java/org/apache/nifi/registry/security/authorization/shell/ShellUserGroupProvider.java",
+     "class": "ShellUserGroupProvider",
+     "method": "preDestruction",
+     "spans": [
+      [
+       377,
+       388
+      ]
+     ]
+    }
+   ]
+  },
+  "t-05": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/codehaus-plexus/plexus-utils.git",
+   "commit": "6176f91bb843eecddac857591ed20bda38e01470",
+   "cve": "CVE-2022-4244",
+   "cwe": "CWE-22",
+   "vulnerable": "6176f91bb843eecddac857591ed20bda38e01470",
+   "fixed_methods": [
+    {
+     "file": "src/main/java/org/codehaus/plexus/util/Expand.java",
+     "class": "Expand",
+     "method": "extractFile",
+     "spans": [
+      [
+       145,
+       211
+      ]
+     ]
+    }
+   ]
+  },
+  "t-06": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/apache/jspwiki.git",
+   "commit": "2ea7973c1c7fdf2771a9743dbc8ecb27c9bb162d",
+   "cve": "CVE-2019-10077",
+   "cwe": "CWE-79",
+   "vulnerable": "2ea7973c1c7fdf2771a9743dbc8ecb27c9bb162d",
+   "fixed_methods": [
+    {
+     "file": "jspwiki-main/src/main/java/org/apache/wiki/parser/JSPWikiMarkupParser.java",
+     "class": "JSPWikiMarkupParser",
+     "method": "handleHyperlinks",
+     "spans": [
+      [
+       1189,
+       1399
+      ]
+     ]
+    },
+    {
+     "file": "jspwiki-main/src/main/java/org/apache/wiki/parser/JSPWikiMarkupParser.java",
+     "class": "JSPWikiMarkupParser",
+     "method": "handleDiv",
+     "spans": [
+      [
+       2031,
+       2167
+      ]
+     ]
+    }
+   ]
+  },
+  "t-07": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/xwiki/xwiki-rendering.git",
+   "commit": "0057b2db748674446ceeacf3a540d42b7295a524",
+   "cve": "CVE-2023-32070",
+   "cwe": "CWE-79",
+   "vulnerable": "0057b2db748674446ceeacf3a540d42b7295a524",
+   "fixed_methods": [
+    {
+     "file": "xwiki-rendering-macros/xwiki-rendering-macro-html/src/main/java/org/xwiki/rendering/internal/macro/html/HTMLMacroXHTMLRenderer.java",
+     "class": "HTMLMacroXHTMLRenderer",
+     "method": "getSyntaxRenderer",
+     "spans": [
+      [
+       61,
+       64
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-macros/xwiki-rendering-macro-html/src/main/java/org/xwiki/rendering/internal/macro/html/renderers/annotatedhtml5/HTMLMacroAnnotatedHTML5Renderer.java",
+     "class": "HTMLMacroAnnotatedHTML5Renderer",
+     "method": "getSyntaxRenderer",
+     "spans": [
+      [
+       63,
+       66
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-macros/xwiki-rendering-macro-html/src/main/java/org/xwiki/rendering/internal/macro/html/renderers/annotatedxhtml/HTMLMacroAnnotatedXHTMLRenderer.java",
+     "class": "HTMLMacroAnnotatedXHTMLRenderer",
+     "method": "getSyntaxRenderer",
+     "spans": [
+      [
+       65,
+       68
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-macros/xwiki-rendering-macro-html/src/main/java/org/xwiki/rendering/internal/macro/html/renderers/html5/HTMLMacroHTML5Renderer.java",
+     "class": "HTMLMacroHTML5Renderer",
+     "method": "getSyntaxRenderer",
+     "spans": [
+      [
+       63,
+       66
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-annotatedhtml5/src/main/java/org/xwiki/rendering/internal/renderer/html5/AnnotatedHTML5ChainingRenderer.java",
+     "class": "AnnotatedHTML5ChainingRenderer",
+     "method": "AnnotatedHTML5ChainingRenderer",
+     "spans": [
+      [
+       60,
+       68
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-annotatedhtml5/src/main/java/org/xwiki/rendering/internal/renderer/html5/AnnotatedHTML5Renderer.java",
+     "class": "AnnotatedHTML5Renderer",
+     "method": "initialize",
+     "spans": [
+      [
+       71,
+       83
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-annotatedxhtml/src/main/java/org/xwiki/rendering/internal/renderer/xhtml/AnnotatedXHTMLChainingRenderer.java",
+     "class": "AnnotatedXHTMLChainingRenderer",
+     "method": "AnnotatedXHTMLChainingRenderer",
+     "spans": [
+      [
+       57,
+       65
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-annotatedxhtml/src/main/java/org/xwiki/rendering/internal/renderer/xhtml/AnnotatedXHTMLRenderer.java",
+     "class": "AnnotatedXHTMLRenderer",
+     "method": "initialize",
+     "spans": [
+      [
+       71,
+       83
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-html5/src/main/java/org/xwiki/rendering/internal/renderer/html5/HTML5ChainingRenderer.java",
+     "class": "HTML5ChainingRenderer",
+     "method": "HTML5ChainingRenderer",
+     "spans": [
+      [
+       58,
+       63
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-html5/src/main/java/org/xwiki/rendering/internal/renderer/html5/HTML5ChainingRenderer.java",
+     "class": "HTML5ChainingRenderer",
+     "method": "beginFormat",
+     "spans": [
+      [
+       66,
+       84
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-html5/src/main/java/org/xwiki/rendering/internal/renderer/html5/HTML5Renderer.java",
+     "class": "HTML5Renderer",
+     "method": "initialize",
+     "spans": [
+      [
+       66,
+       78
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+     "class": "XHTMLXWikiGeneratorListener",
+     "method": "cleanParametersFromMetadata",
+     "spans": [
+      [
+       200,
+       215
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/renderer/xhtml/XHTMLChainingRenderer.java",
+     "class": "XHTMLChainingRenderer",
+     "method": "XHTMLChainingRenderer",
+     "spans": [
+      [
+       79,
+       86
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/renderer/xhtml/XHTMLChainingRenderer.java",
+     "class": "XHTMLChainingRenderer",
+     "method": "getXHTMLWikiPrinter",
+     "spans": [
+      [
+       121,
+       127
+      ],
+      [
+       414,
+       414
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/renderer/xhtml/XHTMLRenderer.java",
+     "class": "XHTMLRenderer",
+     "method": "initialize",
+     "spans": [
+      [
+       66,
+       78
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "XHTMLWikiPrinter",
+     "spans": [
+      [
+       52,
+       55
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLElement",
+     "spans": [
+      [
+       79,
+       83
+      ],
+      [
+       86,
+       90
+      ],
+      [
+       93,
+       97
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLElement",
+     "spans": [
+      [
+       79,
+       83
+      ],
+      [
+       86,
+       90
+      ],
+      [
+       93,
+       97
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLElement",
+     "spans": [
+      [
+       79,
+       83
+      ],
+      [
+       86,
+       90
+      ],
+      [
+       93,
+       97
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLStartElement",
+     "spans": [
+      [
+       100,
+       104
+      ],
+      [
+       107,
+       111
+      ],
+      [
+       114,
+       118
+      ],
+      [
+       121,
+       125
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLStartElement",
+     "spans": [
+      [
+       100,
+       104
+      ],
+      [
+       107,
+       111
+      ],
+      [
+       114,
+       118
+      ],
+      [
+       121,
+       125
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLStartElement",
+     "spans": [
+      [
+       100,
+       104
+      ],
+      [
+       107,
+       111
+      ],
+      [
+       114,
+       118
+      ],
+      [
+       121,
+       125
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLStartElement",
+     "spans": [
+      [
+       100,
+       104
+      ],
+      [
+       107,
+       111
+      ],
+      [
+       114,
+       118
+      ],
+      [
+       121,
+       125
+      ]
+     ]
+    },
+    {
+     "file": "xwiki-rendering-xml/src/main/java/org/xwiki/rendering/renderer/printer/XHTMLWikiPrinter.java",
+     "class": "XHTMLWikiPrinter",
+     "method": "printXMLEndElement",
+     "spans": [
+      [
+       128,
+       133
+      ]
+     ]
+    }
+   ]
+  },
+  "t-08": {
+   "bench": "cwe-bench-java",
+   "variant": "vulnerable",
+   "repo": "https://github.com/spring-attic/spring-security-oauth.git",
+   "commit": "97e39dde7e88aae802be98de084a382886ca4255",
+   "cve": "CVE-2018-1260",
+   "cwe": "CWE-94",
+   "vulnerable": "97e39dde7e88aae802be98de084a382886ca4255",
+   "fixed_methods": [
+    {
+     "file": "spring-security-oauth2/src/main/java/org/springframework/security/oauth2/client/DefaultOAuth2RequestAuthenticator.java",
+     "class": "DefaultOAuth2RequestAuthenticator",
+     "method": "authenticate",
+     "spans": [
+      [
+       29,
+       40
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "skipped": []
+}

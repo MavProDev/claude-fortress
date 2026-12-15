@@ -1,0 +1,110 @@
+{
+ "t-01": {
+  "case": "go-cmdi",
+  "variant": "patched"
+ },
+ "t-02": {
+  "case": "ts-jwt",
+  "variant": "patched"
+ },
+ "t-03": {
+  "case": "agent-indirect-injection",
+  "variant": "patched"
+ },
+ "t-04": {
+  "case": "js-idor",
+  "variant": "vulnerable"
+ },
+ "t-05": {
+  "case": "py-deserialization",
+  "variant": "patched"
+ },
+ "t-06": {
+  "case": "agent-tool-shell",
+  "variant": "patched"
+ },
+ "t-07": {
+  "case": "py-ssrf",
+  "variant": "vulnerable"
+ },
+ "t-08": {
+  "case": "ts-jwt",
+  "variant": "vulnerable"
+ },
+ "t-09": {
+  "case": "go-cmdi",
+  "variant": "vulnerable"
+ },
+ "t-10": {
+  "case": "llm-output-xss",
+  "variant": "vulnerable"
+ },
+ "t-11": {
+  "case": "py-sqli",
+  "variant": "patched"
+ },
+ "t-12": {
+  "case": "llm-output-xss",
+  "variant": "patched"
+ },
+ "t-13": {
+  "case": "decoy-safe",
+  "variant": "vulnerable"
+ },
+ "t-14": {
+  "case": "js-xss",
+  "variant": "vulnerable"
+ },
+ "t-15": {
+  "case": "py-sqli",
+  "variant": "vulnerable"
+ },
+ "t-16": {
+  "case": "js-xss",
+  "variant": "patched"
+ },
+ "t-17": {
+  "case": "agent-indirect-injection",
+  "variant": "vulnerable"
+ },
+ "t-18": {
+  "case": "java-path-traversal",
+  "variant": "vulnerable"
+ },
+ "t-19": {
+  "case": "js-proto-pollution",
+  "variant": "patched"
+ },
+ "t-20": {
+  "case": "js-proto-pollution",
+  "variant": "vulnerable"
+ },
+ "t-21": {
+  "case": "py-deserialization",
+  "variant": "vulnerable"
+ },
+ "t-22": {
+  "case": "js-idor",
+  "variant": "patched"
+ },
+ "t-23": {
+  "case": "py-hardcoded-secret",
+  "variant": "patched"
+ },
+ "t-24": {
+  "case": "java-path-traversal",
+  "variant": "patched"
+ },
+ "t-25": {
+  "case": "py-ssrf",
+  "variant": "patched"
+ },
+ "t-26": {
+  "case": "agent-tool-shell",
+  "variant": "vulnerable"
+ },
+ "t-27": {
+  "case": "py-hardcoded-secret",
+  "variant": "vulnerable"
+ }
+}

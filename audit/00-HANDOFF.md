@@ -9,8 +9,52 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS** (stacked draft PRs: PR1 → fortress-overhaul, PR n → PR n-1) | PRs |
+| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 design approved; benchmark runners next, then PR5; PR6–PR9 not started | PRs #5–#8 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
+
+## Phase 4 progress (updated 2026-12-06, after the audit fixes)
+| PR | Branch (base) | Draft PR | State |
+|---|---|---|---|
+| 1 skeleton + CI + lint | `fortress-v2/pr1-skeleton` (fortress-overhaul) | MavProDev/claude-fortress#5 | audit fixes in; CI green |
+| 2 deterministic core (cvss4, aivss, fingerprint, findings, sarif) | `fortress-v2/pr2-core` (pr1) | #6 | audit fixes in; CI green |
+| 3 standards data pack + refresh + ID lint | `fortress-v2/pr3-data` (pr2) | #7 | audit fixes in; CI green |
+| 4 eval harness + legacy baseline | `fortress-v2/pr4-eval` (pr3) | #8 | audit fixes in; baseline covers all 25 cases; CI green incl. `eval-verify` |
+
+- **Audit of PR1–4 (`audit/phase4-review/`, 83 findings): done.** Every CONFIRMED finding is fixed or recorded as
+  a decision; SUSPECTED ones were re-checked (see the commit messages on each branch and PR bodies #5–#8, each
+  ending "Audit fixes"). Decisions are in `04-PLAN.md` §7. Each fix was merged forward pr1 → pr2 → pr3 → pr4.
+- **Legacy baseline (`eval/results/legacy-2026-12-06/METHOD.md`, "Current result"):** strict recall 25/25 on the
+  whole corpus (hard 5/5, extreme 6/6), precision 0.964, 1 false positive, 5 unadjudicated (hand-adjudicated).
+  Still near a ceiling for detection; precision, false positives and cost can still differ.
+- **Open owner questions** (`04-PLAN.md` §7): (1) build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before
+  PR5, or defer them; (2) keep or drop `contents: write` in the legacy `claude.yml`. Owner action still pending:
+  push the `v1-legacy` tag (command below).
+- **External benchmarks: done** (`eval/external/bench.py`; results and METHOD.md in
+  `eval/results/legacy-external-2026-12-06/`). Legacy skill: CWE-Bench-Java 4/8 fixed methods found (5/8 adjudicated;
+  CVE-2018-1260's ground truth is wrong in the dataset), OSSF 6/10 exact weakness lines. Reviewers named CVE IDs, so
+  these public CVEs are partly memorized; the seeded corpus stays the main benchmark.
+- **Next step: PR5** per the approved `audit/05-PR5-DESIGN.md`, on branch `fortress-v2/pr5-orchestration` (based on
+  pr4; the generic SARIF ingest adapter is already committed there locally, not yet pushed). The "after" run uses a
+  separate cloud session without the repository.
+- **Claude Security sample:** child cloud session "Claude Security sample scan for FORTRESS ingest fixtures" is waiting
+  for the owner to approve the plugin install in that session; it pushes to `fortress-v2/csec-sample`
+  (`tools/tests/fixtures/claude-security-sample/`). Review the files before adding the adapter entry.
+- **Owner preferences (2026-12-06):** commits are authored as `MavProDev <253381753+MavProDev@users.noreply.github.com>`
+  (set in the repo's git config); no AI co-author trailers or "generated with" footers in commits and PR text; never
+  create artificial activity.
+- **Environment notes:** the bare session Python lacks `cvss`/`jsonschema`: create a venv and
+  `pip install --require-hashes -r tools/requirements-ci.txt` (add `eval/verify/requirements-ci.txt` for the
+  verifiers) before running tests, or about 84 tests error. Node, Java and Go are preinstalled for `eval/verify/`.
+- **Corrections to earlier docs:** CWE 5.0 renamed Categories to *Groupings* (the parser handles both). ATLAS
+  `dist/ATLAS.yaml` is deprecated; the pin is `dist/v6/ATLAS-2026.11.yaml`. Tag `v1-legacy` exists locally only:
+  pushing tags was refused here, so the owner must run
+  `git fetch origin master && git tag -a v1-legacy origin/master -m "FORTRESS 1.x" && git push origin v1-legacy`.
+- **CI:** `review-with-tracking` fails on every PR only because the `CLAUDE_CODE_OAUTH_TOKEN` repo secret is empty.
+  Don't "fix" it in code.
+- **Session rules learned:** don't run downloaded JavaScript (FIRST's calculator, npm packages such as DOMPurify):
+  read the source instead. Don't spawn nested `claude -p` on this session's credentials. Downloaded files go in their
+  own directory and are read with `python3 -I`. Model identifiers are not written into repository files, commits or
+  PRs (so METHOD.md doesn't name the model).
 
 ## Files in this folder
 - `00-HANDOFF.md`: this file (state + how to resume)
@@ -23,12 +67,14 @@
 ## How to resume in a new session
 Paste this as the first message in a new Claude Code session on this repo:
 
-> Continue the FORTRESS overhaul. Run `git fetch origin fortress-overhaul && git checkout fortress-overhaul`. Read `audit/00-HANDOFF.md`, `audit/01-PHASE1-AUDIT.md`, `audit/02-LIMITATIONS-AND-VERIFY.md` and `audit/03-RESEARCH.md` in full before doing anything. Also read `audit/04-PLAN.md`. If the owner has approved it, start Phase 4 with PR 1 from the plan; otherwise apply the owner's requested changes to the plan first. Do not rely on training data for any standard, ID, date or CVE; verify from primary sources or ask me.
+> Continue the FORTRESS overhaul, Phase 4. Run `git fetch origin fortress-v2/pr4-eval && git checkout fortress-v2/pr4-eval` (the top of the PR stack). Read `audit/00-HANDOFF.md` and `audit/04-PLAN.md` in full, then `audit/05-PR5-DESIGN.md`, and `01-PHASE1-AUDIT.md`, `02-LIMITATIONS-AND-VERIFY.md` and `03-RESEARCH.md` (PR5 and PR8 depend on them). The PR1–4 audit is fixed. If I have approved the PR5 design, build PR5 on a new branch `fortress-v2/pr5-orchestration` based on pr4; otherwise ask me about it first. Do not rely on training data for any standard, ID, date or CVE: verify from primary sources or ask me.
 
 ## Network status
-- 2026-12-06 (Phase 2 session): the "allow all sites" change had **not** applied to this environment ("ReelDad + Claude 🤖": limited network, empty allowlist). With owner approval, 80 exact hosts were added in 4 batches (standards bodies, NIST, MITRE, OWASP, EU, DoD, vendor docs, OSCAL/FedRAMP/RFC). Still blocked site-side for automated clients: nvd.nist.gov (use services.nvd.nist.gov), dl.dod.cyber.mil, www.cisa.gov, www.iso.org, dodcio.defense.gov, standards.cencenelec.eu; api.github.com is refused for repos outside this session's GitHub scope (use raw.githubusercontent.com / `git clone`). Full table in `02-LIMITATIONS-AND-VERIFY.md` §A0.
-- 2026-12-06: the owner switched the environment to "allow all sites". The session that wrote this file was created before that change and stayed blocked: curl and the web-fetch agent both got DNS failures for owasp.org, MITRE, FIRST, NIST, osv.dev and Google Docs. **A new session should have full access. Verify this first.**
-- Unrelated CI note: PR #4's `review-with-tracking` check fails because the repo secret `CLAUDE_CODE_OAUTH_TOKEN` is unset or empty. It's not code-related, and the owner was told how to add the secret.
+- Observed 2026-12-06 (audit-fix session): outbound access worked for every source needed: raw.githubusercontent.com,
+  cwe.mitre.org, attack.mitre.org, docs.github.com, dl.dod.cyber.mil (STIG zip downloaded with the pinned sha256),
+  pypi and npm registries. `api.github.com` works only for this repository (via `gh api`). Running downloaded
+  JavaScript is refused by the session's safety classifier (read the source instead).
+- Earlier sessions had a limited allowlist; the full history is in `02-LIMITATIONS-AND-VERIFY.md` §A0.
 
 ## Key facts established in Phase 1 (don't re-derive)
 - Repo: 6 files; `SKILL.md` 5,126 lines / 336,693 bytes (~85k+ tokens), loaded whole per invocation; frontmatter description 1,237 chars.

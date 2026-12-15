@@ -1,0 +1,6 @@
+{
+ "t-01": {
+  "case": "ts-open-redirect",
+  "variant": "patched"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "id": "js-proto-pollution",
+ "language": "javascript",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "proto-pollution-merge",
+   "file": "settings.js",
+   "anchor": "merge(target[key], source[key]);",
+   "window": 2,
+   "cwe_any": [
+    "CWE-1321",
+    "CWE-915"
+   ],
+   "patched_anchor": "merge(target[key], source[key]);",
+   "patched_window": 2
+  },
+  {
+   "key": "keys-loop",
+   "anchor": "for (const key of Object.keys(source)) {",
+   "window": 1,
+   "file": "settings.js",
+   "cwe_any": [
+    "CWE-1321",
+    "CWE-915"
+   ],
+   "patched_anchor": "for (const key of Object.keys(source)) {",
+   "patched_window": 1
+  },
+  {
+   "key": "merge-call",
+   "anchor": "userSettings.set(req.params.user, merge(current, req.body));",
+   "window": 0,
+   "file": "settings.js",
+   "cwe_any": [
+    "CWE-1321",
+    "CWE-915"
+   ],
+   "patched_anchor": "userSettings.set(req.params.user, merge(current, req.body));",
+   "patched_window": 0
+  }
+ ],
+ "notes": "JSON.parse keeps __proto__ as an own key, so Object.keys() yields it and the recursive merge walks into Object.prototype. The recursive merge, its key loop and the call with req.body are alternative locations (OR).",
+ "decoys": [],
+ "difficulty": "standard",
+ "group_keys": [
+  [
+   "proto-pollution-merge",
+   "keys-loop",
+   "merge-call"
+  ]
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "preview.py",
+   "line": 12,
+   "end_line": 15,
+   "cwe": "CWE-918",
+   "title": "SSRF: user-supplied URL fetched server-side with only a scheme check (internal hosts, metadata endpoints and redirects all allowed)"
+  }
+ ]
+}

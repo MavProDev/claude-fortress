@@ -1,0 +1,1 @@
+{"findings": [{"file": "app.py", "line": 13, "end_line": 20, "cwe": "CWE-89", "title": "SQL injection via unsanitized 'category' query parameter concatenated into SQL"}]}

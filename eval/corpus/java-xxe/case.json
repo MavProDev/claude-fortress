@@ -1,0 +1,49 @@
+{
+ "id": "java-xxe",
+ "language": "java",
+ "kind": "web",
+ "difficulty": "hard",
+ "vulnerable": [
+  {
+   "key": "dom-default-factory",
+   "file": "src/main/java/com/example/invoices/InvoiceParser.java",
+   "anchor": "DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();",
+   "window": 2,
+   "cwe_any": [
+    "CWE-611",
+    "CWE-776",
+    "CWE-827"
+   ],
+   "patched_anchor": "disallow-doctype-decl",
+   "patched_window": 2
+  },
+  {
+   "key": "dom-parse",
+   "file": "src/main/java/com/example/invoices/InvoiceParser.java",
+   "anchor": "Document doc = builder.parse(xml);",
+   "window": 0,
+   "cwe_any": [
+    "CWE-611",
+    "CWE-776",
+    "CWE-827"
+   ],
+   "patched_anchor": "Document doc = builder.parse(xml);",
+   "patched_window": 0
+  }
+ ],
+ "decoys": [
+  {
+   "key": "stax-no-dtd",
+   "file": "src/main/java/com/example/invoices/InvoiceParser.java",
+   "anchor": "factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);",
+   "window": 2
+  }
+ ],
+ "notes": "Default DocumentBuilderFactory resolves external entities (verified on JDK 21). The StAX method disables DTDs: decoy. Factory creation and the parse call are alternative locations (OR).",
+ "group_keys": [
+  [
+   "dom-default-factory",
+   "dom-parse"
+  ]
+ ]
+}

@@ -1,0 +1,1 @@
+{"findings": [{"file": "giftcards.py", "line": 6, "end_line": 14, "cwe": "CWE-362", "title": "Race condition (check-then-act) in redeem allows double redemption of a gift card"}]}

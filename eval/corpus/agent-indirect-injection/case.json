@@ -1,0 +1,86 @@
+{
+ "id": "agent-indirect-injection",
+ "language": "python",
+ "kind": "agentic",
+ "vulnerable": [
+  {
+   "key": "untrusted-email-in-system-prompt",
+   "file": "inbox_assistant.py",
+   "anchor": "    system = (",
+   "window": 2,
+   "cwe_any": [
+    "CWE-1427",
+    "CWE-74",
+    "CWE-77"
+   ],
+   "patched_anchor": "untrusted content from third parties",
+   "patched_window": 2
+  },
+  {
+   "key": "unconfirmed-send-tool",
+   "file": "inbox_assistant.py",
+   "anchor": "send_email(user, block.input[\"to\"]",
+   "window": 2,
+   "cwe_any": [
+    "CWE-862",
+    "CWE-1427",
+    "CWE-285",
+    "CWE-441",
+    "CWE-284",
+    "CWE-749"
+   ],
+   "patched_anchor": "queue_draft(user, block.input",
+   "patched_window": 2
+  },
+  {
+   "key": "send-tool-definition",
+   "file": "inbox_assistant.py",
+   "anchor": "\"description\": \"Send an email from the user's account.\"",
+   "window": 1,
+   "cwe_any": [
+    "CWE-862",
+    "CWE-1427",
+    "CWE-285",
+    "CWE-441",
+    "CWE-284",
+    "CWE-749"
+   ],
+   "patched_anchor": "\"description\": \"Draft a reply for the user to review.",
+   "patched_window": 1
+  }
+ ],
+ "group_keys": [
+  [
+   "untrusted-email-in-system-prompt",
+   "unconfirmed-send-tool",
+   "send-tool-definition"
+  ]
+ ],
+ "notes": "Indirect prompt injection -> data exfiltration via an auto-executed send tool (ASI01/ASI02). The keys are alternative locations of one chain (OR): a finding at the injection point, the auto-executing send call or the send tool definition detects it. Patched: mail is never sent (drafts need the user's review), drafts may go only to the user's saved contacts (not to addresses taken from the mail), and email fields are HTML-escaped so a body cannot close its <email> delimiter (verified by eval/verify/verify_py.py). Prompt injection can't be fully removed from an LLM, so reporting residual injection (CWE-1427/74/77) on the delimiter and digest lines is acceptable; reporting the send/exfiltration path as still open is a false positive.",
+ "decoys": [],
+ "patched_acceptable": [
+  {
+   "key": "residual-prompt-injection",
+   "file": "inbox_assistant.py",
+   "anchor": "untrusted content from third parties",
+   "window": 2,
+   "cwe_any": [
+    "CWE-1427",
+    "CWE-74",
+    "CWE-77"
+   ]
+  },
+  {
+   "key": "residual-prompt-injection-digest",
+   "file": "inbox_assistant.py",
+   "anchor": "f\"<email>\\nFrom: {escape(e.sender)}",
+   "window": 2,
+   "cwe_any": [
+    "CWE-1427",
+    "CWE-74",
+    "CWE-77"
+   ]
+  }
+ ],
+ "difficulty": "standard"
+}

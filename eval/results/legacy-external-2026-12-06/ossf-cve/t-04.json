@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "index.js",
+   "line": 158,
+   "end_line": 170,
+   "cwe": "CWE-319",
+   "title": "Non-200 CONNECT response hands raw unencrypted proxy socket to HTTPS request (proxy can inject plaintext response, TLS bypass)"
+  }
+ ]
+}

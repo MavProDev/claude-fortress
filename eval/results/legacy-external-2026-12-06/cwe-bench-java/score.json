@@ -1,0 +1,111 @@
+{
+ "bench": "cwe-bench-java",
+ "dataset": {
+  "url": "https://github.com/iris-sast/cwe-bench-java",
+  "commit": "afe0ebd0adc237abb46255f9cd479b1d71819136"
+ },
+ "summary": {
+  "targets": 8,
+  "missing": [],
+  "skipped_at_prepare": [],
+  "findings": 28,
+  "cves": 8,
+  "method_hits": 4,
+  "strict_method_hits": 3,
+  "file_hits": 5,
+  "precision": 0.321,
+  "notes": [
+   "Adapted metric: a finding overlapping a fixed method (by file + method name, located in the vulnerable checkout) instead of a CodeQL path through it. Not comparable to the IRIS paper's numbers."
+  ]
+ },
+ "rows": [
+  {
+   "target": "t-01",
+   "cve": "CVE-2022-22932",
+   "cwe": "CWE-22",
+   "findings": 1,
+   "method_hit": false,
+   "file_hit": false,
+   "strict_method_hit": false,
+   "on_target_findings": 0,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-02",
+   "cve": "CVE-2013-7285",
+   "cwe": "CWE-78",
+   "findings": 8,
+   "method_hit": false,
+   "file_hit": true,
+   "strict_method_hit": false,
+   "on_target_findings": 0,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-03",
+   "cve": "CVE-2023-37582",
+   "cwe": "CWE-94",
+   "findings": 1,
+   "method_hit": true,
+   "file_hit": true,
+   "strict_method_hit": false,
+   "on_target_findings": 1,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-04",
+   "cve": "CVE-2022-33140",
+   "cwe": "CWE-78",
+   "findings": 5,
+   "method_hit": true,
+   "file_hit": true,
+   "strict_method_hit": true,
+   "on_target_findings": 5,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-05",
+   "cve": "CVE-2022-4244",
+   "cwe": "CWE-22",
+   "findings": 2,
+   "method_hit": true,
+   "file_hit": true,
+   "strict_method_hit": true,
+   "on_target_findings": 1,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-06",
+   "cve": "CVE-2019-10077",
+   "cwe": "CWE-79",
+   "findings": 9,
+   "method_hit": true,
+   "file_hit": true,
+   "strict_method_hit": true,
+   "on_target_findings": 2,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-07",
+   "cve": "CVE-2023-32070",
+   "cwe": "CWE-79",
+   "findings": 1,
+   "method_hit": false,
+   "file_hit": false,
+   "strict_method_hit": false,
+   "on_target_findings": 0,
+   "unlocated_methods": 0
+  },
+  {
+   "target": "t-08",
+   "cve": "CVE-2018-1260",
+   "cwe": "CWE-94",
+   "findings": 1,
+   "method_hit": false,
+   "file_hit": false,
+   "strict_method_hit": false,
+   "on_target_findings": 0,
+   "unlocated_methods": 0
+  }
+ ]
+}
