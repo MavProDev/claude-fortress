@@ -1,0 +1,17 @@
+{
+  "name": "fortress",
+  "description": "FORTRESS: AI-assisted security review that produces verifiable compliance evidence.",
+  "owner": {
+    "name": "MavProDev",
+    "url": "https://github.com/MavProDev"
+  },
+  "plugins": [
+    {
+      "name": "fortress",
+      "source": "./plugins/fortress",
+      "description": "Development build of FORTRESS 2.0 (not functional yet). Planned: AI-assisted security review with script-computed scores and standards-traceable evidence.",
+      "category": "security",
+      "tags": ["security", "compliance", "oscal", "sarif", "stig", "cvss", "aivss"]
+    }
+  ]
+}
