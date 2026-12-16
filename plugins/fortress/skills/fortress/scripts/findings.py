@@ -8,6 +8,9 @@ Commands:
       assigns new IDs, and rewrites the store atomically. Prints a status summary as JSON.
   python3 findings.py fingerprint --rule-id ID --path P --start-line N --snippet-file F --repo .
       Prints {fingerprint, occurrence, path}; copy occurrence into location.occurrence.
+  python3 findings.py presence --store .fortress/findings.jsonl --repo . [--ids FTR-0001 ...]
+      Read-only integration check after fixes: for each stored finding, is its quoted code still at its
+      path (present) or gone (gone)? Writes nothing.
   python3 findings.py diff OLD.jsonl NEW.jsonl
       Compares two store snapshots by fingerprint (diff mode): findings only in NEW, only in OLD,
       and in both with a changed verdict, confidence, CVSS score or re-run status. Prints JSON.
@@ -368,6 +371,19 @@ def snapshot_errors(f: dict) -> list:
     return errs
 
 
+def presence(findings: list, repo_root, ids=None) -> list:
+    """For each finding (or those in `ids`): is its snippet still in its file? Uses the same matching as the
+    re-run classification (fingerprint.code_still_present)."""
+    out = []
+    for f in findings:
+        if ids and f.get("id") not in ids:
+            continue
+        loc = f["location"]
+        here = fpmod.code_still_present(Path(repo_root), loc["path"], loc["snippet"], int(loc.get("occurrence", 0)))
+        out.append({"id": f.get("id"), "path": loc["path"], "status": "present" if here else "gone"})
+    return out
+
+
 def _brief(f: dict) -> dict:
     loc = f.get("location") or {}
     return {"id": f.get("id"), "title": f.get("title"), "path": loc.get("path"), "start_line": loc.get("start_line"),
@@ -406,6 +422,10 @@ def main(argv=None) -> int:
     g.add_argument("--start-line", type=int, required=True)
     g.add_argument("--snippet-file", required=True)
     g.add_argument("--repo", required=True)
+    pr = sub.add_parser("presence")
+    pr.add_argument("--store", required=True)
+    pr.add_argument("--repo", required=True)
+    pr.add_argument("--ids", nargs="*")
     d = sub.add_parser("diff")
     d.add_argument("old")
     d.add_argument("new")
@@ -461,6 +481,14 @@ def main(argv=None) -> int:
             return 1
         print(json.dumps({"fingerprint": fpmod.fingerprint(a.rule_id, a.path, snippet, occ),
                           "occurrence": occ, "start_line": line, "path": fpmod.normalize_path(a.path)}))
+        return 0
+    if a.cmd == "presence":
+        try:
+            res = presence(load(a.store), a.repo, set(a.ids) if a.ids else None)
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(json.dumps(res, indent=1))
         return 0
     if a.cmd == "diff":
         try:

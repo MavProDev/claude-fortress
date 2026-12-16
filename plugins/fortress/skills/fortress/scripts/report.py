@@ -6,8 +6,10 @@
 Reads, when present in --run-dir: context.json (run facts), preflight.json (tools present/missing),
 merge.json (re-run counts), assemble.json (assemble summary: unscored, errors), osv.json (dependency hits)
 and notes.json (things the orchestrator records that no script produced: failed hunts, components left out
-by the recon cap, "needs dynamic testing" items; a JSON object of lists of strings). Missing files are
-reported as missing, never filled in.
+by the recon cap, "needs dynamic testing" items; a JSON object of lists of strings). After phase 7 it also
+reads fix-branch.json (gitsafe start), fixes.json (gitsafe log), presence.json (findings.py presence) and
+reviews.json (patch-reviewer replies by finding ID) and adds a Fixes section. Missing files are reported as
+missing, never filled in.
 
 Findings with `secret_like` evidence never have their snippet printed. Model-assigned CVSS/AIVSS values are
 listed for a person to confirm. No duration is printed except the run's own start and end timestamps.
@@ -17,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -159,6 +162,11 @@ def render(findings: list, run_dir: Path) -> str:
     for p in (osv or {}).get("problems") or []:
         L.append(f"- Lockfile not read: `{p['file']}` ({p['error']})")
     L.append("")
+    # 6b. Fixes (phase 7, only when it ran)
+    fixes = _read(run_dir, "fixes.json")
+    if fixes is not None:
+        L += _fixes_section(_read(run_dir, "fix-branch.json") or {}, fixes, _read(run_dir, "presence.json") or [],
+                            _read(run_dir, "reviews.json") or {})
     # 7. Didn't run / incomplete
     L += ["## Didn't run or incomplete", ""]
     items = []
@@ -174,6 +182,35 @@ def render(findings: list, run_dir: Path) -> str:
     # 8. Limits
     L += ["## Limits", ""] + [f"- {x}" for x in LIMITS] + [""]
     return "\n".join(L)
+
+
+FIX_RE = re.compile(r'^(Revert ")?fortress: fix (FTR-\d{4,}): ')
+
+
+def _fixes_section(branch: dict, fixes: dict, presence: list, reviews: dict) -> list:
+    """Commits on the fix branch, each with its reviewer verdict and whether the quoted code is still there.
+    "Gone" is not "fixed": only a re-run (verify mode) can mark a finding fixed."""
+    L = ["## Fixes", ""]
+    L.append(f"Branch `{branch.get('branch', 'unknown')}` from `{branch.get('base_branch', 'unknown')}` at "
+             f"`{str(fixes.get('base', ''))[:12]}`. Nothing was pushed. Review the branch before merging it.")
+    L.append("")
+    where = {p["id"]: p["status"] for p in presence}
+    rows = []
+    for c in fixes.get("commits") or []:
+        m = FIX_RE.match(c.get("subject", ""))
+        if not m:
+            continue
+        fid = m.group(2)
+        verdict = (reviews.get(fid) or {}).get("verdict", "not recorded")
+        rows.append(f"| {fid} | `{c['commit'][:12]}` | {'revert' if m.group(1) else 'fix'} | {verdict} | "
+                    f"{where.get(fid, 'not checked')} |")
+    if rows:
+        L += ["| Finding | Commit | Kind | Patch review | Quoted code |", "|---|---|---|---|---|"] + rows
+    else:
+        L.append("- no fix commits")
+    L += ["", "\"Gone\" means the quoted lines are no longer in the file; it isn't proof of a fix. Run verify mode on "
+          "the branch to re-check these findings.", ""]
+    return L
 
 
 def main(argv=None) -> int:
