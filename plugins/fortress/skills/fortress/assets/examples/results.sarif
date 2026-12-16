@@ -1,0 +1,201 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.injection.sql-like",
+              "name": "fortress.injection.sql-like",
+              "shortDescription": {
+                "text": "SQL injection in GET /notes search"
+              },
+              "fullDescription": {
+                "text": "Query parameter q (request.args) is concatenated into a LIKE clause and executed; no parameter binding."
+              },
+              "help": {
+                "text": "Use a bound parameter: execute(\"... LIKE ?\", (f\"%{term}%\",)).",
+                "markdown": "Use a bound parameter: execute(\"... LIKE ?\", (f\"%{term}%\",))."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-089"
+                ],
+                "precision": "high",
+                "security-severity": "9.3"
+              }
+            },
+            {
+              "id": "fortress.secrets.hardcoded-signing-key",
+              "name": "fortress.secrets.hardcoded-signing-key",
+              "shortDescription": {
+                "text": "Hard-coded JWT signing key"
+              },
+              "fullDescription": {
+                "text": "The HS256 signing key for session tokens is a constant in source, so anyone with the code can mint tokens."
+              },
+              "help": {
+                "text": "Load the key from a secret store at startup and rotate the current value.",
+                "markdown": "Load the key from a secret store at startup and rotate the current value."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-321"
+                ],
+                "precision": "high",
+                "security-severity": "9.1"
+              }
+            },
+            {
+              "id": "fortress.agents.model-chosen-shell",
+              "name": "fortress.agents.model-chosen-shell",
+              "shortDescription": {
+                "text": "Model-chosen shell command from ticket text runs with shell=True"
+              },
+              "fullDescription": {
+                "text": "Ticket text goes into the prompt; the last line of the model's reply is run in a shell."
+              },
+              "help": {
+                "text": "Ticket text goes into the prompt; the last line of the model's reply is run in a shell.",
+                "markdown": "Ticket text goes into the prompt; the last line of the model's reply is run in a shell."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-078"
+                ],
+                "precision": "medium",
+                "security-severity": "9.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.injection.sql-like",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "SQL injection in GET /notes search"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "notes_api.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "startColumn": 5,
+                  "endLine": 15,
+                  "endColumn": 96
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "70183eabdc1cac9b998c20826c9aa4c7354db596eed2a27702d9157b947f27a8"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.3,
+            "fortress/cvssSeverity": "Critical"
+          }
+        },
+        {
+          "ruleId": "fortress.secrets.hardcoded-signing-key",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Hard-coded JWT signing key"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "notes_api.py"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 1,
+                  "endLine": 8,
+                  "endColumn": 54
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "9ba88cacfde321917dc047a3c9b4b9318fdf64c94b874a5bb60d937cb0682bac"
+          },
+          "properties": {
+            "fortress/id": "FTR-0002",
+            "fortress/verdict": "confirmed",
+            "fortress/confidence": "high",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.1,
+            "fortress/cvssSeverity": "Critical"
+          }
+        },
+        {
+          "ruleId": "fortress.agents.model-chosen-shell",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "Model-chosen shell command from ticket text runs with shell=True [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "summarizer.py"
+                },
+                "region": {
+                  "startLine": 8,
+                  "startColumn": 5,
+                  "endLine": 8,
+                  "endColumn": 86
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "be4888f97bdff1e304f4fd80b9a48a9e8c2ec78f6602d77401acd39f634f832b"
+          },
+          "properties": {
+            "fortress/id": "FTR-0003",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 9.3,
+            "fortress/cvssSeverity": "Critical",
+            "fortress/aivssVector": "AIVSS:1.0/LC:I/CP:N/AP:N/RH:X/ES:M",
+            "fortress/aivss": 9.7,
+            "fortress/aivssProvisional": true
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

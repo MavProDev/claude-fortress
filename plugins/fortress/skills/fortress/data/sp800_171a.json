@@ -68,7 +68,7 @@
    "requirement": "3.1.15",
    "text": "access to the identified security-relevant information via remote access is authorized."
   },
-  "3.1.16[a] ": {
+  "3.1.16[a]": {
    "requirement": "3.1.16",
    "text": "wireless access points are identified."
   },
@@ -76,7 +76,7 @@
    "requirement": "3.1.16",
    "text": "wireless access is authorized prior to allowing such connections."
   },
-  "3.1.17[a] ": {
+  "3.1.17[a]": {
    "requirement": "3.1.17",
    "text": "wireless access to the system is protected using encryption."
   },
@@ -108,7 +108,7 @@
    "requirement": "3.1.1",
    "text": "authorized users are identified."
   },
-  "3.1.1[b] ": {
+  "3.1.1[b]": {
    "requirement": "3.1.1",
    "text": "processes acting on behalf of authorized users are identified."
   },
@@ -1282,7 +1282,7 @@
   }
  },
  "provenance": {
-  "fetched": "2026-12-06",
+  "fetched": "2026-12-16",
   "generator": "scripts/refresh_data.py sp800_171a",
   "license": "US Government work (public domain in the US)",
   "note": "CPRT labels this document 'Assessing Enhanced Security Requirements…' but its link and content are SP 800-171A (110 requirements, 320 determination statements).",

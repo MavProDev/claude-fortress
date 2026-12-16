@@ -22,6 +22,16 @@ def load(n):
     return json.loads((DATA / f"{n}.json").read_text())
 
 
+
+def pack_today():
+    """Newest `fetched` date in the real data pack: linting the real pack "as of" that day never sees a
+    future fetch date, and doesn't rot when the pack is refreshed (a fixed date did, in PR6)."""
+    import json as _json
+    from datetime import date as _date
+    data = Path(__file__).resolve().parents[2] / "plugins/fortress/skills/fortress/data"
+    return max(_date.fromisoformat(_json.loads(p.read_text())["provenance"]["fetched"])
+               for p in data.glob("*.json"))
+
 class TestPackIntegrity(unittest.TestCase):
     def test_every_target_has_a_file_with_matching_generator(self):
         for name in rd.TARGETS:
@@ -79,7 +89,7 @@ class TestPackIntegrity(unittest.TestCase):
         self.assertEqual({k: tuple(v) for k, v in t["table_6_baseline"]["rows"].items()}, aivss.TABLE_6)
 
     def test_lint_passes_on_real_pack(self):
-        r = fl.lint(HERE.parents[1], today=date(2026, 12, 6))
+        r = fl.lint(HERE.parents[1], today=pack_today())
         self.assertEqual([str(e) for e in r.errors], [])
 
 
@@ -131,7 +141,7 @@ class TestLintStdIds(unittest.TestCase):
             shutil.copytree(HERE.parents[1] / ".claude-plugin", root / ".claude-plugin")
             ref = root / "plugins/fortress/skills/fortress/references/x.md"
             ref.write_text("Maps to AML.T0058 and CWE-20 and CWE-89.\n")
-            r = fl.lint(root, today=date(2026, 12, 6))
+            r = fl.lint(root, today=pack_today())
             self.assertEqual([e.code for e in r.errors], ["STD_ID"])
             self.assertIn("AML.T0058", str(r.errors[0]))
             self.assertIn("CWE-20", " ".join(str(w) for w in r.warnings))
@@ -202,6 +212,25 @@ class TestParsersOffline(unittest.TestCase):
         with self.assertRaises(rd.SourceChanged):
             rd.parse_sp800_171a(cprt(319))
 
+    def test_171a_ids_trimmed_and_checked(self):
+        # PR6: NIST's CPRT export had trailing spaces on three IDs ("DS-3.1.1[b] "), so standards.check
+        # rejected the correct ID. The parser strips them and refuses malformed IDs.
+        def cprt(ids):
+            els = [{"element_type": "determination", "element_identifier": i, "text": "t"} for i in ids]
+            els += [{"element_type": "determination", "element_identifier": f"DS-3.2.{n}[a]", "text": "t"}
+                    for n in range(320 - len(ids))]
+            return json.dumps({"response": {"elements": {"documents": [{"version": "1"}], "elements": els}}}).encode()
+        objs = rd.parse_sp800_171a(cprt(["DS-3.1.1[b] ", "DS-3.14.4"]))[1]
+        self.assertIn("3.1.1[b]", objs)
+        self.assertEqual(objs["3.14.4"]["requirement"], "3.14.4")  # single-objective requirements have no suffix
+        with self.assertRaises(rd.SourceChanged):
+            rd.parse_sp800_171a(cprt(["DS-3.1.1 [b]"]))
+
+    def test_committed_171a_ids_all_pass_standards_check(self):
+        bad = [k for k in load("sp800_171a")["items"]
+               if k != k.strip() or ("[" in k and std.check(k)["level"] == "error")]
+        self.assertEqual(bad, [])
+
 
 class TestAuditFixesPR3(unittest.TestCase):
     def test_find_ids_needs_context_for_bare_numeric_families_a11(self):
@@ -219,7 +248,7 @@ class TestAuditFixesPR3(unittest.TestCase):
             shutil.copytree(HERE.parents[1] / ".claude-plugin", root / ".claude-plugin")
             ref = root / "plugins/fortress/skills/fortress/references/x.md"
             ref.write_text("<!-- fortress-lint: allow std-id -- example of a retired ID -->\nAML.T0058 was removed.\n")
-            self.assertEqual(fl.lint(root, today=date(2026, 12, 6)).errors, [])
+            self.assertEqual(fl.lint(root, today=pack_today()).errors, [])
 
     def test_deprecated_cci_is_error_a7(self):
         dep = next(k for k, v in load("cci")["items"].items() if v["status"] == "deprecated")
