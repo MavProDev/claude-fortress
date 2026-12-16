@@ -6,9 +6,10 @@ description: >-
   AIVSS scores with scripts (never by the model), checks every CWE, OWASP, NIST and STIG ID against a pinned data pack,
   ingests SARIF from Claude Security and other scanners plus OSV dependency advisories, and keeps a findings store that
   tells new, re-confirmed, not-re-confirmed and fixed findings apart across runs. Writes SARIF 2.1.0 for GitHub code
-  scanning. Use when the user asks for a security review, security audit, vulnerability scan or compliance evidence
+  scanning, NIST OSCAL assessment results and POA&M, ASD STIG and SP 800-171 evidence tables, and a findings
+  report, all as evidence rather than compliance determinations. Use when the user asks for a security review, security audit, vulnerability scan or compliance evidence
   for code, runs /fortress, or wants to re-verify or compare earlier FORTRESS results. Modes: quick, full, verify,
-  diff. Development build: compliance reports and remediation are not included yet.
+  diff. Development build: remediation is not included yet.
 license: MIT
 allowed-tools: Read Grep Glob
 ---
@@ -18,9 +19,8 @@ FORTRESS reviews a repository for security weaknesses and records each result as
 exact code it rests on, an independent verdict, scores computed by published algorithms, and standards IDs that exist
 in a pinned data pack.
 
-This is a development build of FORTRESS 2.0. It runs the review pipeline below and writes the findings store, SARIF
-and a summary report. Compliance outputs (OSCAL, STIG and SP 800-171 evidence tables) and remediation come in later
-builds; if the user asks for them, say so.
+This is a development build of FORTRESS 2.0. It runs the review pipeline below and writes the findings store, SARIF,
+OSCAL, evidence tables and a report. Remediation comes in a later build; if the user asks for fixes, say so.
 
 ## Paths
 
@@ -68,8 +68,7 @@ procedure file and follow it; it says which phases run.
 
 ## Phases
 
-Read each phase file when that phase starts, not before. Phases 5 (evidence) and 7 (remediation) are not in this
-build.
+Read each phase file when that phase starts, not before. Phase 7 (remediation) is not in this build.
 
 | Phase | File | Produces (in `.fortress/runs/<RUN_ID>/`) |
 |---|---|---|
@@ -79,9 +78,10 @@ build.
 | 3 Verify | [3-verify.md](references/phases/3-verify.md) | `unique.jsonl`, a verdict per candidate |
 | 4 Score and map | [4-score-map.md](references/phases/4-score-map.md) | `pieces.jsonl`, `run.jsonl` |
 | 8 Persist | [8-persist.md](references/phases/8-persist.md) | updated store, `merge.json`, `store.jsonl` |
+| 5 Evidence | [5-evidence.md](references/phases/5-evidence.md) | `oscal/`, `evidence/` (POA&M CSV, STIG and 800-171 tables, AO summary) |
 | 6 Report | [6-report.md](references/phases/6-report.md) | `results.sarif`, `report.md`, `triage.json` |
 
-Persist runs before report, because SARIF and the report are built from the merged store.
+Persist runs before evidence and report, because both are built from the merged store.
 
 ## Subagents
 

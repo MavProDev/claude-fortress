@@ -1,3 +1,5 @@
 PyYAML>=6.0
 jsonschema>=4.20
 cvss>=3.6,<4
+# OSCAL JSON schemas use \p{L}/\p{N} Unicode classes, which the stdlib re module rejects (PR6)
+regex>=2024.0

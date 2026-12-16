@@ -2,7 +2,7 @@
   "name": "fortress",
   "displayName": "FORTRESS",
   "version": "2.0.0-alpha.1",
-  "description": "Development build of FORTRESS 2.0: AI-assisted security review with independent verification, script-computed CVSS 4.0 and AIVSS scores, standards IDs checked against a pinned data pack, a findings store across runs, and SARIF output. Compliance reports and remediation are not included yet.",
+  "description": "Development build of FORTRESS 2.0: AI-assisted security review with independent verification, script-computed CVSS 4.0 and AIVSS scores, standards IDs checked against a pinned data pack, a findings store across runs, SARIF, OSCAL assessment results and POA&M, and STIG and SP 800-171 evidence tables. Remediation is not included yet.",
   "author": {
     "name": "MavProDev",
     "url": "https://github.com/MavProDev"
