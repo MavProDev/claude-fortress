@@ -277,8 +277,11 @@ def parse_sp800_171a(raw: bytes):
     objs = {}
     for e in els:
         if e["element_type"] == "determination":
-            oid = e["element_identifier"]
+            # NIST's CPRT export has trailing spaces on some identifiers (e.g. "DS-3.1.1[b] "); without strip()
+            # standards.check rejected the correct ID (found while building PR6's evidence tables).
+            oid = e["element_identifier"].strip()
             expect(oid.startswith("DS-"), f"unexpected determination id {oid}")
+            expect(re.match(r"^3\.\d{1,3}\.\d{1,3}(\[[a-z]\])?$", oid[3:]) is not None, f"malformed determination id {oid!r}")
             objs[oid[3:]] = {"requirement": oid[3:].split("[")[0], "text": e["text"]}
     expect(len(objs) == 320, f"800-171A has 320 determination statements, parsed {len(objs)}")
     return doc, objs
