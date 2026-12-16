@@ -15,24 +15,20 @@ whose code is still present.
 
 ## Summary report
 
-Write `.fortress/runs/<RUN_ID>/report.md` and show its summary in the conversation. Build every number from the
-files, never from memory:
+Render the report from the files (every number comes from data):
 
-1. **Run:** run ID, mode, scope, tools present and missing, whether OSV ran or the result is incomplete.
-2. **Counts:** the status summary from `findings.py merge`, and the assemble summary.
-3. **Findings:** one row per confirmed or needs-review finding: ID, title, path and line, CWE, CVSS score and
-   severity (or "not scored" with the reason), verifier verdict and confidence, re-run status.
-4. **Needs a person:** model-assigned CVSS and AIVSS values awaiting human confirmation; needs-review findings and
-   what each depends on.
-5. **Rejected candidates:** count, and each one's one-line reason.
-6. **Dependencies:** OSV hits with package, version and osv.dev links, exactly as `osv.json` lists them.
-7. **Didn't run / incomplete:** missing tools, failed hunts, findings that couldn't be assembled, "needs dynamic
-   testing" items, components left out by the recon cap.
-8. **Limits:** results are from an AI-assisted review and can miss issues; a clean result is not proof of security;
-   mappings to standards are evidence relevant to a control, never a determination that it is met or not met.
+```
+python3 "<skill-dir>/scripts/report.py" --store .fortress/findings.jsonl --run-dir .fortress/runs/<RUN_ID>
+```
 
-Never state how long anything took unless you measured it with the system clock, and then say so. Never quote a
-`secret_like` snippet.
+Before rendering, write anything only you know to `.fortress/runs/<RUN_ID>/notes.json` as lists of strings:
+`failed_hunts`, `left_out_by_cap`, `needs_dynamic_testing`, `other` (for example "No SBOM: no generator
+present"). Save the assemble summary as `assemble.json` and the merge counts as `merge.json` (phase 8).
+The report lists what didn't run, withholds snippets of secret-related findings, and asks a person to confirm
+model-proposed vectors.
+
+Show the user the report's Run, Counts and Findings sections and the paths of the evidence files from phase 5.
+Never state how long anything took beyond the start and end times the context recorded.
 
 ## Gate 2: triage
 

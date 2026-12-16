@@ -7,7 +7,8 @@ Goal: know what can run, what will leave the machine, and what the user agreed t
 1. **Run directory.** Create the run ID from the system clock, never from your own estimate:
    `date -u +%Y%m%dT%H%M%SZ`. Make `.fortress/runs/<RUN_ID>/` in the repository root. If `.fortress/.gitignore` doesn't
    exist, write it with the single line `*` and tell the user: findings can quote code and secrets, so the folder is
-   kept out of git unless they choose to commit it.
+   kept out of git unless they choose to commit it. Then record the run's facts:
+   `python3 "<skill-dir>/scripts/context.py" start --repo . --run-id <RUN_ID> --mode <MODE> [--offline] [--scope PATH ...] --out .fortress/runs/<RUN_ID>/context.json`.
 2. **Tool inventory.** Run
    `python3 "<skill-dir>/scripts/preflight.py" --repo . [--offline] > .fortress/runs/<RUN_ID>/preflight.json`.
    It never installs anything. Show the user a short table: each tool present or missing, and for missing tools the
