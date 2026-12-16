@@ -35,6 +35,16 @@ LOCK = """{
 """
 
 
+
+def pack_today():
+    """Newest `fetched` date in the real data pack: linting the real pack "as of" that day never sees a
+    future fetch date, and doesn't rot when the pack is refreshed (a fixed date did, in PR6)."""
+    import json as _json
+    from datetime import date as _date
+    data = Path(__file__).resolve().parents[2] / "plugins/fortress/skills/fortress/data"
+    return max(_date.fromisoformat(_json.loads(p.read_text())["provenance"]["fetched"])
+               for p in data.glob("*.json"))
+
 class TestViews(unittest.TestCase):
     def test_committed_views_are_current(self):
         self.assertEqual(rv.stale(), [])
@@ -55,12 +65,12 @@ class TestViews(unittest.TestCase):
             shutil.copytree(ROOT / "plugins", root / "plugins")
             shutil.copytree(ROOT / ".claude-plugin", root / ".claude-plugin")
             view = root / "plugins/fortress/skills/fortress/references/standards/owasp.md"
-            self.assertEqual(fl.lint(root, today=date(2026, 12, 6)).errors, [])
+            self.assertEqual(fl.lint(root, today=pack_today()).errors, [])
             view.write_text(view.read_text() + "edited\n")
-            self.assertEqual([e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors], ["VIEWS"])
+            self.assertEqual([e.code for e in fl.lint(root, today=pack_today()).errors], ["VIEWS"])
             view.unlink()
             # SKILL.md links to the view, so deleting it is also a broken link.
-            self.assertEqual(sorted(e.code for e in fl.lint(root, today=date(2026, 12, 6)).errors),
+            self.assertEqual(sorted(e.code for e in fl.lint(root, today=pack_today()).errors),
                              ["LINK", "VIEWS"])
 
 
