@@ -9,10 +9,19 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR4 open as stacked drafts, audit findings fixed; PR5 done incl. after-run (#10), awaiting owner review; PR6–PR9 not started | PRs #5–#8, #10 |
+| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR5 merged into `fortress-overhaul` (2026-12-16); PR6 compliance evidence open (#11); PR7 remediation + git safety open (stacked on PR6); PR8–PR9 not started. `fortress-overhaul` → master (#4) held until the owner pushes the `v1-legacy` tag and the ClaudeSuite release ships | PRs #11, PR7 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
 
-## Phase 4 progress (updated 2026-12-06, after the audit fixes)
+## Phase 4 progress, 2026-12-16
+- PR1–PR5 merged into `fortress-overhaul` with merge commits; 350 tests + lint passed on the merged tree.
+- PR6 `fortress-v2/pr6-compliance` (#11, base fortress-overhaul): OSCAL AP/AR/POA&M v1.2.3 validated against
+  vendored NIST schemas, POA&M CSV (FedRAMP v3.0 column names), STIG/800-171 evidence tables, AO summary,
+  security.txt and SBOM checks, report.py, examples (`tools/make_examples.py`). Decisions in `04-PLAN.md` §7.
+- PR7 `fortress-v2/pr7-remediation` (base pr6): phase 7 (opt-in, Gate 3), `scripts/gitsafe.py`,
+  `fortress-patch-reviewer` subagent, `findings.py presence`, report Fixes section; D8 tested on scripted
+  fixture repositories (`tools/tests/test_pr7_gitsafe.py`). 385 tests pass on Python 3.9 and 3.13.
+
+## Phase 4 progress (2026-12-06, after the audit fixes)
 | PR | Branch (base) | Draft PR | State |
 |---|---|---|---|
 | 1 skeleton + CI + lint | `fortress-v2/pr1-skeleton` (fortress-overhaul) | MavProDev/claude-fortress#5 | audit fixes in; CI green |
