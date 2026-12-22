@@ -1,0 +1,631 @@
+{
+ "repo": "MavProDev/claude-fortress",
+ "plugin_commit": "4a11cf945680e2cc74b0baca4de8e9828f5a2dfd",
+ "legacy_commit": "5e17d1de5f4a12a2d350cb629994a8e0392217de",
+ "files": [
+  {
+   "path": "plugin/.claude-plugin/plugin.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/.claude-plugin/plugin.json",
+   "sha256": "bd3df9ad35597ffba7c355b2b5993926d7f1b842fcd750749f6f521eff1746b6",
+   "bytes": 769
+  },
+  {
+   "path": "plugin/agents/fortress-hunter.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/agents/fortress-hunter.md",
+   "sha256": "769817dbcea0b56f442f6c0cd0f0128fffa3df9d6425979470c1d62888e5edbe",
+   "bytes": 2273
+  },
+  {
+   "path": "plugin/agents/fortress-mapper.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/agents/fortress-mapper.md",
+   "sha256": "f9fc10db0657a246f9c9940019d0edae58b4244b54b983b4f9eb4d34062da261",
+   "bytes": 2122
+  },
+  {
+   "path": "plugin/agents/fortress-patch-reviewer.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/agents/fortress-patch-reviewer.md",
+   "sha256": "b41ff36beab35abf62307250c41478f33c17a77e5dcced8dd4a2277b369d4454",
+   "bytes": 1927
+  },
+  {
+   "path": "plugin/agents/fortress-recon.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/agents/fortress-recon.md",
+   "sha256": "3b28490d83773f225c1746d7c39db32e8761fee66742f6a993d756ae4d3d2cf9",
+   "bytes": 2175
+  },
+  {
+   "path": "plugin/agents/fortress-verifier.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/agents/fortress-verifier.md",
+   "sha256": "adb09be81fcef69c33a3ff92457afea328a5abd2e84952f621a0e3e71544d772",
+   "bytes": 2604
+  },
+  {
+   "path": "plugin/skills/fortress/SKILL.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/SKILL.md",
+   "sha256": "c44a33b4a238d9b8e89d361452a16fb8b2ec0b907fc00bc9b7fcb4b7354891e9",
+   "bytes": 8478
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/README.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/README.md",
+   "sha256": "6b59fe82a883d8fa4473436dcaf12ae0c05d6cb9f72a29a2b264dc04dfc8d5d3",
+   "bytes": 964
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/evidence/ao-summary.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/evidence/ao-summary.md",
+   "sha256": "952842c2f879b6a3d2d83c9a10be9bc4a876b12c72186c60f5077f31d0d5e235",
+   "bytes": 1429
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/evidence/poam.csv",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/evidence/poam.csv",
+   "sha256": "3489e0714589fa5e473ed8a0b5f8f5759a890dcbface2acc00d562cd81bbf2f9",
+   "bytes": 1773
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/evidence/sp800-171.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/evidence/sp800-171.md",
+   "sha256": "64afd79ac6ec3babb1e9f400fdc5acb168f23c24c1c8ab2c273c5aa6842fa196",
+   "bytes": 13578
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/findings.jsonl",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/findings.jsonl",
+   "sha256": "4c16fc078a73307e8ca0a4dbbc9c16f570869f013f4e8f2383bd6d216b5d2378",
+   "bytes": 5859
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/oscal/assessment-plan.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/oscal/assessment-plan.json",
+   "sha256": "c4e093a4a69b3de800ddd7a6030a70724563d5e6296625bec8721b2f8304bee2",
+   "bytes": 1829
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/oscal/assessment-results.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/oscal/assessment-results.json",
+   "sha256": "f5e8ad73a911b370a26372224d9d0a84ba8f92e6cc342ceff10db5604b0db4ad",
+   "bytes": 7562
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/oscal/poam.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/oscal/poam.json",
+   "sha256": "ee072d30ef51e6d01bb41b8f944782f15c5c0bf1c6ef5426bcc105f4e18b0205",
+   "bytes": 6088
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/report.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/report.md",
+   "sha256": "e081b9479bc2bff808a951f5702880b7de7f006363142b59a4ab3c88050ecfad",
+   "bytes": 3555
+  },
+  {
+   "path": "plugin/skills/fortress/assets/examples/results.sarif",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/examples/results.sarif",
+   "sha256": "01df39fb646db789cdea1f82214b0ff126730b511eb4bed400abcf0be139ba84",
+   "bytes": 7508
+  },
+  {
+   "path": "plugin/skills/fortress/assets/schemas/fortress-finding-v1.schema.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/schemas/fortress-finding-v1.schema.json",
+   "sha256": "d86f293352b7534443b42eee1d9784ff9e7a354663627a0cd2049bfd5fbe24a4",
+   "bytes": 7839
+  },
+  {
+   "path": "plugin/skills/fortress/assets/schemas/oscal/README.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/schemas/oscal/README.md",
+   "sha256": "0b6b7f33a2b9df21c276c03338c450c956e32810df6b10d8a5aa548fd5e293a6",
+   "bytes": 1028
+  },
+  {
+   "path": "plugin/skills/fortress/assets/schemas/oscal/oscal_assessment-plan_schema.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/schemas/oscal/oscal_assessment-plan_schema.json",
+   "sha256": "ea687b9d0ab1d84c9cb11ee0a5e22b17956fe892ee93f5acca937bef81d23ea2",
+   "bytes": 144952
+  },
+  {
+   "path": "plugin/skills/fortress/assets/schemas/oscal/oscal_assessment-results_schema.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/schemas/oscal/oscal_assessment-results_schema.json",
+   "sha256": "4034e2032332dbf597e59e0646ec16c2c31df992962490371e91f47b219ff42c",
+   "bytes": 152214
+  },
+  {
+   "path": "plugin/skills/fortress/assets/schemas/oscal/oscal_poam_schema.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/assets/schemas/oscal/oscal_poam_schema.json",
+   "sha256": "f4fd94487408a9589954b5b92d88965c984d4f79b85365cc574b860898759437",
+   "bytes": 148253
+  },
+  {
+   "path": "plugin/skills/fortress/data/README.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/README.md",
+   "sha256": "f782aeca14b165d1483a4ef4b7b8c981761a5566cbfdce9a6d2eb3936c11b484",
+   "bytes": 5214
+  },
+  {
+   "path": "plugin/skills/fortress/data/_schema/provenance.schema.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/_schema/provenance.schema.json",
+   "sha256": "82d739c1864e97cbed4ba4258eb8292bb96c3931272595490b8693930134dfe8",
+   "bytes": 895
+  },
+  {
+   "path": "plugin/skills/fortress/data/aivss_tables.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/aivss_tables.json",
+   "sha256": "488d157545c7c4c23897057721ad0b96f34d776df1ad4983113cfe00848226d2",
+   "bytes": 1908
+  },
+  {
+   "path": "plugin/skills/fortress/data/asd_stig.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/asd_stig.json",
+   "sha256": "47fc5f6f7bc61288b2573f57301973876cae34be78cdc49049acb31490eb15c7",
+   "bytes": 102054
+  },
+  {
+   "path": "plugin/skills/fortress/data/atlas.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/atlas.json",
+   "sha256": "d6b7012b99be14f4a5b494f4d06d8466178b09844341b2b8d6982fea19487f51",
+   "bytes": 39224
+  },
+  {
+   "path": "plugin/skills/fortress/data/attack.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/attack.json",
+   "sha256": "21b73caf3db4339f5adb5262d71ecaab2a6930dc48179bc54874db4672b870bf",
+   "bytes": 72668
+  },
+  {
+   "path": "plugin/skills/fortress/data/cci.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/cci.json",
+   "sha256": "861a2886abf6af8e38901a3817e4f915d2413166c18176aa6ee8c95bc0d5ccdb",
+   "bytes": 438841
+  },
+  {
+   "path": "plugin/skills/fortress/data/cwe.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/cwe.json",
+   "sha256": "6869a646b6f54ce10d319fcf08fe03171ac7d61bd3fe61ac0a76d847940853ce",
+   "bytes": 265739
+  },
+  {
+   "path": "plugin/skills/fortress/data/cwe_top25.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/cwe_top25.json",
+   "sha256": "ca16d9e12401fd5012cdcfc1aa5dd23b25eac633739641f033d3f9feb4fb0d48",
+   "bytes": 1510
+  },
+  {
+   "path": "plugin/skills/fortress/data/owasp_agentic.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/owasp_agentic.json",
+   "sha256": "3c9e92641d7d6c506ec6db4f66ad52fd75a14ef57953aa4910485a1b747d906a",
+   "bytes": 1078
+  },
+  {
+   "path": "plugin/skills/fortress/data/owasp_api.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/owasp_api.json",
+   "sha256": "f24a9efb52e7e83001c4b3ba1fa0233dfdc5c6f2b29e9cfadbd24a577d35a9c1",
+   "bytes": 939
+  },
+  {
+   "path": "plugin/skills/fortress/data/owasp_llm_2025.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/owasp_llm_2025.json",
+   "sha256": "cdea3a1597cc3d8d0eb6270dd9f6a30e15042dd2e3f3fdc1fd07184e32a96824",
+   "bytes": 1046
+  },
+  {
+   "path": "plugin/skills/fortress/data/owasp_llm_2026.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/owasp_llm_2026.json",
+   "sha256": "b28b06220d17df07e8471538686afb49ad6ad9bb9b629f344f36313c37380e87",
+   "bytes": 1070
+  },
+  {
+   "path": "plugin/skills/fortress/data/owasp_top10.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/owasp_top10.json",
+   "sha256": "df59a2a36ac84cbfda9f169a4e956fd784260ff711e581e9feb26ad9f4277dfa",
+   "bytes": 855
+  },
+  {
+   "path": "plugin/skills/fortress/data/sources/asd_summaries.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/sources/asd_summaries.json",
+   "sha256": "0822e92e7bc350093c9bba569dc6ae790fc76b72edd7c98f76b9dd4c56a36e15",
+   "bytes": 78134
+  },
+  {
+   "path": "plugin/skills/fortress/data/sp800_171.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/sp800_171.json",
+   "sha256": "a58fa57f144545e617b60726efa18d56ef4acb6dde21e800f7a58fe773b65292",
+   "bytes": 22085
+  },
+  {
+   "path": "plugin/skills/fortress/data/sp800_171a.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/sp800_171a.json",
+   "sha256": "4dc928051b376e9d155e1a968242341c570b54317063fb4723e11dd4a18d6ca3",
+   "bytes": 44982
+  },
+  {
+   "path": "plugin/skills/fortress/data/sp800_53.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/sp800_53.json",
+   "sha256": "bdca8f2ea9fff20c262ab22fcb32c08cbd649c7fdafa1d329d3f254e405f37d1",
+   "bytes": 430737
+  },
+  {
+   "path": "plugin/skills/fortress/data/ssdf.json",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/data/ssdf.json",
+   "sha256": "118d7de02da72258ca7c90c934548fe6a6cdb234651842178edd9ee27d70f089",
+   "bytes": 9828
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/README.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/README.md",
+   "sha256": "87da0e4f7e2dcc878623e836b80d8daa759a802eb32849ae412cf2df26932048",
+   "bytes": 3616
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/access-control.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/access-control.md",
+   "sha256": "81fb990dded18b5e457008b82327e254ac43ce15726e8cc9e7dbf0eabd7de5f4",
+   "bytes": 5846
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/agents-and-mcp.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/agents-and-mcp.md",
+   "sha256": "aa888c0ff0f53c010847a394c610e89f645758d03dd04f5b62eedd399bb33633",
+   "bytes": 10850
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/api-protocols.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/api-protocols.md",
+   "sha256": "de59a326d0b145504281de43783aa5351e5d7cf526d0e2f122948903d572b570",
+   "bytes": 7050
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/auth-and-sessions.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/auth-and-sessions.md",
+   "sha256": "c6704533d7dcb76ae1cfb92a5c026c09aed314f2f28fa78695356a458db01480",
+   "bytes": 9786
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/cloud-and-containers.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/cloud-and-containers.md",
+   "sha256": "56e826400f26eb42110f61b563dc80b2bb3350618122f6b6206ca798b0a09b4c",
+   "bytes": 7499
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/configuration-and-errors.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/configuration-and-errors.md",
+   "sha256": "46eb9e065ddff0b5e0fb109b86693e186cfdb0d39a8184480c080f52aba4651b",
+   "bytes": 6649
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/data-stores.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/data-stores.md",
+   "sha256": "cf57449f1b4f85c7044353d2957b821fe103f405493be53203f71d24d7be495d",
+   "bytes": 6274
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/files-and-parsing.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/files-and-parsing.md",
+   "sha256": "39d15054521bd953ccd50677ace54a0880f46b2348a09a3a8c074d164761b6e6",
+   "bytes": 6456
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/llm-and-agents.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/llm-and-agents.md",
+   "sha256": "399828bd9718f06b6877c3531b1251276d98afa2e392f7456a02d840b47f208d",
+   "bytes": 9369
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/logic-and-concurrency.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/logic-and-concurrency.md",
+   "sha256": "60fbbefac955bfe331254ade3024ae5727bf018fb28f3590ad8ae4e6decb20db",
+   "bytes": 6759
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/memory-safety.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/memory-safety.md",
+   "sha256": "1930011ac2a88d386b08c830f1fa6aba55eb2420566804dfa7e66653aca3ee4e",
+   "bytes": 7352
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/payments-and-web3.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/payments-and-web3.md",
+   "sha256": "d037b23558e099ae353c171856da4bc08d03bba2a5b1efe3dcb4ea7c21dd39de",
+   "bytes": 9763
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/privacy-and-logging.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/privacy-and-logging.md",
+   "sha256": "682acf4fcd853210d6b535d394a4aa0abbe8dd716b558a1993a83e3b468231d5",
+   "bytes": 6349
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/requests-and-redirects.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/requests-and-redirects.md",
+   "sha256": "c613200b8dc87f24ba905a3078d128d47e0850e4f009b9da8ba2bd98d6c819f3",
+   "bytes": 3567
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/secrets-and-crypto.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/secrets-and-crypto.md",
+   "sha256": "21ab325ca09787884f8107063bac0573b6b8dbebe7e30f15647492cec9cd4966",
+   "bytes": 7238
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/supply-chain-and-build.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/supply-chain-and-build.md",
+   "sha256": "1e4a227798f86e6a54787d0d2439f66154b114deb5bfcbd3fb3a1c07c154c807",
+   "bytes": 7235
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/web-config-and-transport.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/web-config-and-transport.md",
+   "sha256": "f46a2ec77ad0921447bc1d18b80437b536c22ca86f2daaa2371bb1a7746e05bc",
+   "bytes": 6998
+  },
+  {
+   "path": "plugin/skills/fortress/references/checklists/web-injection.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/checklists/web-injection.md",
+   "sha256": "323f3d72dbed0a9ec493469e8988306e8450db4dbd44029e3928a59dbd29d5cb",
+   "bytes": 7838
+  },
+  {
+   "path": "plugin/skills/fortress/references/dynamic-testing.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/dynamic-testing.md",
+   "sha256": "7b38550a2ffd24cf183236c9c446b51453b5b7caa9de025d39a66659d0053307",
+   "bytes": 11203
+  },
+  {
+   "path": "plugin/skills/fortress/references/modules/eu-ai-act-cra.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/modules/eu-ai-act-cra.md",
+   "sha256": "291ccc9556ce2dbafdcc86b5cdc3b18785235692209e1aa72a6f91ed3f21b54f",
+   "bytes": 3872
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/0-preflight.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/0-preflight.md",
+   "sha256": "84c915bbb4cbf39ce383b149413fcd469e5dde8f881096d8df668576c032427d",
+   "bytes": 2601
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/1-ingest.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/1-ingest.md",
+   "sha256": "508c675cc31ee841a9f1068c148fb929c27293a03f778ea9ac4b5a9e43dfe3fc",
+   "bytes": 1633
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/2-hunt.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/2-hunt.md",
+   "sha256": "cbc39f5299d135ccdbe5b6aeaaefc702945b55bc9f83011676e17b71454e8f6e",
+   "bytes": 2023
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/3-verify.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/3-verify.md",
+   "sha256": "ba23cb907be6e975e177583cba0069297dc324394a76223914793d6e8d094e9d",
+   "bytes": 2432
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/4-score-map.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/4-score-map.md",
+   "sha256": "48782cae77ba8d0b2b26999ae1770cf44c108a7465d4df73ca33e2f2259b735d",
+   "bytes": 2761
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/5-evidence.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/5-evidence.md",
+   "sha256": "e494756ee040b7ade5fed78ad34abbe3f01533a6d72f39f14885ec02a51e7687",
+   "bytes": 2845
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/6-report.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/6-report.md",
+   "sha256": "018d89a842d2f6c6e9f5ff051ab427eecd30c076cb68d57ad013f9e8e61b4631",
+   "bytes": 1729
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/7-remediate.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/7-remediate.md",
+   "sha256": "93e0447a645dfeaea7c6c374b14c1b8991f01c35ab4968314664a5dd80da01e4",
+   "bytes": 4870
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/8-persist.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/8-persist.md",
+   "sha256": "d71861ce7f4f8d97bccebe3eca9dd77684e9f4b422689db36bf9233ae40b5ab4",
+   "bytes": 1202
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/mode-diff.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/mode-diff.md",
+   "sha256": "3c591389b7c444b93726cc75deba2ab00aff09d95febf09834bcb5a81ad9f01c",
+   "bytes": 849
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/mode-full.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/mode-full.md",
+   "sha256": "cceaa0d483a94f424a36a62bd284ad09344e4997e13f2fd8325ebdbdf10b0303",
+   "bytes": 879
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/mode-quick.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/mode-quick.md",
+   "sha256": "1c4078c667ec133b4b8185d3fabc50c6588dde1e6a3343098c5c0e577ce50bb4",
+   "bytes": 1124
+  },
+  {
+   "path": "plugin/skills/fortress/references/phases/mode-verify.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/phases/mode-verify.md",
+   "sha256": "176f0a45bd7bb60a833e84f5a3296b39cd04aaa22fadd4e1a6d920acbab2920a",
+   "bytes": 970
+  },
+  {
+   "path": "plugin/skills/fortress/references/standards/asd-stig.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/standards/asd-stig.md",
+   "sha256": "b1260f988e1103f7f0a3c47a53d796206c74692da599e1584dd1552c3d6f9958",
+   "bytes": 42597
+  },
+  {
+   "path": "plugin/skills/fortress/references/standards/cwe-top25.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/standards/cwe-top25.md",
+   "sha256": "1a9e8f623e35f90dc0cda3ab72c10820af3c7a0b6e7caf2888c91abc5b926e8e",
+   "bytes": 2307
+  },
+  {
+   "path": "plugin/skills/fortress/references/standards/owasp.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/standards/owasp.md",
+   "sha256": "2f1ef79936a223657aada1773fea01d0a495b7b49f92fb8c119cc648c1a0d96a",
+   "bytes": 2799
+  },
+  {
+   "path": "plugin/skills/fortress/references/standards/ssdf.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/references/standards/ssdf.md",
+   "sha256": "23900f195318fb20650ae16361f2618c5d61e7275ff66c7f29a9f505c153e473",
+   "bytes": 2314
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/aivss.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/aivss.py",
+   "sha256": "69379a96a452bb9de780f3834de0591ddf380ab11b46895fd2ef07ce1b367c28",
+   "bytes": 9399
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/assemble.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/assemble.py",
+   "sha256": "a84efa7e6a9e7bcea2483d2e2f0c2329cd7f497620bea93c93710d4d0ac4cbd9",
+   "bytes": 13318
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/context.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/context.py",
+   "sha256": "634d59e6288af19a29889ef56e468e4ea8cf6d6c76f547011e00efeecbbb0db3",
+   "bytes": 3734
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/cvss4.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/cvss4.py",
+   "sha256": "38361817b20c37e08a2637180702d1c8c7d6c0ebfe25a7e8443d8ba01fac13c4",
+   "bytes": 3491
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/evidence.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/evidence.py",
+   "sha256": "27ebbc0b9be0f868ebacb039c07d6f754128d26c0c35f4ebbcf930040a05a450",
+   "bytes": 13887
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/findings.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/findings.py",
+   "sha256": "3b0bfef4f1d30c1b5ac113ed94473865bdd2834ce6bfc7e507d2bbb9cbff1fd3",
+   "bytes": 23245
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/fingerprint.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/fingerprint.py",
+   "sha256": "b1324b6d3f956645a68241057c5faf9d3f7ebd2ee6efdd1cd54fde896a67fd78",
+   "bytes": 9455
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/gitsafe.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/gitsafe.py",
+   "sha256": "06947f99233d1305358dfecdcc4fcd78d0b52858ead05cdbfac65eb063e510e1",
+   "bytes": 14029
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/ingest_sarif.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/ingest_sarif.py",
+   "sha256": "4c84efce95eb4b9e352af0eee8faeea22d3669bcd4ae1b3ef8647dccd6105e8d",
+   "bytes": 10892
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/oscal.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/oscal.py",
+   "sha256": "995cd9c6118411ce273ba260ec5ae6a5136c3eeca7d326c0a05071e3dbd62ebf",
+   "bytes": 12372
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/osv_lookup.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/osv_lookup.py",
+   "sha256": "59eec435af74c36536e8574ef22cadb5048cb31006a395518bef786862739a42",
+   "bytes": 9568
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/preflight.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/preflight.py",
+   "sha256": "363f7a66896a445d54f40222842e8738310b3cae591d2ae29510a3240d337f9b",
+   "bytes": 5060
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/refresh_data.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/refresh_data.py",
+   "sha256": "dc5e2c182b463ee4ae08d1952036d0298e83808db56cf4b47dc30645e6240639",
+   "bytes": 27047
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/render_views.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/render_views.py",
+   "sha256": "380cbf51b5c48905b119757f76ab31b12f88f9a94ade8080976481edf411d3b3",
+   "bytes": 5265
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/report.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/report.py",
+   "sha256": "8f058561ce03102e29142cf50dd24261e0e1a4eaa2f4406775f8b9a59f5257d0",
+   "bytes": 11786
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/sarif.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/sarif.py",
+   "sha256": "ca67138bb059680bb00976159a514cad373288c723ee64e7b1aeaf1d4bdd6b7b",
+   "bytes": 10238
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/sbom.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/sbom.py",
+   "sha256": "55f2b0e36769c8a91be5058b5d462693dcce4dccfff9814e229a43f759db2512",
+   "bytes": 2311
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/securitytxt.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/securitytxt.py",
+   "sha256": "a7b8445a6cad982c95b4ed2511d61f55bce35b2150d81c220e49e04e35addb02",
+   "bytes": 6504
+  },
+  {
+   "path": "plugin/skills/fortress/scripts/standards.py",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/plugins/fortress/skills/fortress/scripts/standards.py",
+   "sha256": "962dc790459a02ce43f4f712e4d72600d5c3b5711a6219f8b44e5a9312bbfd81",
+   "bytes": 10447
+  },
+  {
+   "path": "requirements-ci.txt",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/tools/requirements-ci.txt",
+   "sha256": "41831f50d05c6cf465e00f599d84d13502ffde8e53d924a652c66954e2ae024a",
+   "bytes": 71441
+  },
+  {
+   "path": "legacy/SKILL.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/5e17d1de5f4a12a2d350cb629994a8e0392217de/SKILL.md",
+   "sha256": "f6babd1980c95f59fedcd882bc037acf6885643dc639500d5d52d69c14897786",
+   "bytes": 336693
+  },
+  {
+   "path": "prompts/prompt-v2.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/eval/v2/prompt-v2.md",
+   "sha256": "cb6ef1204619e86ebeefa2f060a99f132b2242f7cc2148801b0b9dead0fe0761",
+   "bytes": 1843
+  },
+  {
+   "path": "prompts/prompt-legacy.md",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/eval/prompt.md",
+   "sha256": "74f013d9749b18a95d8ab2108a9846c9bea32da9c1ac70794b24aacf1247d399",
+   "bytes": 1057
+  },
+  {
+   "path": "bundles/bundle-1.txt",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/eval/results/v2-2026-12-07/runs/run-1/bundle-1.txt",
+   "sha256": "4010c986c3accc21cd3dbc6f3cf8ed89cd930ce697bfd8857657fb4a436b3aff",
+   "bytes": 31807
+  },
+  {
+   "path": "bundles/bundle-2.txt",
+   "url": "https://raw.githubusercontent.com/MavProDev/claude-fortress/4a11cf945680e2cc74b0baca4de8e9828f5a2dfd/eval/results/v2-2026-12-07/runs/run-1/bundle-2.txt",
+   "sha256": "c51e6a08b9a56a3c9943c7ad72498f0ad7c46c1b76275ce410e7512b9c220613",
+   "bytes": 31210
+  }
+ ]
+}
