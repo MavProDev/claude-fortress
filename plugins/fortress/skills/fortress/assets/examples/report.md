@@ -2,7 +2,7 @@
 
 ## Run
 
-- Run ID: `20261216T090000Z`; mode: full; FORTRESS 2.0.0-alpha.1
+- Run ID: `20261216T090000Z`; mode: full; FORTRESS 2.0.0
 - Repository: `example-app` (not a git repository or commit unknown)
 - Scope: the whole repository
 - Started 2026-12-16T09:00:00Z; ended 2026-12-16T09:40:00Z (system clock)

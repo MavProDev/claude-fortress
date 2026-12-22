@@ -6,9 +6,8 @@ description: >-
   AIVSS scores with scripts (never by the model), checks every CWE, OWASP, NIST and STIG ID against a pinned data pack,
   ingests SARIF from Claude Security and other scanners plus OSV dependency advisories, and keeps a findings store that
   tells new, re-confirmed, not-re-confirmed and fixed findings apart across runs. Writes SARIF 2.1.0 for GitHub code
-  scanning, NIST OSCAL assessment results and POA&M, ASD STIG and SP 800-171 evidence tables, and a findings
-  report, all as evidence rather than compliance determinations. Use when the user asks for a security review, security audit, vulnerability scan or compliance evidence
-  for code, runs /fortress, or wants to re-verify or compare earlier FORTRESS results. Modes: quick, full, verify,
+  scanning, NIST OSCAL assessment results and POA&M, ASD STIG and SP 800-171 evidence tables, and a report, all as evidence rather than compliance determinations. Use when the user asks for a security review, security audit, vulnerability scan or compliance evidence
+  for code, runs /fortress:fortress, or wants to re-verify or compare earlier FORTRESS results. Modes: quick, full, verify,
   diff. Optional reviewed fixes go on a new local branch.
 license: MIT
 allowed-tools: Read Grep Glob
@@ -19,7 +18,7 @@ FORTRESS reviews a repository for security weaknesses and records each result as
 exact code it rests on, an independent verdict, scores computed by published algorithms, and standards IDs that exist
 in a pinned data pack.
 
-This is a development build of FORTRESS 2.0. It runs the review pipeline below and writes the findings store, SARIF,
+This is FORTRESS 2.0. It runs the review pipeline below and writes the findings store, SARIF,
 OSCAL, evidence tables and a report. When the user asks for fixes, phase 7 proposes them on a separate local branch.
 
 ## Paths
