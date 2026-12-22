@@ -34,7 +34,8 @@ python3 "<skill-dir>/scripts/assemble.py" build --repo . --in .fortress/runs/<RU
 The script locates each snippet in the file, computes the fingerprint, computes CVSS 4.0 and (only when the mapper
 answered yes to both AIVSS applicability questions) AIVSS, and validates each record against the schema and the
 standards data. It prints a summary: `assembled`, counts `by_verdict`, `unscored` (kept without scores, with the
-reason), `duplicates` (same fingerprint as an earlier line, left out) and `errors` (left out).
+reason), `duplicates` (same fingerprint as an earlier line, left out) and `errors` (left out). Save it as
+`.fortress/runs/<RUN_ID>/assemble.json`; the report reads it.
 
 - Every `errors` entry names the line and the reason. Fix the input (ask the mapper or verifier again), never the
   output. A finding that still fails is reported as "not assembled" with the reason.

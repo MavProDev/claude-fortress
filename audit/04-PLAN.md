@@ -151,6 +151,28 @@ Dynamic testing / DAST; issuing compliance determinations (Met/Not Met, SPRS sco
 - **TIMING lint covers seconds to hours** in shipped Markdown, not days (review cadences, deadlines); generated
   standards views are exempt because they quote requirement values.
 
+*Decisions taken while building PR6 (2026-12-16; low-risk calls, flag if you disagree):*
+- **OSCAL holds observations, never OSCAL `findings`.** An OSCAL finding needs a target status of satisfied /
+  not-satisfied, which is an assessor's determination. Each confirmed or needs-review finding is an observation
+  (method EXAMINE); the POA&M holds confirmed findings only.
+- **The assessment plan's required `import-ssp`** points to a back-matter resource saying the SSP wasn't provided,
+  unless the user gives `--ssp-href`. FORTRESS never invents an SSP.
+- **Reviewed controls** are SA-11 (a source review is evidence relevant to developer testing) plus the 800-53
+  controls the findings map to.
+- **OSCAL validation** uses NIST's v1.2.3 JSON schemas with `jsonschema` plus `regex` (the schemas' `\p{L}` token
+  pattern breaks Python's `re`); `regex` joins `tools/requirements.txt`, pinned to releases older than two weeks.
+  OSCAL metaschema "allowed values" need `oscal-cli` (Java) and aren't checked; FORTRESS writes only fixed values there.
+- **POA&M CSV** fills only what FORTRESS knows; organizational fields stay blank; Risk Adjustment and False
+  Positive are always "No".
+- **Report is Markdown only** (`scripts/report.py`), rendered from data; HTML is left out (a Markdown file renders
+  on GitHub and in editors, and an HTML renderer would add an escaping surface for little gain).
+- **Examples come from a separate fixture app**, not the eval corpus, so the shipped plugin carries no hints about
+  the blind benchmark.
+- **Data-pack fix found in PR6:** NIST's CPRT export had trailing spaces on three SP 800-171A IDs, so
+  `standards.check` rejected `3.1.1[b]`, `3.1.16[a]` and `3.1.17[a]`. The parser now strips and format-checks IDs;
+  `sp800_171a.json` was regenerated (same source sha256). Tests that lint the real pack use the pack's newest
+  fetch date as "today" instead of a fixed date.
+
 *Owner decisions, 2026-12-06 (answered in session):*
 - **PR5 design (`05-PR5-DESIGN.md`): approved as-is.**
 - **External benchmarks (C-04): build the CWE-Bench-Java and OpenSSF CVE Benchmark runners before PR5** (a PR4 follow-up on `fortress-v2/pr4-eval`), with a legacy baseline on them.
