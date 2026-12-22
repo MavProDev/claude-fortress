@@ -1,0 +1,51 @@
+{
+  "cases": 10,
+  "units": 10,
+  "detected_strict": 6,
+  "detected": 6,
+  "fp_fixed": 0,
+  "fp_decoy": 0,
+  "fp_decoy_any_cwe": 1,
+  "fixed_units_flagged": 0,
+  "patched_units": 4,
+  "patched_units_excluded": 0,
+  "findings": 8,
+  "tp_findings": 6,
+  "unadjudicated": 2,
+  "oversized": 0,
+  "targets_run": 10,
+  "targets_missing": [],
+  "targets_failed": [],
+  "recall_strict": 0.6,
+  "recall": 0.6,
+  "precision": 1.0,
+  "hit_rate": 0.75,
+  "fixed_flag_rate": 0.0,
+  "fp_per_target": 0.0,
+  "unadjudicated_per_target": 0.2,
+  "by_difficulty": {
+    "extreme": {
+      "units": 6,
+      "detected_strict": 6,
+      "detected": 6
+    },
+    "hard": {
+      "units": 4,
+      "detected_strict": 0,
+      "detected": 0
+    }
+  },
+  "tokens": 3406188,
+  "seconds": 1510,
+  "cost_usd": null
+}
+agent-path-prefix          strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+go-int-truncation          strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+java-xxe                   strict 0/1 (loose 0) fp_fixed 0 fp_decoy 0 unadjudicated 0
+js-mass-assignment         strict 0/1 (loose 0) fp_fixed 0 fp_decoy 0 unadjudicated 1
+js-redos-bounded           strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+py-giftcard-race           strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+py-second-order-sqli       strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+py-unicode-reserved        strict 1/1 (loose 1) fp_fixed 0 fp_decoy 0 unadjudicated 0
+py-webhook-timing          strict 0/1 (loose 0) fp_fixed 0 fp_decoy 0 unadjudicated 1
+ts-open-redirect           strict 0/1 (loose 0) fp_fixed 0 fp_decoy 0 unadjudicated 0

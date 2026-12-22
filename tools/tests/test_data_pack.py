@@ -247,8 +247,17 @@ class TestAuditFixesPR3(unittest.TestCase):
             shutil.copytree(HERE.parents[1] / "plugins", root / "plugins")
             shutil.copytree(HERE.parents[1] / ".claude-plugin", root / ".claude-plugin")
             ref = root / "plugins/fortress/skills/fortress/references/x.md"
-            ref.write_text("<!-- fortress-lint: allow std-id -- example of a retired ID -->\nAML.T0058 was removed.\n")
+            ref.write_text("<!-- fortress-lint: allow retired-id -- example of a retired ID -->\nAML.T0058 was removed.\n")
             self.assertEqual(fl.lint(root, today=pack_today()).errors, [])
+            # allow std-id only accepts warn-level IDs: a retired or unknown ID is still an error
+            ref.write_text("<!-- fortress-lint: allow std-id -- reviewed -->\nMaps to CWE-862,\nAML.T0058, CWE-99999.\n")
+            r = fl.lint(root, today=pack_today())
+            self.assertEqual(sorted(e.msg.split(":")[0] for e in r.errors if e.code == "STD_ID"), ["AML.T0058", "CWE-99999"])
+            self.assertFalse([w for w in r.warnings if w.path.endswith("x.md")])  # CWE-862 (warn) accepted
+            # the comment covers its paragraph only
+            ref.write_text("<!-- fortress-lint: allow std-id -- reviewed -->\nMaps to CWE-862.\n\nCWE-862 again.\n")
+            r = fl.lint(root, today=pack_today())
+            self.assertEqual([w.line for w in r.warnings if w.path.endswith("x.md")], [4])
 
     def test_deprecated_cci_is_error_a7(self):
         dep = next(k for k, v in load("cci")["items"].items() if v["status"] == "deprecated")

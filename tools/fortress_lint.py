@@ -86,7 +86,10 @@ VOLATILE_PATTERNS = [
     ("'N% of' statistic (cite data/ or a live source)", re.compile(r"\b\d+(\.\d+)?\s?%\s+of\b", re.I)),
 ]
 ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*--\s*(\S.*?)\s*-->")
+# `allow std-id` accepts warn-level IDs (reviewed: no better Base/Variant fits) in the paragraph below it; unknown or
+# retired IDs are still errors. `allow retired-id` is for prose that names a retired ID on purpose.
 STD_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow std-id\s*--\s*(\S.*?)\s*-->")
+RETIRED_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow retired-id\s*--\s*(\S.*?)\s*-->")
 ALLOW_NO_REASON_RE = re.compile(r"<!--\s*fortress-lint:\s*allow volatile\s*-->")
 COUNT_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow count\s*--\s*(\S.*?)\s*-->")
 TIMING_ALLOW_RE = re.compile(r"<!--\s*fortress-lint:\s*allow timing\s*--\s*(\S.*?)\s*-->")
@@ -414,18 +417,25 @@ def check_std_ids(root: Path, skill_dir: Path, res: Result):
     targets += list((skill_dir / "assets" / "examples").rglob("*.json")) if (skill_dir / "assets" / "examples").is_dir() else []
     for p in sorted(targets):
         lines = p.read_text(encoding="utf-8").splitlines()
+        allow_warn = allow_error = False  # set by a comment, held until the paragraph ends (a blank line)
         for i, line in enumerate(lines, 1):
-            prev = lines[i - 2] if i >= 2 else ""
-            if STD_ALLOW_RE.search(line) or STD_ALLOW_RE.search(prev):
+            if not line.strip():
+                allow_warn = allow_error = False
+                continue
+            if STD_ALLOW_RE.search(line):
+                allow_warn = True
+                continue
+            if RETIRED_ALLOW_RE.search(line):
+                allow_error = allow_warn = True
                 continue
             for sid in std.find_ids(line):
                 try:
                     r = std.check(sid)
                 except FileNotFoundError:
                     continue  # that data file isn't in this pack
-                if r["level"] == "error":
+                if r["level"] == "error" and not allow_error:
                     res.errors.append(Issue("STD_ID", rel(root, p), f"{sid}: {r['message']}", i))
-                elif r["level"] == "warn":
+                elif r["level"] == "warn" and not allow_warn:
                     res.warnings.append(Issue("STD_ID", rel(root, p), f"{sid}: {r['message']}", i))
 
 
