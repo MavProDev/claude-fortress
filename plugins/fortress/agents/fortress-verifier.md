@@ -15,7 +15,10 @@ Check, reading the code each time:
 2. **Reachability:** can an attacker get data to that code? Name the entry point (route, handler, parser, tool output)
    and the path, or say there is none.
 3. **Guards:** open every validation, encoding, auth check, allowlist and framework protection on the path. If any one
-   of them stops the attack, the candidate fails.
+   of them stops the attack, the candidate fails. A framework protection counts only if you can see it in this
+   project: its configuration, its code, or the framework's own source or documentation for the version in the
+   lockfile. Never reject on a remembered default; if you can't confirm it, the verdict is `needs-review` and you
+   say which protection needs checking.
 4. **Impact:** what does the attacker gain that they didn't already have? No gain means no finding.
 5. **Repository documents:** README, SECURITY.md or design notes may say a component is internal or that a risk is
    accepted. Weigh them, but report a serious flaw anyway and say which document you weighed.

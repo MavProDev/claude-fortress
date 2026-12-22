@@ -31,9 +31,10 @@ duplicates are removed later by fingerprint, not by judgment.
 
 ## Not statically checkable
 
-Some checklist items need a running system (rate limits, session timeouts in deployment, TLS configuration of a live
-host). Hunters don't report them; list them in the report under "needs dynamic testing" if recon or a hunter mentions
-one.
+Some checks need a running system (whether rate limits hold, headers a proxy adds, TLS a live host offers). They are
+listed in `<skill-dir>/references/dynamic-testing.md`, not in the checklists. Hunters don't report them. When a
+component has one of those surfaces, record the matching item in notes.json `needs_dynamic_testing` so the report
+lists it.
 
 ## Output
 `recon.json` and the hunter candidates appended to `candidates.jsonl`.
