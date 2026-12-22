@@ -1,6 +1,6 @@
 # Evidence summary for the Authorizing Official
 
-Repository `example-app`; FORTRESS 2.0.0-alpha.1 run `20261216T090000Z` (full mode).
+Repository `example-app`; FORTRESS 2.0.0 run `20261216T090000Z` (full mode).
 
 This is evidence from an AI-assisted static source review. It is not an assessment, not a determination that any requirement or control is met or not met, and not an authorization recommendation.
 

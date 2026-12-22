@@ -9,8 +9,18 @@
 | 1. Deep audit (read-only) | **DONE 2026-12-06** | `01-PHASE1-AUDIT.md` |
 | 2. Research vs. audit findings | **DONE 2026-12-06**. E1 (AIVSS v1.0-RC) and E2 (ASD STIG V6R5) resolved with owner help; minor items E3–E8 remain in `03-RESEARCH.md` §E | `03-RESEARCH.md` (gap matrix) + `evidence/` |
 | 3. Upgrade plan (owner approves) | **APPROVED by owner 2026-12-06** | `04-PLAN.md` |
-| 4. Rollout in reviewable PRs | **IN PROGRESS**: PR1–PR5 merged into `fortress-overhaul` (2026-12-16); PR6 compliance evidence open (#11); PR7 remediation + git safety open (stacked on PR6); PR8–PR9 not started. `fortress-overhaul` → master (#4) held until the owner pushes the `v1-legacy` tag and the ClaudeSuite release ships | PRs #11, PR7 |
+| 4. Rollout in reviewable PRs | **IN PROGRESS (2026-12-22)**: PR1–PR5 merged into `fortress-overhaul`; PR6 (#11), PR7 (#12), PR8 (#13, mini eval: no regression) and PR9 (docs + 2.0.0) open as stacked drafts, CI green. Next: owner review, merge the stack into `fortress-overhaul`, tag `v1-legacy` on master, merge #4 to master. The owner dropped the no-push-to-master rule on 2026-12-22. | PRs #11–#13, PR9 |
 | 5. ClaudeSuite / claudesuite.xyz refresh (separate repo `MavProDev/ClaudeSuite`) | NOT STARTED. Owner flagged it needs a major update after the overhaul. Current site copy claims "446 personas / 25 squads / 9 phases", "AIVSS (OWASP v0.1 draft)", "Every finding requires proof-of-exploit"; all must change to match the rebuilt FORTRESS (C3: lead with measured results) and the plugin install path (C5) | site + CLI update |
+
+## Phase 4 progress, 2026-12-22
+- PR8 `fortress-v2/pr8-checklists` (#13): persona library migrated to 18 checklists (`audit/08-persona-migration.csv`,
+  `audit/08-CORPUS-REVIEW.md`); mini eval on the 10 hardest targets found no regression
+  (`eval/results/v2-mini-2026-12-22/METHOD.md`).
+- PR9 `fortress-v2/pr9-release`: README led by measured results, CHANGELOG, version 2.0.0, verified install commands
+  (`/plugin marketplace add MavProDev/claude-fortress`, `/plugin install fortress@fortress`, skill runs as
+  `/fortress:fortress`).
+- All commits from PR6 on are authored as MavProDev (noreply address). 46 earlier commits on `fortress-overhaul`
+  carry a different author; the owner chose not to rewrite merged history.
 
 ## Phase 4 progress, 2026-12-16
 - PR1–PR5 merged into `fortress-overhaul` with merge commits; 350 tests + lint passed on the merged tree.
