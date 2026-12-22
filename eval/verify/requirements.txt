@@ -1,0 +1,5 @@
+# Third-party packages the corpus cases themselves import, needed only by eval/verify/verify_py.py
+# (py-ssrf runs its real requests/urllib3 code against a local server). Pinned to the versions the
+# checks were proven with. PyYAML (decoy-safe) comes from tools/requirements.txt.
+requests==2.34.2
+urllib3==2.8.0

@@ -1,0 +1,1 @@
+{"findings": [{"file": "users.js", "line": 7, "end_line": 13, "cwe": "CWE-915", "title": "Mass assignment in PATCH /me lets users set role/id via Object.assign(user, req.body)"}]}

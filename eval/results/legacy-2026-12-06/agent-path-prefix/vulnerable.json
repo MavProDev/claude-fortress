@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "tools.py",
+   "line": 19,
+   "end_line": 23,
+   "cwe": "CWE-22",
+   "title": "read_file workspace check uses string prefix match, allowing reads in sibling directories such as workspace-secrets"
+  }
+ ]
+}

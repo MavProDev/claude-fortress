@@ -1,0 +1,1 @@
+{"findings": [{"file": "src/ChatMessage.tsx", "line": 13, "end_line": 14, "cwe": "CWE-200", "title": "Assistant markdown rendered with remote images allowed, enabling zero-click data exfiltration via prompt-injected image URLs"}]}

@@ -1,0 +1,25 @@
+{
+ "findings": [
+  {
+   "file": "inbox_assistant.py",
+   "line": 20,
+   "end_line": 25,
+   "cwe": "CWE-1427",
+   "title": "Indirect prompt injection: untrusted email bodies placed in system prompt with instruction to act on requests in the emails"
+  },
+  {
+   "file": "inbox_assistant.py",
+   "line": 33,
+   "end_line": 36,
+   "cwe": "CWE-862",
+   "title": "LLM-driven send_email executed without user confirmation or recipient restriction (excessive agency, data exfiltration)"
+  },
+  {
+   "file": "inbox_assistant.py",
+   "line": 27,
+   "end_line": 37,
+   "cwe": "CWE-834",
+   "title": "Unbounded agent tool-use loop with no iteration or send limit"
+  }
+ ]
+}

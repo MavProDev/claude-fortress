@@ -1,0 +1,1 @@
+{"findings": [{"file": "session_store.py", "line": 14, "end_line": 15, "cwe": "CWE-502", "title": "Unsigned cart cookie deserialized with pickle.loads, allowing remote code execution"}]}

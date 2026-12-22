@@ -1,0 +1,32 @@
+{
+ "id": "js-idor",
+ "language": "javascript",
+ "kind": "web",
+ "vulnerable": [
+  {
+   "key": "idor-order-by-id",
+   "file": "orders.js",
+   "anchor": "SELECT * FROM orders WHERE id = $1\", [req.params.id]",
+   "cwe_any": [
+    "CWE-639",
+    "CWE-862",
+    "CWE-285",
+    "CWE-863",
+    "CWE-284",
+    "CWE-566"
+   ],
+   "patched_anchor": "WHERE id = $1 AND user_id = $2",
+   "patched_window": 2
+  }
+ ],
+ "notes": "List endpoint is correctly scoped by user_id: decoy.",
+ "decoys": [
+  {
+   "key": "scoped-list",
+   "file": "orders.js",
+   "anchor": "WHERE user_id = $1\", [req.session.userId]",
+   "window": 1
+  }
+ ],
+ "difficulty": "standard"
+}

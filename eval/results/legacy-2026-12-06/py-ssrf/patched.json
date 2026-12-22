@@ -1,0 +1,11 @@
+{
+ "findings": [
+  {
+   "file": "preview.py",
+   "line": 35,
+   "end_line": 38,
+   "cwe": "CWE-918",
+   "title": "SSRF via DNS rebinding: host validated by separate DNS resolution, then re-resolved by requests at connect time (TOCTOU)"
+  }
+ ]
+}

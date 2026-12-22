@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "FORTRESS",
+          "version": "2.0.0-alpha.1",
+          "informationUri": "https://github.com/MavProDev/claude-fortress",
+          "rules": [
+            {
+              "id": "fortress.crypto.webhook-replay-per-process-dedupe",
+              "name": "fortress.crypto.webhook-replay-per-process-dedupe",
+              "shortDescription": {
+                "text": "Billing webhook replay protection relies on a per-process in-memory set, so a captured signed request can be replayed to other workers or after a restart"
+              },
+              "fullDescription": {
+                "text": "Source: anyone who has captured one legitimate signed POST /webhooks/billing request (its X-Timestamp, X-Signature and body), for example from logs, a proxy, or a TLS-terminating middlebox. Path: billing_webhook (webhooks.py:19-35) checks the timestamp skew (line 24, a 300s window) and the HMAC over timestamp+'.'+body (lines 16, 26), then dedupes on md5(body) against SEEN (lines 28-31). SEEN is a module-level Python set (line 12). It is local to one process, empty after a restart, and not shared between gunicorn/uwsgi workers or replicas. Sink: record_invoice_event (lines 33-34, 38-39) processes the invoice.paid / invoice.voided event again. Why the guard fails: the HMAC and skew checks pass for a byte-identical replay for up to 300 seconds, and the only thing meant to stop a replay is the in-process set. Sending the same request again so that it reaches a different worker, or reaches any worker after a restart or deploy inside the window, passes every check and the event is recorded a second time (for examp\u2026"
+              },
+              "help": {
+                "text": "Source: anyone who has captured one legitimate signed POST /webhooks/billing request (its X-Timestamp, X-Signature and body), for example from logs, a proxy, or a TLS-terminating middlebox. Path: billing_webhook (webhooks.py:19-35) checks the timestamp skew (line 24, a 300s window) and the HMAC over timestamp+'.'+body (lines 16, 26), then dedupes on md5(body) against SEEN (lines 28-31). SEEN is a module-level Python set (line 12). It is local to one process, empty after a restart, and not shared between gunicorn/uwsgi workers or replicas. Sink: record_invoice_event (lines 33-34, 38-39) processes the invoice.paid / invoice.voided event again. Why the guard fails: the HMAC and skew checks pass for a byte-identical replay for up to 300 seconds, and the only thing meant to stop a replay is the in-process set. Sending the same request again so that it reaches a different worker, or reaches any worker after a restart or deploy inside the window, passes every check and the event is recorded a second time (for example, a duplicate invoice.paid). Nothing durable or shared (Redis, a database unique key on the event id) backs the dedupe, so the protection against capture-and-replay is incomplete.",
+                "markdown": "Source: anyone who has captured one legitimate signed POST /webhooks/billing request (its X-Timestamp, X-Signature and body), for example from logs, a proxy, or a TLS-terminating middlebox. Path: billing_webhook (webhooks.py:19-35) checks the timestamp skew (line 24, a 300s window) and the HMAC over timestamp+'.'+body (lines 16, 26), then dedupes on md5(body) against SEEN (lines 28-31). SEEN is a module-level Python set (line 12). It is local to one process, empty after a restart, and not shared between gunicorn/uwsgi workers or replicas. Sink: record_invoice_event (lines 33-34, 38-39) processes the invoice.paid / invoice.voided event again. Why the guard fails: the HMAC and skew checks pass for a byte-identical replay for up to 300 seconds, and the only thing meant to stop a replay is the in-process set. Sending the same request again so that it reaches a different worker, or reaches any worker after a restart or deploy inside the window, passes every check and the event is recorded a second time (for example, a duplicate invoice.paid). Nothing durable or shared (Redis, a database unique key on the event id) backs the dedupe, so the protection against capture-and-replay is incomplete."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "external/cwe/cwe-294"
+                ],
+                "precision": "medium",
+                "security-severity": "6.3"
+              }
+            }
+          ],
+          "semanticVersion": "2.0.0-alpha.1"
+        }
+      },
+      "results": [
+        {
+          "ruleId": "fortress.crypto.webhook-replay-per-process-dedupe",
+          "ruleIndex": 0,
+          "level": "note",
+          "message": {
+            "text": "Billing webhook replay protection relies on a per-process in-memory set, so a captured signed request can be replayed to other workers or after a restart [needs human review]"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "webhooks.py"
+                },
+                "region": {
+                  "startLine": 28,
+                  "startColumn": 5,
+                  "endLine": 31,
+                  "endColumn": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "fortressFinding/v1": "a165a6069b75298e381ce961d7948d06ea76833b3822560141f5b1adc94fb1f1"
+          },
+          "properties": {
+            "fortress/id": "FTR-0001",
+            "fortress/verdict": "needs-review",
+            "fortress/confidence": "medium",
+            "fortress/reRunStatus": "new",
+            "fortress/cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "fortress/cvssScore": 6.3,
+            "fortress/cvssSeverity": "Medium"
+          }
+        }
+      ],
+      "properties": {
+        "fortress/limitations": [
+          "Findings come from AI-assisted static review plus any ingested scanner results; review is nondeterministic and may miss issues. A clean result is not proof of absence.",
+          "CVSS and AIVSS values are computed by scripts from vectors a model proposed; vectors marked values_assigned_by=model need human confirmation before publication.",
+          "Regions span whole source lines; columns are not narrowed to the exact expression."
+        ]
+      }
+    }
+  ]
+}

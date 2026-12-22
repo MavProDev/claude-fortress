@@ -1,0 +1,18 @@
+{
+ "findings": [
+  {
+   "file": "lib/certificate.js",
+   "line": 122,
+   "end_line": 134,
+   "cwe": "CWE-347",
+   "title": "OpenSSH certificate signature never verified: isSignedByKey trusts attacker-supplied embedded issuerKey fingerprint (set in lib/formats/openssh-cert.js:130-131)"
+  },
+  {
+   "file": "lib/certificate.js",
+   "line": 109,
+   "end_line": 120,
+   "cwe": "CWE-295",
+   "title": "isSignedBy checks CA purpose on issuer Identity instead of issuerCert, so non-CA certificates are accepted as issuers"
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"findings": [{"file": "auth.ts", "line": 12, "end_line": 18, "cwe": "CWE-347", "title": "requireUser accepts unverified JWTs via jwt.decode, allowing forged identity and admin role (auth bypass / privilege escalation)"}]}

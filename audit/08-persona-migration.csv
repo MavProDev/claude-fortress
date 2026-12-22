@@ -1,0 +1,447 @@
+squad,n,squad_title,persona,legacy_line,dest,note
+1,1,Squad 1: Infrastructure & Supply Chain,Dependency auditor,3613,dropped,"handled by OSV lookup (phase 1); unmaintained-library age needs registry metadata, not code"
+1,2,Squad 1: Infrastructure & Supply Chain,SBOM validator,3614,checklist:supply-chain-and-build.md,undeclared/unlocked dependencies and missing lockfile in Dependencies section
+1,3,Squad 1: Infrastructure & Supply Chain,Env var leaker,3615,covered:secrets-and-crypto.md,"hard-coded secrets in source, config and CI"
+1,4,Squad 1: Infrastructure & Supply Chain,Build pipeline saboteur,3616,checklist:supply-chain-and-build.md,"CI/CD pipelines section: event-data injection into run steps, unpinned actions"
+1,5,Squad 1: Infrastructure & Supply Chain,DNS/subdomain scout,3617,split:cloud-and-containers.md+dynamic,static: IaC DNS records pointing at resources no longer created; live DNS/claimability is dynamic
+1,6,Squad 1: Infrastructure & Supply Chain,Container image auditor,3618,checklist:cloud-and-containers.md,Container images section
+1,7,Squad 1: Infrastructure & Supply Chain,IaC misconfiguration hunter,3619,checklist:cloud-and-containers.md,IAM and Storage/network sections
+1,8,Squad 1: Infrastructure & Supply Chain,Secret rotation auditor,3620,checklist:cloud-and-containers.md,long-lived access keys in IaC/CI vs roles (IAM section); rotation policy itself is process-only
+1,9,Squad 1: Infrastructure & Supply Chain,SAST integration point,3621,checklist:supply-chain-and-build.md,only the static part kept: security gates set continue-on-error or skippable by contributor; absence of SAST is a process gap
+1,10,Squad 1: Infrastructure & Supply Chain,Package provenance checker,3622,checklist:supply-chain-and-build.md,"missing integrity hashes, non-registry resolved URLs"
+1,11,Squad 1: Infrastructure & Supply Chain,License compliance scanner,3623,dropped,"license compliance is a legal issue, not a security weakness"
+1,12,Squad 1: Infrastructure & Supply Chain,Dot-env file auditor,3624,covered:secrets-and-crypto.md,committed .env / real secrets in .env.example are hard-coded credentials; .env copied into builds is in supply-chain-and-build.md Build outputs
+1,13,Squad 1: Infrastructure & Supply Chain,Registry confusion detector,3625,checklist:supply-chain-and-build.md,registry/dependency confusion in Dependencies section
+1,14,Squad 1: Infrastructure & Supply Chain,Rules file backdoor detector,3626,checklist:supply-chain-and-build.md,AI assistant and IDE rule files section
+1,15,Squad 1: Infrastructure & Supply Chain,Deployment artifact auditor,3627,checklist:supply-chain-and-build.md,Build outputs section
+1,16,Squad 1: Infrastructure & Supply Chain,Lockfile poisoner,3628,checklist:supply-chain-and-build.md,"lockfile not used/rewritten, foreign resolved hosts, missing hashes; checksum mismatch against registry needs a fetch and is not included"
+1,17,Squad 1: Infrastructure & Supply Chain,Build cache saboteur,3629,checklist:supply-chain-and-build.md,cache poisoning between untrusted and trusted CI jobs
+1,18,Squad 1: Infrastructure & Supply Chain,Lifecycle script auditor,3630,checklist:supply-chain-and-build.md,Install hooks and build scripts section
+1,19,Squad 1: Infrastructure & Supply Chain,Maintainer trust analyst,3631,dropped,"maintainer count and ownership transfers are registry metadata, not visible in code"
+1,20,Squad 1: Infrastructure & Supply Chain,Artifact provenance verifier,3632,checklist:supply-chain-and-build.md,static part folded into CI section (long-lived publish tokens vs scoped federated credentials); reproducibility/attestation checking needs build infrastructure
+1,21,Squad 1: Infrastructure & Supply Chain,Typosquatting hunter,3633,checklist:supply-chain-and-build.md,look-alike dependency names in Dependencies section
+1,22,Squad 1: Infrastructure & Supply Chain,Git submodule auditor,3634,checklist:supply-chain-and-build.md,submodules tracking branches or untrusted hosts
+1,23,Squad 1: Infrastructure & Supply Chain,AI middleware supply-chain hunter,3635,checklist:supply-chain-and-build.md,"pattern kept (.pth import hooks, credential-reading install payloads, unhashed pins, look-alike names); incident details and compromised-version ranges dropped (volatile; versions handled by OSV lookup)"
+2,1,Squad 2: Edge Cases & Input Validation,Null specialist,3640,checklist:logic-and-concurrency.md,"Types, missing values: null/missing fields that skip a check or fail open"
+2,2,Squad 2: Edge Cases & Input Validation,Type coercion exploiter,3641,checklist:logic-and-concurrency.md,"Types, missing values: loose equality and coercion on security decisions"
+2,3,Squad 2: Edge Cases & Input Validation,Boundary value analyst,3642,checklist:logic-and-concurrency.md,"Numbers: off-by-one, empty input, zero"
+2,4,Squad 2: Edge Cases & Input Validation,Unicode/encoding attacker,3643,checklist:logic-and-concurrency.md,"Encoding/normalization: confusables, bidi controls, charset mismatch"
+2,5,Squad 2: Edge Cases & Input Validation,Concurrency racer,3644,split:logic-and-concurrency.md+dynamic,"Races and workflow order (existing item, extended); concurrent replay listed in dynamic.md"
+2,6,Squad 2: Edge Cases & Input Validation,Format string exploiter,3645,checklist:web-injection.md,"Server-side interpreters: user text as a format string, incl. logging message"
+2,7,Squad 2: Edge Cases & Input Validation,Resource exhaustion attacker,3646,split:logic-and-concurrency.md+dynamic,Resource limits: configured body/upload/pool limits; whether they hold is dynamic
+2,8,Squad 2: Edge Cases & Input Validation,ReDoS hunter,3647,split:logic-and-concurrency.md+dynamic,Resource limits: ReDoS (existing item); timing the regex is dynamic
+2,9,Squad 2: Edge Cases & Input Validation,Integer overflow specialist,3648,checklist:logic-and-concurrency.md,Numbers and arithmetic (existing item)
+2,10,Squad 2: Edge Cases & Input Validation,Negative number tester,3649,checklist:logic-and-concurrency.md,Numbers: negative values without minimum check
+2,11,Squad 2: Edge Cases & Input Validation,Deep nesting bomb,3650,split:logic-and-concurrency.md+dynamic,Resource limits: parser depth limits; actual stack behaviour is dynamic
+2,12,Squad 2: Edge Cases & Input Validation,Large payload tester,3651,checklist:logic-and-concurrency.md,Merged into resource limits item with 2/7 (size limits)
+2,13,Squad 2: Edge Cases & Input Validation,Character set tester,3652,checklist:logic-and-concurrency.md,"Encoding/normalization: NUL, control characters, newlines; CRLF sinks in web-injection.md"
+2,14,Squad 2: Edge Cases & Input Validation,Locale/timezone exploiter,3653,checklist:logic-and-concurrency.md,"Dates, times and locales section"
+2,15,Squad 2: Edge Cases & Input Validation,State machine violator,3654,checklist:logic-and-concurrency.md,Races and workflow order: skipped/reordered/repeated steps
+2,16,Squad 2: Edge Cases & Input Validation,Zip Slip exploiter,3655,covered:files-and-parsing.md,zip slip item already present
+2,17,Squad 2: Edge Cases & Input Validation,Symlink race attacker,3656,covered:files-and-parsing.md,symlink following (CWE-59) in files-and-parsing; generic TOCTOU in logic-and-concurrency
+2,18,Squad 2: Edge Cases & Input Validation,Floating point precision exploiter,3657,checklist:logic-and-concurrency.md,Numbers: binary floating point for money
+2,19,Squad 2: Edge Cases & Input Validation,Null byte truncation injector,3658,checklist:logic-and-concurrency.md,Encoding/normalization: NUL bytes passed to C-backed APIs and paths
+2,20,Squad 2: Edge Cases & Input Validation,Environment variable injector,3659,checklist:web-injection.md,Server-side interpreters: child process environment built from request data
+2,21,Squad 2: Edge Cases & Input Validation,Canonicalization specialist,3660,checklist:logic-and-concurrency.md,"Encoding/normalization: validation before canonicalization, case-sensitivity mismatch"
+3,1,Squad 3: Future-Proofing & Quantum Readiness,Deprecation tracker,3665,dropped,"Deprecated APIs are a maintenance concern, not a weakness today; removal timelines are volatile. Deprecated insecure crypto is covered by the weak-algorithm item."
+3,2,Squad 3: Future-Proofing & Quantum Readiness,Scaling analyst,3666,covered:logic-and-concurrency.md,Only the security part kept: unbounded loops/allocations driven by request data. General performance scaling dropped as not a weakness.
+3,3,Squad 3: Future-Proofing & Quantum Readiness,Dependency health monitor,3667,dropped,Maintenance status needs live registry data and is not a code weakness by itself; known-vulnerable dependencies belong to SCA tooling.
+3,4,Squad 3: Future-Proofing & Quantum Readiness,API versioning strategist,3668,dropped,"API versioning is a compatibility concern, not a security weakness."
+3,5,Squad 3: Future-Proofing & Quantum Readiness,Crypto-agility auditor,3669,checklist:secrets-and-crypto.md,"Algorithms, modes section: hard-coded algorithms with no stored algorithm tag, reported as hardening unless the algorithm is also weak."
+3,6,Squad 3: Future-Proofing & Quantum Readiness,Post-quantum readiness checker,3670,dropped,Speculative (future quantum attacks); short RSA/DH keys that are weak today are covered by the key-size item.
+3,7,Squad 3: Future-Proofing & Quantum Readiness,CNSA 2.0 compliance checker,3671,dropped,Compliance-regime check with timelines; not a code weakness. Weak algorithms are covered by the algorithm item.
+3,8,Squad 3: Future-Proofing & Quantum Readiness,Certificate pinning detector,3672,checklist:secrets-and-crypto.md,"TLS section: pinning that falls back to accept on mismatch, or a single hard-coded pin with no backup or update path."
+3,9,Squad 3: Future-Proofing & Quantum Readiness,Long-lived secret identifier,3673,checklist:secrets-and-crypto.md,Secrets section: keys and tokens issued with no expiry and no rotation or revocation path.
+3,10,Squad 3: Future-Proofing & Quantum Readiness,FIPS 140-3 compliance checker,3674,dropped,Compliance-only (module certification); not visible as a code weakness.
+3,11,Squad 3: Future-Proofing & Quantum Readiness,NIST deprecation timeline enforcer,3675,dropped,Deprecation schedules are dated/volatile; duplicate of squad 18 #1 for algorithms that are weak today.
+3,12,Squad 3: Future-Proofing & Quantum Readiness,Hybrid crypto auditor,3676,dropped,Speculative post-quantum migration readiness; not a weakness in the code today.
+3,13,Squad 3: Future-Proofing & Quantum Readiness,Key encapsulation readiness checker,3677,dropped,Speculative post-quantum migration readiness; not a weakness in the code today.
+3,14,Squad 3: Future-Proofing & Quantum Readiness,Algorithm identifier hardcoding detector,3678,checklist:secrets-and-crypto.md,Merged with squad 3 #5 (hard-coded algorithm identifiers/OIDs).
+3,15,Squad 3: Future-Proofing & Quantum Readiness,IPv6 transition auditor,3679,covered:requests-and-redirects.md,IPv4-only code isn't a weakness; IP blocklists that miss IPv6 and IPv4-mapped forms are covered by the SSRF item
+3,16,Squad 3: Future-Proofing & Quantum Readiness,AI regulation forecaster,3680,dropped,Regulatory forecasting; policy-only and speculative.
+3,17,Squad 3: Future-Proofing & Quantum Readiness,Model deprecation timeline enforcer,3681,dropped,"Availability, not security; model IDs and retirement dates are volatile facts the brief forbids."
+4,1,Squad 4: Logging & Audit Trail,Audit log completeness checker,3686,checklist:privacy-and-logging.md,audit events item
+4,2,Squad 4: Logging & Audit Trail,Log injection hunter,3687,checklist:privacy-and-logging.md,log injection item
+4,3,Squad 4: Logging & Audit Trail,Log tampering detector,3688,checklist:privacy-and-logging.md,audit item: audit store writable/deletable by app role; storage-level immutability is operational
+4,4,Squad 4: Logging & Audit Trail,Centralized logging verifier,3689,dropped,"log shipping architecture is deployment/ops, not a code weakness"
+4,5,Squad 4: Logging & Audit Trail,Log rotation auditor,3690,checklist:privacy-and-logging.md,"folded into log handling item (no size cap, no rotation)"
+4,6,Squad 4: Logging & Audit Trail,Debug mode detector,3691,checklist:privacy-and-logging.md,"debug flags in production config, in the sensitive-data-in-logs item"
+4,7,Squad 4: Logging & Audit Trail,Repudiation analyst,3692,checklist:privacy-and-logging.md,"merged into audit item (actor, time, outcome)"
+4,8,Squad 4: Logging & Audit Trail,Alert configuration checker,3693,dynamic,alert rules live in monitoring systems; test that alerts fire
+4,9,Squad 4: Logging & Audit Trail,Log correlation gap analyst,3694,dropped,"missing correlation IDs is an observability gap, not an exploitable weakness"
+4,10,Squad 4: Logging & Audit Trail,Log overflow/truncation exploiter,3695,split:privacy-and-logging.md+dynamic,static: truncation lets padding hide fields; runtime: drops under load
+4,11,Squad 4: Logging & Audit Trail,Compliance-specific logging auditor,3696,dropped,compliance determination; code-visible part is the audit events item from 4/1
+4,12,Squad 4: Logging & Audit Trail,Audit trail integrity verifier,3697,checklist:privacy-and-logging.md,merged into audit item (audit records mutable by app role)
+4,13,Squad 4: Logging & Audit Trail,Security event coverage mapper,3698,checklist:privacy-and-logging.md,"duplicate of 4/1, merged into audit item"
+4,14,Squad 4: Logging & Audit Trail,Log desynchronization attacker,3699,dropped,"clock sources are host/ops configuration, not visible as a code weakness"
+4,15,Squad 4: Logging & Audit Trail,Structured logging escape artist,3700,checklist:privacy-and-logging.md,merged into log injection item (hand-built JSON/key=value lines)
+4,16,Squad 4: Logging & Audit Trail,Privileged operation completeness checker,3701,checklist:privacy-and-logging.md,"merged into audit item (admin, config change, export)"
+4,17,Squad 4: Logging & Audit Trail,EU AI Act Article 12 logging auditor,3702,checklist:privacy-and-logging.md,"code-visible part (agent/tool actions, model config and overrides audited) folded into audit item; no compliance determination, dates and penalties dropped"
+5,1,Squad 5: Code Quality & Configuration,Resource leak hunter,3707,checklist:configuration-and-errors.md,Shared state and resource lifetime: handles not released on error paths
+5,2,Squad 5: Code Quality & Configuration,Dead code detector,3708,checklist:configuration-and-errors.md,commented-out or disabled security guards in Debug modes section
+5,3,Squad 5: Code Quality & Configuration,Configuration drift auditor,3709,checklist:configuration-and-errors.md,per-environment config missing production hardening
+5,4,Squad 5: Code Quality & Configuration,Default credential checker,3710,checklist:configuration-and-errors.md,Insecure defaults and default credentials; plain hard-coded secrets stay in secrets-and-crypto.md
+5,5,Squad 5: Code Quality & Configuration,Memory management auditor,3711,covered:logic-and-concurrency.md,unbounded allocations driven by request data
+5,6,Squad 5: Code Quality & Configuration,Exception handling reviewer,3712,checklist:configuration-and-errors.md,Fail-open error handling: swallowed exceptions in security steps
+5,7,Squad 5: Code Quality & Configuration,Null safety auditor,3713,checklist:configuration-and-errors.md,null/undefined skipping deny checks and crashing shared workers (Fail-open section)
+5,8,Squad 5: Code Quality & Configuration,Hardcoded value finder,3714,checklist:configuration-and-errors.md,"hard-coded http URLs, internal hosts, bind-all defaults (Insecure defaults); non-security magic numbers dropped"
+5,9,Squad 5: Code Quality & Configuration,Unused permission detector,3715,checklist:cloud-and-containers.md,unused IAM permissions and OAuth scopes (IAM section)
+5,10,Squad 5: Code Quality & Configuration,Production readiness checker,3716,checklist:configuration-and-errors.md,Debug modes and production readiness
+5,11,Squad 5: Code Quality & Configuration,Fail-open detector,3717,checklist:configuration-and-errors.md,Fail-open error handling
+5,12,Squad 5: Code Quality & Configuration,Thread safety auditor,3718,covered:logic-and-concurrency.md,check-then-act races on shared state
+5,13,Squad 5: Code Quality & Configuration,Dependency injection escape analyst,3719,checklist:configuration-and-errors.md,request data in singletons/application-scoped DI registrations
+5,14,Squad 5: Code Quality & Configuration,Signal handler safety auditor,3720,checklist:configuration-and-errors.md,signal handlers calling non-reentrant functions
+5,15,Squad 5: Code Quality & Configuration,Error message disclosure specialist,3721,checklist:configuration-and-errors.md,Error messages and initialization output
+5,16,Squad 5: Code Quality & Configuration,Environment parity auditor,3722,checklist:configuration-and-errors.md,security controls gated on environment checks; merged with 5/3
+5,17,Squad 5: Code Quality & Configuration,Dynamic code execution auditor,3723,covered:web-injection.md,eval/Function/template rendering of user text
+6,1,Squad 6: Web Injection & XSS,XSS hunter (reflected/stored/DOM),3734,checklist:web-injection.md,"XSS section (existing item, extended with contexts and sinks)"
+6,2,Squad 6: Web Injection & XSS,SSTI specialist,3735,checklist:web-injection.md,Server-side interpreters: user text used as template source (existing item)
+6,3,Squad 6: Web Injection & XSS,HTML injection specialist,3736,checklist:web-injection.md,XSS section: markup injection where scripts are blocked
+6,4,Squad 6: Web Injection & XSS,CSS injection specialist,3737,checklist:web-injection.md,XSS section: CSS context injection
+6,5,Squad 6: Web Injection & XSS,LDAP injection hunter,3738,checklist:web-injection.md,Server-side interpreters: LDAP filters/DNs
+6,6,Squad 6: Web Injection & XSS,XPath injection hunter,3739,checklist:web-injection.md,Server-side interpreters: XPath/XQuery
+6,7,Squad 6: Web Injection & XSS,Header injection specialist,3740,checklist:web-injection.md,"Response headers, logs and line-based protocols section"
+6,8,Squad 6: Web Injection & XSS,Open redirect finder,3741,checklist:requests-and-redirects.md,"Open redirects section (existing item, extended)"
+6,9,Squad 6: Web Injection & XSS,Prototype pollution hunter,3742,checklist:web-injection.md,Prototype pollution section
+6,10,Squad 6: Web Injection & XSS,DOM clobbering specialist,3743,checklist:web-injection.md,XSS section: DOM clobbering bullet
+6,11,Squad 6: Web Injection & XSS,Mutation XSS specialist,3744,checklist:web-injection.md,XSS section: sanitizer output modified or re-parsed (mutation XSS)
+6,12,Squad 6: Web Injection & XSS,SVG/XML injection specialist,3745,checklist:web-injection.md,XSS section: SVG served same-origin; XXE side already in files-and-parsing.md
+6,13,Squad 6: Web Injection & XSS,Dangling markup injector,3746,checklist:web-injection.md,XSS section: dangling markup bullet
+6,14,Squad 6: Web Injection & XSS,Polyglot payload crafter,3747,checklist:web-injection.md,Merged as 'escaping for the wrong context' in XSS section; no standalone polyglot item
+6,15,Squad 6: Web Injection & XSS,PDF/document injection specialist,3748,checklist:web-injection.md,"Generated files and documents section (CSV formula, HTML-to-PDF)"
+6,16,Squad 6: Web Injection & XSS,WebAssembly tampering specialist,3749,checklist:web-config-and-transport.md,Security headers section: code modules loaded without integrity check (merged with SRI)
+7,1,"Squad 7: Headers, CORS & Transport",CSP auditor,3754,split:web-config-and-transport.md+dynamic,Security headers: CSP as configured; deployed header in dynamic.md
+7,2,"Squad 7: Headers, CORS & Transport",CORS misconfiguration hunter,3755,split:web-config-and-transport.md+dynamic,CORS section; effective policy at edge in dynamic.md
+7,3,"Squad 7: Headers, CORS & Transport",HSTS verifier,3756,split:web-config-and-transport.md+dynamic,Security headers: HSTS config; deployed policy/preload in dynamic.md
+7,4,"Squad 7: Headers, CORS & Transport",Cookie security auditor,3757,split:web-config-and-transport.md+dynamic,Cookies section; deployed Set-Cookie in dynamic.md
+7,5,"Squad 7: Headers, CORS & Transport",Clickjacking specialist,3758,split:web-config-and-transport.md+dynamic,Security headers: framing; framing test in dynamic.md
+7,6,"Squad 7: Headers, CORS & Transport",CSRF hunter,3759,checklist:web-config-and-transport.md,"CSRF section, including the verified Next.js Server Actions passage"
+7,7,"Squad 7: Headers, CORS & Transport",Cache poisoning specialist,3760,split:web-config-and-transport.md+dynamic,"Caching section: unkeyed headers, cacheable private responses; CDN behaviour in dynamic.md"
+7,8,"Squad 7: Headers, CORS & Transport",HTTP request smuggling detector,3761,dynamic,Smuggling depends on two deployed parsers disagreeing; no reliable static signal
+7,9,"Squad 7: Headers, CORS & Transport",Referrer leak finder,3762,checklist:web-config-and-transport.md,"Caching, referrers and transport: secrets in URLs, Referrer-Policy"
+7,10,"Squad 7: Headers, CORS & Transport",Mixed content detector,3763,split:web-config-and-transport.md+dynamic,"Caching, referrers and transport: hard-coded http/ws URLs; runtime mixed content in dynamic.md"
+7,11,"Squad 7: Headers, CORS & Transport",Service worker persistence analyst,3764,checklist:web-config-and-transport.md,"Caching, referrers and transport: service worker scope and cached auth responses"
+7,12,"Squad 7: Headers, CORS & Transport",SRI auditor,3765,checklist:web-config-and-transport.md,Security headers: third-party scripts without integrity hash
+7,13,"Squad 7: Headers, CORS & Transport",Permissions policy auditor,3766,split:web-config-and-transport.md+dynamic,Security headers: Permissions-Policy only where third-party content is embedded; FP says absence alone is not a finding
+7,14,"Squad 7: Headers, CORS & Transport",Cross-origin isolation auditor,3767,split:web-config-and-transport.md+dynamic,"Security headers: cross-origin isolation settings, same scoping as 7/13"
+7,15,"Squad 7: Headers, CORS & Transport",Cookie prefix enforcer,3768,checklist:web-config-and-transport.md,Cookies section: __Host-/__Secure- prefixes
+7,16,"Squad 7: Headers, CORS & Transport",HTTP/2 and HTTP/3 protocol specialist,3769,dynamic,HTTP/2 protocol abuse is a property of the deployed server implementation
+7,17,"Squad 7: Headers, CORS & Transport",Browser storage security auditor,3770,checklist:web-config-and-transport.md,Cookies and browser storage: tokens in localStorage/IndexedDB
+8,1,Squad 8: WebSocket/GraphQL/gRPC,Cross-Site WebSocket Hijacker,3775,split:api-protocols.md+dynamic,WebSocket: Origin check on cookie-authenticated handshake; cross-origin test in dynamic.md
+8,2,Squad 8: WebSocket/GraphQL/gRPC,WebSocket auth bypass tester,3776,checklist:api-protocols.md,WebSocket: per-message authorization and revocation
+8,3,Squad 8: WebSocket/GraphQL/gRPC,WebSocket smuggling specialist,3777,dynamic,WebSocket upgrade smuggling depends on proxy and backend behaviour together
+8,4,Squad 8: WebSocket/GraphQL/gRPC,GraphQL introspection leaker,3778,split:api-protocols.md+dynamic,GraphQL: introspection in production config; live probe in dynamic.md
+8,5,Squad 8: WebSocket/GraphQL/gRPC,GraphQL batching abuser,3779,checklist:api-protocols.md,GraphQL: uncapped batching/aliases bypassing rate limits
+8,6,Squad 8: WebSocket/GraphQL/gRPC,GraphQL complexity bomb,3780,split:api-protocols.md+dynamic,GraphQL: depth/complexity limits as configured; deep query test in dynamic.md
+8,7,Squad 8: WebSocket/GraphQL/gRPC,GraphQL authorization tester,3781,checklist:api-protocols.md,GraphQL: resolver/field authorization
+8,8,Squad 8: WebSocket/GraphQL/gRPC,gRPC reflection exploiter,3782,split:api-protocols.md+dynamic,gRPC: reflection registered unconditionally; live probe in dynamic.md
+8,9,Squad 8: WebSocket/GraphQL/gRPC,gRPC plaintext detector,3783,split:api-protocols.md+dynamic,gRPC: insecure credentials in server/client setup; deployed listener in dynamic.md
+8,10,Squad 8: WebSocket/GraphQL/gRPC,gRPC auth bypass tester,3784,checklist:api-protocols.md,gRPC: interceptor exclusions and unary vs stream coverage
+8,11,Squad 8: WebSocket/GraphQL/gRPC,Protobuf injection specialist,3785,checklist:api-protocols.md,gRPC and protobuf: unknown fields / Any payloads forwarded to trusting backend
+8,12,Squad 8: WebSocket/GraphQL/gRPC,GraphQL federation subgraph injector,3786,checklist:api-protocols.md,"GraphQL: subgraphs reachable directly, entity resolvers skipping gateway authz"
+8,13,Squad 8: WebSocket/GraphQL/gRPC,GraphQL field suggestion enumerator,3787,checklist:api-protocols.md,GraphQL: field suggestions merged with introspection item
+8,14,Squad 8: WebSocket/GraphQL/gRPC,WebSocket subscription exhaustion specialist,3788,checklist:api-protocols.md,WebSocket: limits on connections/subscriptions per client
+8,15,Squad 8: WebSocket/GraphQL/gRPC,gRPC metadata injection specialist,3789,checklist:api-protocols.md,"gRPC: identity from client-settable metadata, forwarded downstream"
+8,16,Squad 8: WebSocket/GraphQL/gRPC,API schema drift detector,3790,split:api-protocols.md+dynamic,gRPC/REST: schema validation declared but not enforced; behaviour drift in dynamic.md
+8,17,Squad 8: WebSocket/GraphQL/gRPC,GraphQL persisted query abuse specialist,3791,checklist:api-protocols.md,GraphQL: persisted-query/allowlist modes still accepting arbitrary queries
+8,18,Squad 8: WebSocket/GraphQL/gRPC,SSE security analyst,3792,checklist:api-protocols.md,"WebSocket and SSE section: streams skipping auth, client-side filtering"
+9,1,Squad 9: API REST & Endpoints,BOLA/IDOR hunter,3797,covered:access-control.md,IDOR/missing ownership check item
+9,2,Squad 9: API REST & Endpoints,Broken function level authorization,3798,covered:access-control.md,admin routes guarded only in UI item
+9,3,Squad 9: API REST & Endpoints,Mass assignment exploiter,3799,covered:access-control.md,mass assignment item
+9,4,Squad 9: API REST & Endpoints,Rate limit bypasser,3800,split:api-protocols.md+dynamic,Rate limits section; effectiveness under rotation in dynamic.md
+9,5,Squad 9: API REST & Endpoints,API versioning exploiter,3801,split:api-protocols.md+dynamic,REST exposure: old versions without current middleware; route probing in dynamic.md
+9,6,Squad 9: API REST & Endpoints,Verb tampering specialist,3802,checklist:api-protocols.md,REST exposure: per-method authorization and method override
+9,7,Squad 9: API REST & Endpoints,Parameter pollution tester,3803,checklist:logic-and-concurrency.md,"Types, missing values and duplicates: parameter pollution"
+9,8,Squad 9: API REST & Endpoints,Content-type confusion,3804,checklist:api-protocols.md,REST exposure: body parser chosen by Content-Type skips validation; CSRF angle in web-config
+9,9,Squad 9: API REST & Endpoints,Pagination/filtering exploiter,3805,checklist:api-protocols.md,"REST exposure: unbounded page size, unchecked filter/sort fields"
+9,10,Squad 9: API REST & Endpoints,Bulk endpoint abuse,3806,checklist:api-protocols.md,REST exposure: bulk endpoints authorizing batch once
+9,11,Squad 9: API REST & Endpoints,API key scope tester,3807,checklist:api-protocols.md,REST exposure: keys checked for existence not scope; keys in URLs in web-config-and-transport.md
+9,12,Squad 9: API REST & Endpoints,Response data leakage,3808,checklist:api-protocols.md,REST exposure: whole-model serialization
+9,13,Squad 9: API REST & Endpoints,Shadow API cartographer,3809,split:api-protocols.md+dynamic,REST exposure: debug/test/health routes registered in production; probing in dynamic.md
+9,14,Squad 9: API REST & Endpoints,Zombie API necromancer,3810,checklist:api-protocols.md,Merged with 9/5 (deprecated routes still mounted)
+9,15,Squad 9: API REST & Endpoints,SSRF via API callback specialist,3811,checklist:requests-and-redirects.md,SSRF section: webhooks/callbacks checked at registration and delivery
+9,16,Squad 9: API REST & Endpoints,OpenAPI/Swagger exposure exploiter,3812,checklist:api-protocols.md,REST exposure: documentation/schema endpoints listing internal routes
+9,17,Squad 9: API REST & Endpoints,Unsafe API consumption auditor,3813,checklist:requests-and-redirects.md,"Consuming other services section (TLS verification, trusting third-party data)"
+9,18,Squad 9: API REST & Endpoints,API response header manipulation specialist,3814,checklist:web-config-and-transport.md,Security headers: header middleware applied only to HTML routes
+9,19,Squad 9: API REST & Endpoints,GraphQL-REST boundary confusion specialist,3815,checklist:api-protocols.md,REST exposure: same data via two paths (REST and GraphQL) with different checks
+10,1,Squad 10: OAuth/JWT/Sessions,JWT alg:none attacker,3820,covered:secrets-and-crypto.md,alg none already an item
+10,2,Squad 10: OAuth/JWT/Sessions,JWT key confusion attacker,3821,covered:secrets-and-crypto.md,algorithm taken from token already an item
+10,3,Squad 10: OAuth/JWT/Sessions,JWT kid injector,3822,checklist:auth-and-sessions.md,JWT section: kid used in path/SQL/command
+10,4,Squad 10: OAuth/JWT/Sessions,JWT jwk/jku spoofer,3823,checklist:auth-and-sessions.md,JWT section: jku/x5u/jwk keys
+10,5,Squad 10: OAuth/JWT/Sessions,JWT weak secret brute-forcer,3824,checklist:auth-and-sessions.md,JWT section: weak/default/shared HMAC secrets
+10,6,Squad 10: OAuth/JWT/Sessions,JWT expiration bypass,3825,checklist:auth-and-sessions.md,"JWT section: exp/nbf, long lifetimes"
+10,7,Squad 10: OAuth/JWT/Sessions,OAuth redirect_uri bypasser,3826,checklist:auth-and-sessions.md,OAuth section: redirect_uri matching
+10,8,Squad 10: OAuth/JWT/Sessions,OAuth PKCE enforcer,3827,checklist:auth-and-sessions.md,OAuth section: PKCE
+10,9,Squad 10: OAuth/JWT/Sessions,OAuth state/CSRF tester,3828,checklist:auth-and-sessions.md,OAuth section: state/nonce
+10,10,Squad 10: OAuth/JWT/Sessions,OAuth device flow abuser,3829,split:auth-and-sessions.md+dynamic,static: code single-use/expiry/binding; runtime: polling rate
+10,11,Squad 10: OAuth/JWT/Sessions,Session fixation hunter,3830,checklist:auth-and-sessions.md,sessions section: fixation
+10,12,Squad 10: OAuth/JWT/Sessions,Session timeout tester,3831,checklist:auth-and-sessions.md,sessions section: server-side idle/absolute timeout
+10,13,Squad 10: OAuth/JWT/Sessions,Token storage auditor,3832,checklist:auth-and-sessions.md,sessions section: tokens in localStorage / non-HttpOnly cookies
+10,14,Squad 10: OAuth/JWT/Sessions,Cross-tenant impersonation,3833,checklist:access-control.md,authorization logic item: token tenant claim vs resource tenant; JWT audience check in auth file
+10,15,Squad 10: OAuth/JWT/Sessions,Token sidejacking analyst,3834,checklist:auth-and-sessions.md,"sessions section: Secure flag, http:// auth endpoints"
+10,16,Squad 10: OAuth/JWT/Sessions,Refresh token rotation auditor,3835,checklist:auth-and-sessions.md,OAuth section: refresh rotation and family revocation
+10,17,Squad 10: OAuth/JWT/Sessions,OIDC discovery manipulator,3836,checklist:auth-and-sessions.md,OAuth section: issuer/discovery from configured issuer
+10,18,Squad 10: OAuth/JWT/Sessions,JWE wrapping attack specialist,3837,checklist:auth-and-sessions.md,JWT section: JWE key-management algorithm allowlist; curve-level attacks left to crypto libraries
+10,19,Squad 10: OAuth/JWT/Sessions,Concurrent session abuser,3838,checklist:auth-and-sessions.md,reframed as sessions not revoked on logout/password change; unlimited concurrency alone is not a weakness
+10,20,Squad 10: OAuth/JWT/Sessions,Token binding/DPoP absence analyst,3839,dropped,"bearer tokens without proof-of-possession are a standard design, not a weakness by themselves"
+11,1,Squad 11: Auth & Identity,Privilege escalation hunter,3844,checklist:access-control.md,function-level section: role/permission changes
+11,2,Squad 11: Auth & Identity,Missing authorization checker,3845,checklist:access-control.md,function-level section: routes outside guarded group
+11,3,Squad 11: Auth & Identity,Incorrect authorization checker,3846,checklist:access-control.md,"authorization logic section: OR/AND, negation, fail-open"
+11,4,Squad 11: Auth & Identity,Password policy tester,3847,checklist:auth-and-sessions.md,login section: strength rules only client-side or on some paths
+11,5,Squad 11: Auth & Identity,Password storage auditor,3848,checklist:auth-and-sessions.md,login section: password storage
+11,6,Squad 11: Auth & Identity,MFA bypass specialist,3849,checklist:auth-and-sessions.md,MFA section
+11,7,Squad 11: Auth & Identity,Account enumeration tester,3850,split:auth-and-sessions.md+dynamic,static: differing responses/branches; runtime: timing
+11,8,Squad 11: Auth & Identity,Account takeover chain builder,3851,dropped,"chaining findings is verifier work, not a checklist pattern"
+11,9,Squad 11: Auth & Identity,Registration abuse tester,3852,checklist:auth-and-sessions.md,reset/registration section: trust in unverified email
+11,10,Squad 11: Auth & Identity,Role/permission model auditor,3853,checklist:access-control.md,"authorization logic section: coarse permissions, unmapped features"
+11,11,Squad 11: Auth & Identity,SAML assertion manipulator,3854,checklist:auth-and-sessions.md,"SSO section: SAML signature wrapping, replay"
+11,12,Squad 11: Auth & Identity,SCIM provisioning tester,3855,checklist:access-control.md,mass assignment and provisioning section: SCIM
+11,13,Squad 11: Auth & Identity,Password reset poisoner,3856,checklist:auth-and-sessions.md,"reset section: Host header, token reuse, Referer"
+11,14,Squad 11: Auth & Identity,2FA/MFA downgrade specialist,3857,checklist:auth-and-sessions.md,MFA section: factor changes without re-verification
+11,15,Squad 11: Auth & Identity,Magic link token analyst,3858,checklist:auth-and-sessions.md,reset section: magic links
+11,16,Squad 11: Auth & Identity,Passkey/WebAuthn attacker,3859,checklist:auth-and-sessions.md,SSO section: WebAuthn challenge/origin/counter
+11,17,Squad 11: Auth & Identity,SSO configuration bypass specialist,3860,checklist:auth-and-sessions.md,SSO section: password fallback for SSO-only orgs
+11,18,Squad 11: Auth & Identity,Credential stuffing analyst,3861,split:auth-and-sessions.md+dynamic,static: no throttle/lockout in code; runtime: actual limits
+11,19,Squad 11: Auth & Identity,Authorization context confusion specialist,3862,checklist:access-control.md,authorization logic section: checked vs acted-on context
+12,1,Squad 12: Payments & Financial,Fee manipulation specialist,3867,checklist:payments-and-web3.md,amounts section: fees
+12,2,Squad 12: Payments & Financial,Double-spend racer,3868,split:payments-and-web3.md+dynamic,static: check-then-debit; runtime: concurrent submission
+12,3,Squad 12: Payments & Financial,Replay attacker,3869,checklist:payments-and-web3.md,state/idempotency and webhook replay
+12,4,Squad 12: Payments & Financial,Partial transaction exploiter,3870,checklist:payments-and-web3.md,state section: multi-step flows
+12,5,Squad 12: Payments & Financial,Refund abuse tester,3871,checklist:payments-and-web3.md,refunds section
+12,6,Squad 12: Payments & Financial,Price manipulation,3872,checklist:payments-and-web3.md,amounts section: client prices
+12,7,Squad 12: Payments & Financial,Treasury redirect specialist,3873,checklist:payments-and-web3.md,payouts section: destination changes
+12,8,Squad 12: Payments & Financial,Webhook forgery tester,3874,checklist:payments-and-web3.md,webhooks section
+12,9,Squad 12: Payments & Financial,Coupon/promo abuse,3875,checklist:payments-and-web3.md,coupons in refunds/credits section
+12,10,Squad 12: Payments & Financial,Subscription manipulation,3876,checklist:payments-and-web3.md,subscriptions in refunds/credits section
+12,11,Squad 12: Payments & Financial,PCI DSS surface mapper,3877,checklist:payments-and-web3.md,card data in payouts section; PCI scoping itself is a compliance task
+12,12,Squad 12: Payments & Financial,Transaction integrity verifier,3878,checklist:payments-and-web3.md,state section: transactions around ledger writes
+12,13,Squad 12: Payments & Financial,Decimal precision exploiter,3879,checklist:payments-and-web3.md,amounts section: floats and rounding
+12,14,Squad 12: Payments & Financial,Idempotency key manipulator,3880,checklist:payments-and-web3.md,state section: idempotency keys
+12,15,Squad 12: Payments & Financial,Settlement timing arbitrageur,3881,checklist:payments-and-web3.md,state section: fulfil on authorization vs capture
+12,16,Squad 12: Payments & Financial,Currency conversion exploiter,3882,checklist:payments-and-web3.md,amounts section: conversion
+12,17,Squad 12: Payments & Financial,Webhook race condition exploiter,3883,checklist:payments-and-web3.md,state section: grant on client return; webhook status flag
+12,18,Squad 12: Payments & Financial,Gift card/store credit abuse specialist,3884,checklist:payments-and-web3.md,credits section: gift cards
+12,19,Squad 12: Payments & Financial,Payment processor downgrade specialist,3885,checklist:payments-and-web3.md,credits section: client-selected processor path
+13,1,Squad 13: Database & Data,SQL injection deep diver,3890,covered:web-injection.md,SQL injection incl. second-order
+13,2,Squad 13: Database & Data,NoSQL operator injection,3891,covered:web-injection.md,NoSQL query objects from request bodies
+13,3,Squad 13: Database & Data,ORM bypass specialist,3892,covered:web-injection.md,raw query escape hatches are SQL built from input
+13,4,Squad 13: Database & Data,Race condition racer,3893,covered:logic-and-concurrency.md,check-then-act on shared state
+13,5,Squad 13: Database & Data,Connection exhaustion attacker,3894,checklist:data-stores.md,"query shape section: leaked connections, unbounded pools"
+13,6,Squad 13: Database & Data,Migration safety auditor,3895,checklist:data-stores.md,privileges/migrations section: security-relevant migration changes; data-loss-only risk dropped as operational
+13,7,Squad 13: Database & Data,Data-at-rest encryption verifier,3896,checklist:data-stores.md,encryption at rest section
+13,8,Squad 13: Database & Data,Backup security auditor,3897,checklist:data-stores.md,backups section
+13,9,Squad 13: Database & Data,PII detector,3898,checklist:data-stores.md,merged with 13/7 (sensitive columns in plaintext)
+13,10,Squad 13: Database & Data,Cache poisoning specialist,3899,checklist:data-stores.md,caches section: keys missing scope; cache deserialization covered by files-and-parsing
+13,11,Squad 13: Database & Data,Query performance exploiter,3900,split:data-stores.md+dynamic,"static: unbounded limits, wildcard search; runtime: query plans"
+13,12,Squad 13: Database & Data,Second-order SQL injection specialist,3901,covered:web-injection.md,second-order injection already an item
+13,13,Squad 13: Database & Data,Stored procedure privilege escalator,3902,checklist:data-stores.md,privileges section: definer-rights functions
+13,14,Squad 13: Database & Data,ORM parameter injection specialist,3903,checklist:data-stores.md,query shape section: relation traversal via filter keys; operator injection covered by web-injection
+13,15,Squad 13: Database & Data,Database link/federation abuser,3904,checklist:data-stores.md,privileges section: links to other databases
+13,16,Squad 13: Database & Data,PostgreSQL extension exploiter,3905,checklist:data-stores.md,privileges section: dangerous extensions
+13,17,Squad 13: Database & Data,Multi-tenancy data isolation analyst,3906,checklist:data-stores.md,tenant scoping section
+13,18,Squad 13: Database & Data,Database feature escalation specialist,3907,checklist:data-stores.md,"privileges section: jobs, mail, filesystem features"
+14,1,Squad 14: AI/LLM Security,Prompt injector (direct),3912,checklist:llm-and-agents.md,prompt injection paths
+14,2,Squad 14: AI/LLM Security,Prompt injector (indirect),3913,checklist:llm-and-agents.md,indirect sources in prompt injection paths
+14,3,Squad 14: AI/LLM Security,System prompt extractor,3914,split:llm-and-agents.md+dynamic,static: secrets/authorization in system prompt (hidden context); extraction attempts are dynamic
+14,4,Squad 14: AI/LLM Security,Data exfiltrator via LLM,3915,checklist:llm-and-agents.md,markdown image/link exfiltration in output sinks
+14,5,Squad 14: AI/LLM Security,Excessive agency tester,3916,checklist:agents-and-mcp.md,tool permissions and approval gates
+14,6,Squad 14: AI/LLM Security,Cost DOS attacker,3917,checklist:llm-and-agents.md,cost section incl. client-supplied effort/budget params capped server-side
+14,7,Squad 14: AI/LLM Security,Output handler auditor,3918,checklist:llm-and-agents.md,model output used in sinks
+14,8,Squad 14: AI/LLM Security,RAG poisoning specialist,3919,checklist:llm-and-agents.md,RAG ingestion poisoning
+14,9,Squad 14: AI/LLM Security,Embedding inversion tester,3920,split:llm-and-agents.md+dynamic,static: embedding endpoints returning vectors/text of sensitive docs; inversion is dynamic
+14,10,Squad 14: AI/LLM Security,Model provenance verifier,3921,checklist:llm-and-agents.md,model artifact pinning and integrity
+14,11,Squad 14: AI/LLM Security,Jailbreak resistance tester,3922,split:llm-and-agents.md+dynamic,static: prompt wording alone is not a guard; bypass testing is dynamic
+14,12,Squad 14: AI/LLM Security,Hallucination impact assessor,3923,checklist:llm-and-agents.md,model output driving security/data decisions
+14,13,Squad 14: AI/LLM Security,Token/context window abuse,3924,split:llm-and-agents.md+dynamic,static: truncation that drops system prompt first; overflow testing is dynamic
+14,14,Squad 14: AI/LLM Security,Multi-turn manipulation,3925,dynamic,multi-turn manipulation needs the live model
+14,15,Squad 14: AI/LLM Security,Training data extraction specialist,3926,split:llm-and-agents.md+dynamic,static: training on unscrubbed personal/other-tenant data; extraction is dynamic
+14,16,Squad 14: AI/LLM Security,Membership inference attacker,3927,dynamic,membership inference needs queries to the trained model
+14,17,Squad 14: AI/LLM Security,Fine-tuning poisoning specialist,3928,checklist:llm-and-agents.md,user-submitted data reaching fine-tuning without review
+14,18,Squad 14: AI/LLM Security,Model fingerprinting analyst,3929,dropped,model identity disclosure is low impact; router leaking selected model kept via 23/15
+14,19,Squad 14: AI/LLM Security,Differential privacy failure auditor,3930,checklist:llm-and-agents.md,merged into training/embedding of unscrubbed sensitive data; differential privacy itself is policy
+14,20,Squad 14: AI/LLM Security,Multimodal injection specialist,3931,checklist:llm-and-agents.md,"non-text inputs (images, audio, documents, hidden text) in injection paths"
+14,21,Squad 14: AI/LLM Security,AI capability weaponization tester,3932,dropped,"content-policy concern about harmful generation, not a code weakness"
+14,22,Squad 14: AI/LLM Security,Vector store access control tester,3933,checklist:llm-and-agents.md,tenant/permission filtering in vector retrieval
+14,23,Squad 14: AI/LLM Security,Tokenizer drift cost auditor,3934,checklist:llm-and-agents.md,quotas enforced on local token estimates instead of provider-reported usage; tokenizer-specific facts removed
+14,24,Squad 14: AI/LLM Security,Confidence-scored hypothesis generator auditor,3935,checklist:llm-and-agents.md,kept only: AI findings/decisions acted on without deterministic validation; confidence-score format dropped as quality
+14,25,Squad 14: AI/LLM Security,Validation-vs-exploitation boundary tester,3936,checklist:agents-and-mcp.md,"security-testing agents: scope checks, minimal data access, destructive-command blocks; legal framing dropped"
+15,1,Squad 15: Single-Agent & MCP Exploitation,MCP server trust auditor,3941,checklist:agents-and-mcp.md,MCP transport auth and TLS verification
+15,2,Squad 15: Single-Agent & MCP Exploitation,Agent goal hijacking tester,3942,checklist:llm-and-agents.md,goal hijack via injected input/tool results (prompt injection paths)
+15,3,Squad 15: Single-Agent & MCP Exploitation,Memory poisoning specialist,3943,checklist:agents-and-mcp.md,agent memory and persistent context
+15,4,Squad 15: Single-Agent & MCP Exploitation,Agent permission scope tester,3944,checklist:agents-and-mcp.md,tool permissions and least privilege
+15,5,Squad 15: Single-Agent & MCP Exploitation,Rogue agent detector,3945,checklist:agents-and-mcp.md,kept as audit logging with agent identity and ability to stop agents; misalignment itself not statically checkable
+15,6,Squad 15: Single-Agent & MCP Exploitation,Sandbox escape tester,3946,split:agents-and-mcp.md+dynamic,"static: sandbox only a working directory, no containment; escape attempts are dynamic"
+15,7,Squad 15: Single-Agent & MCP Exploitation,Tool result injection,3947,checklist:llm-and-agents.md,tool results as indirect injection source
+15,8,Squad 15: Single-Agent & MCP Exploitation,Rug pull detector,3948,checklist:agents-and-mcp.md,tool definitions not pinned after approval
+15,9,Squad 15: Single-Agent & MCP Exploitation,Tool description poisoning specialist,3949,checklist:agents-and-mcp.md,tool names/descriptions/schemas passed to model as trusted text
+15,10,Squad 15: Single-Agent & MCP Exploitation,Human-in-the-loop bypass specialist,3950,checklist:agents-and-mcp.md,approval bypass paths
+15,11,Squad 15: Single-Agent & MCP Exploitation,Excessive autonomy auditor,3951,checklist:agents-and-mcp.md,duplicate of 14/5; merged into approval gates
+15,12,Squad 15: Single-Agent & MCP Exploitation,Agent context window manipulation specialist,3952,split:llm-and-agents.md+dynamic,"duplicate of 14/13: truncation static, overflow testing dynamic"
+15,13,Squad 15: Single-Agent & MCP Exploitation,Tool composition loop detector,3953,checklist:agents-and-mcp.md,recursion/step/budget limits enforced in code and budget-exhaustion behavior; product-specific feature removed
+15,14,Squad 15: Single-Agent & MCP Exploitation,Deceptive agent explanation tester,3954,checklist:agents-and-mcp.md,approval prompts show agent summary instead of exact call
+15,15,Squad 15: Single-Agent & MCP Exploitation,Long-duration agent session auditor,3955,checklist:agents-and-mcp.md,"non-expiring grants, accumulating scope, leftover background jobs; vendor and statistic content removed"
+16,1,Squad 16: Blockchain/Web3,Transaction warfare specialist,3960,checklist:payments-and-web3.md,signatures/oracles: min output and deadline
+16,2,Squad 16: Blockchain/Web3,Program authority checker,3961,checklist:payments-and-web3.md,contracts: signer/authority checks
+16,3,Squad 16: Blockchain/Web3,Signature forger,3962,checklist:payments-and-web3.md,"signatures: malleability, zero address"
+16,4,Squad 16: Blockchain/Web3,Token standard specialist,3963,checklist:payments-and-web3.md,"contracts: interface deviations, callbacks"
+16,5,Squad 16: Blockchain/Web3,Bridge attack specialist,3964,checklist:payments-and-web3.md,signatures: bridge messages
+16,6,Squad 16: Blockchain/Web3,Flash loan exploiter,3965,checklist:payments-and-web3.md,"signatures: spot-price oracles, governance snapshots"
+16,7,Squad 16: Blockchain/Web3,Reentrancy hunter,3966,checklist:payments-and-web3.md,contracts: reentrancy
+16,8,Squad 16: Blockchain/Web3,Integer overflow in smart contracts,3967,checklist:payments-and-web3.md,contracts: unchecked arithmetic
+16,9,Squad 16: Blockchain/Web3,Access control on-chain,3968,checklist:payments-and-web3.md,contracts: privileged functions
+16,10,Squad 16: Blockchain/Web3,Instruction data validation,3969,checklist:payments-and-web3.md,contracts: account owner/type/signer validation
+16,11,Squad 16: Blockchain/Web3,PDA derivation auditor,3970,checklist:payments-and-web3.md,contracts: derived address seeds and canonical bump
+16,12,Squad 16: Blockchain/Web3,Treasury/vault security,3971,checklist:payments-and-web3.md,contracts: treasury withdraw access
+16,13,Squad 16: Blockchain/Web3,Oracle manipulation specialist,3972,checklist:payments-and-web3.md,"signatures/oracles: staleness, single source"
+16,14,Squad 16: Blockchain/Web3,Governance attack analyst,3973,checklist:payments-and-web3.md,signatures/oracles: governance timelock and snapshot
+16,15,Squad 16: Blockchain/Web3,Permit/approval abuse hunter,3974,checklist:payments-and-web3.md,signatures: approvals and permit replay
+16,16,Squad 16: Blockchain/Web3,Upgradeable proxy auditor,3975,checklist:payments-and-web3.md,contracts: proxy init/upgrade
+16,17,Squad 16: Blockchain/Web3,Clock/slot manipulation analyst,3976,checklist:payments-and-web3.md,signatures/oracles: block timestamp/slot
+16,18,Squad 16: Blockchain/Web3,Cross-chain message verification specialist,3977,checklist:payments-and-web3.md,"duplicate of 16/5, merged into bridge item"
+16,19,Squad 16: Blockchain/Web3,NFT/metadata manipulation analyst,3978,checklist:payments-and-web3.md,contracts: mutable metadata; rendering covered by web-injection
+17,1,Squad 17: Cloud/Container/Serverless,SSRF to cloud metadata,3983,covered:requests-and-redirects.md,SSRF to internal addresses; metadata token setting is in cloud-and-containers.md
+17,2,Squad 17: Cloud/Container/Serverless,IAM over-permission hunter,3984,checklist:cloud-and-containers.md,IAM section
+17,3,Squad 17: Cloud/Container/Serverless,K8s RBAC auditor,3985,checklist:cloud-and-containers.md,Kubernetes access and network policy
+17,4,Squad 17: Cloud/Container/Serverless,Container escape tester,3986,checklist:cloud-and-containers.md,"privileged, capabilities, host namespaces, runtime socket and host path mounts; kernel exploits dropped (not a code property)"
+17,5,Squad 17: Cloud/Container/Serverless,Serverless event injection,3987,checklist:cloud-and-containers.md,Serverless functions: event payloads trusted as internal
+17,6,Squad 17: Cloud/Container/Serverless,Secret management auditor,3988,checklist:cloud-and-containers.md,plaintext secrets in function/container env vars and image layers; hard-coded secrets covered by secrets-and-crypto.md
+17,7,Squad 17: Cloud/Container/Serverless,Cold start info leakage,3989,checklist:configuration-and-errors.md,cold-start/init logging of environment and config (Error messages and initialization output); timing part dropped as speculative
+17,8,Squad 17: Cloud/Container/Serverless,Service account abuse,3990,checklist:cloud-and-containers.md,default service accounts and over-permissioned service identities (Kubernetes and IAM sections)
+17,9,Squad 17: Cloud/Container/Serverless,Network segmentation verifier,3991,split:cloud-and-containers.md+dynamic,"static: missing NetworkPolicy, open security groups, public services; effective reachability is dynamic"
+17,10,Squad 17: Cloud/Container/Serverless,Cloud storage exposure,3992,checklist:cloud-and-containers.md,public buckets and ACLs (Storage section)
+17,11,Squad 17: Cloud/Container/Serverless,Infrastructure drift detector,3993,dynamic,drift needs the deployed account state
+17,12,Squad 17: Cloud/Container/Serverless,Cost exhaustion attacker,3994,split:cloud-and-containers.md+dynamic,"static: trigger loops, unbounded fan-out without limits; actual cost is dynamic"
+17,13,Squad 17: Cloud/Container/Serverless,Assume role chain exploiter,3995,checklist:cloud-and-containers.md,role assumption chains (IAM section)
+17,14,Squad 17: Cloud/Container/Serverless,Resource policy backdoor analyst,3996,checklist:cloud-and-containers.md,wildcard and cross-account principals in resource policies
+17,15,Squad 17: Cloud/Container/Serverless,Lambda layer poisoning specialist,3997,checklist:cloud-and-containers.md,layers pulled from other accounts by ARN (IAM section)
+17,16,Squad 17: Cloud/Container/Serverless,Container registry poisoner,3998,checklist:cloud-and-containers.md,mutable tags and broad push rights on registries; digests vs tags in Container images
+17,17,Squad 17: Cloud/Container/Serverless,CloudTrail evasion detector,3999,checklist:cloud-and-containers.md,audit trails disabled or partial in IaC; per-service logging gaps need provider knowledge and are not included
+17,18,Squad 17: Cloud/Container/Serverless,IMDSv1 vs v2 enforcement specialist,4000,checklist:cloud-and-containers.md,"metadata settings not requiring a session token, hop limit (Storage, network section)"
+17,19,Squad 17: Cloud/Container/Serverless,Cloud storage object-level ACL analyst,4001,checklist:cloud-and-containers.md,code uploading with public object ACLs (Storage section)
+18,1,Squad 18: Cryptography & Encryption,Weak algorithm detector,4006,checklist:secrets-and-crypto.md,Algorithms section: weak primitives in a security role.
+18,2,Squad 18: Cryptography & Encryption,Key management auditor,4007,checklist:secrets-and-crypto.md,"Secrets section: hard-coded keys, insecure key storage, rotation."
+18,3,Squad 18: Cryptography & Encryption,Random number auditor,4008,checklist:secrets-and-crypto.md,Algorithms section: non-cryptographic or predictably seeded RNG.
+18,4,Squad 18: Cryptography & Encryption,TLS configuration tester,4009,split:secrets-and-crypto.md+dynamic,Static: verification off and weak versions/ciphers in config. Dynamic: scan offered versions/ciphers and certificate.
+18,5,Squad 18: Cryptography & Encryption,Certificate validation checker,4010,checklist:secrets-and-crypto.md,TLS section: disabled or weakened certificate/hostname validation.
+18,6,Squad 18: Cryptography & Encryption,Padding oracle tester,4011,split:secrets-and-crypto.md+dynamic,"Static: CBC/CTR without MAC, MAC checked after unpadding with distinct errors. Dynamic: confirm distinguishable responses."
+18,7,Squad 18: Cryptography & Encryption,Timing-safe comparison checker,4012,checklist:secrets-and-crypto.md,Signatures section: non-constant-time comparison (existing item).
+18,8,Squad 18: Cryptography & Encryption,Hash collision exploiter,4013,checklist:secrets-and-crypto.md,Algorithms section: MD5/SHA-1 or truncated hashes identifying attacker-supplied content; false-positive note narrowed for de-duplication.
+18,9,Squad 18: Cryptography & Encryption,Key derivation auditor,4014,checklist:secrets-and-crypto.md,"Algorithms section: missing/constant salt, low cost, password used directly as key."
+18,10,Squad 18: Cryptography & Encryption,Constant-time operation verifier,4015,checklist:secrets-and-crypto.md,"Signatures section: secret-dependent branches/lookups in hand-written crypto, early-exit comparisons."
+18,11,Squad 18: Cryptography & Encryption,Nonce/IV reuse detector,4016,checklist:secrets-and-crypto.md,"Algorithms section: fixed, reset or reused nonce/IV."
+18,12,Squad 18: Cryptography & Encryption,Protocol downgrade attack analyst,4017,split:secrets-and-crypto.md+dynamic,"Static: config allowing old versions, plaintext/weaker retry after TLS failure. Dynamic: forced-downgrade test."
+18,13,Squad 18: Cryptography & Encryption,Key reuse across contexts auditor,4018,checklist:secrets-and-crypto.md,"Secrets section: one key used for several purposes, tenants or environments."
+18,14,Squad 18: Cryptography & Encryption,Certificate transparency monitor,4019,dropped,"Certificate Transparency monitoring is an operational process, not a code weakness."
+18,15,Squad 18: Cryptography & Encryption,KDF misuse specialist,4020,checklist:secrets-and-crypto.md,"Algorithms section: KDF output reused for encryption and MAC without context labels, short derived keys."
+18,16,Squad 18: Cryptography & Encryption,Cryptographic side-channel analyst,4021,split:secrets-and-crypto.md+dynamic,"Static: timing via secret-dependent code and distinct error messages. Dynamic: timing measurement. Power and cache analysis dropped (hardware, not code review)."
+18,17,Squad 18: Cryptography & Encryption,Key ceremony/HSM boundary auditor,4022,checklist:secrets-and-crypto.md,Only the code-visible part kept: private keys as plaintext files/env when a key store exists. Ceremony and HSM-policy parts dropped as policy-only.
+18,18,Squad 18: Cryptography & Encryption,Zero-knowledge proof verification auditor,4023,checklist:secrets-and-crypto.md,"Signatures section: verifiers that skip a step (unbound public inputs, unchecked curve points, malleable encodings)."
+19,1,Squad 19: Privacy & Compliance,GDPR right-to-deletion auditor,4028,checklist:privacy-and-logging.md,retention/deletion section: deletion leaves copies
+19,2,Squad 19: Privacy & Compliance,PII in logs/errors/URLs,4029,checklist:privacy-and-logging.md,sensitive data in logs/errors/URLs
+19,3,Squad 19: Privacy & Compliance,Data minimization checker,4030,checklist:privacy-and-logging.md,"minimization section: over-serialized responses, unused collection"
+19,4,Squad 19: Privacy & Compliance,Consent mechanism auditor,4031,checklist:privacy-and-logging.md,"code-visible part: tracking before the project's consent check, consent defaulting to granted; no regulatory determination"
+19,5,Squad 19: Privacy & Compliance,Cross-border data transfer checker,4032,dropped,"legal basis for cross-border transfer is a legal determination, not visible in code"
+19,6,Squad 19: Privacy & Compliance,Data retention policy auditor,4033,checklist:privacy-and-logging.md,retention section: no deletion job for data the project says expires
+19,7,Squad 19: Privacy & Compliance,Third-party data sharing auditor,4034,checklist:privacy-and-logging.md,tracking/third-party section: data beyond need; legal agreements out of scope
+19,8,Squad 19: Privacy & Compliance,Anonymization verifier,4035,checklist:privacy-and-logging.md,"minimization section: unkeyed hashes, quasi-identifiers"
+19,9,Squad 19: Privacy & Compliance,Children's data (COPPA) checker,4036,dropped,"age verification and parental consent are regulatory/product decisions, no code weakness pattern"
+19,10,Squad 19: Privacy & Compliance,Health data (HIPAA) checker,4037,dropped,regulatory determination; code-visible part covered by sensitive-data-in-logs and encryption-at-rest items
+19,11,Squad 19: Privacy & Compliance,Dark pattern detector,4038,dropped,"UI dark patterns are UX/legal concerns, not code weaknesses"
+19,12,Squad 19: Privacy & Compliance,Browser fingerprinting auditor,4039,checklist:privacy-and-logging.md,merged into tracking item (fingerprinting before consent)
+19,13,Squad 19: Privacy & Compliance,Metadata leakage hunter,4040,checklist:privacy-and-logging.md,tracking section: upload metadata
+19,14,Squad 19: Privacy & Compliance,Correlation attack analyst,4041,checklist:privacy-and-logging.md,merged into anonymization item (quasi-identifiers)
+19,15,Squad 19: Privacy & Compliance,Supercookie/persistent tracking hunter,4042,checklist:privacy-and-logging.md,merged into tracking item (identifiers restored across stores)
+19,16,Squad 19: Privacy & Compliance,DSAR weaponization analyst,4043,checklist:privacy-and-logging.md,retention section: export endpoints
+19,17,Squad 19: Privacy & Compliance,Privacy-preserving analytics auditor,4044,checklist:privacy-and-logging.md,tracking section: individual-level analytics events
+19,18,Squad 19: Privacy & Compliance,Cross-regulation conflict analyst,4045,dropped,"conflicts between regulations are legal analysis, not code"
+20,1,Squad 20: Memory Safety,Buffer overflow hunter,4056,checklist:memory-safety.md,Bounds and sizes section.
+20,2,Squad 20: Memory Safety,Use-after-free detector,4057,checklist:memory-safety.md,Lifetimes section: use after free/move/reallocation.
+20,3,Squad 20: Memory Safety,Out-of-bounds read/write,4058,checklist:memory-safety.md,Bounds and sizes section: indexes and pointer arithmetic from parsed data.
+20,4,Squad 20: Memory Safety,Format string exploiter,4059,checklist:memory-safety.md,Format strings section.
+20,5,Squad 20: Memory Safety,Double-free detector,4060,checklist:memory-safety.md,Lifetimes section: double free on error paths.
+20,6,Squad 20: Memory Safety,Null pointer dereference,4061,checklist:memory-safety.md,Lifetimes section: unchecked allocation/lookup results.
+20,7,Squad 20: Memory Safety,WASM memory safety auditor,4062,checklist:memory-safety.md,"WebAssembly section: host imports with unchecked pointer/length, overflows inside linear memory."
+20,8,Squad 20: Memory Safety,Unsafe Rust auditor,4063,checklist:memory-safety.md,Unsafe Rust section.
+20,9,Squad 20: Memory Safety,Type confusion exploiter,4064,checklist:memory-safety.md,"Unsafe Rust/FFI and type punning section: unions, void pointers, casts chosen by an input tag."
+20,10,Squad 20: Memory Safety,Uninitialized memory reader,4065,checklist:memory-safety.md,Lifetimes section: uninitialized fields and padding reaching outputs.
+20,11,Squad 20: Memory Safety,Stack canary bypass analyst,4066,checklist:memory-safety.md,Folded into stack overflow items plus hardening-flag item (stack protector disabled).
+20,12,Squad 20: Memory Safety,ROP/JOP chain indicator detector,4067,checklist:memory-safety.md,Reduced to the hardening-flag item (CFI disabled); gadget density itself is not a reviewable weakness.
+20,13,Squad 20: Memory Safety,Integer-to-pointer conversion analyst,4068,checklist:memory-safety.md,Type punning section: integers converted to pointers.
+20,14,Squad 20: Memory Safety,Speculative-execution attacker,4069,dropped,Speculative-execution leakage cannot be confirmed by reading application source; it needs hardware and compiler analysis.
+20,15,Squad 20: Memory Safety,Memory allocator exploitation specialist,4070,checklist:memory-safety.md,"Folded into use-after-free, double-free and wrong-deallocator items; allocator exploitation technique is not a separate code weakness."
+20,16,Squad 20: Memory Safety,ASLR/DEP/CFI bypass analyst,4071,checklist:memory-safety.md,Hardening-flag item plus address-printing output; uninitialized-memory leaks are in the lifetimes section.
+21,1,Squad 21: Deserialization & Type Safety,Java deserialization,4076,checklist:files-and-parsing.md,"Deserialization section: ObjectInputStream without class filter, XMLDecoder."
+21,2,Squad 21: Deserialization & Type Safety,Python unsafe deserialization,4077,checklist:files-and-parsing.md,"Deserialization section: pickle, marshal, shelve, pickle-based model loaders, unsafe YAML."
+21,3,Squad 21: Deserialization & Type Safety,DotNET BinaryFormatter hunter,4078,checklist:files-and-parsing.md,Deserialization section: dangerous .NET formatters and payload-selected type names.
+21,4,Squad 21: Deserialization & Type Safety,Node.js deserialization chains,4079,checklist:files-and-parsing.md,Deserialization section: JavaScript serializers that revive functions or classes.
+21,5,Squad 21: Deserialization & Type Safety,Ruby Marshal/YAML,4080,checklist:files-and-parsing.md,Deserialization section: Marshal.load and object-building YAML/JSON modes.
+21,6,Squad 21: Deserialization & Type Safety,PHP unserialize,4081,checklist:files-and-parsing.md,Deserialization section: PHP unserialize on user data.
+21,7,Squad 21: Deserialization & Type Safety,JSON parser confusion,4082,checklist:files-and-parsing.md,"Type confusion section: duplicate keys, precision loss, wrong JSON types."
+21,8,Squad 21: Deserialization & Type Safety,Protobuf/MessagePack safety,4083,checklist:files-and-parsing.md,"Type confusion section: extension types, unknown fields, zero-value defaults."
+21,9,Squad 21: Deserialization & Type Safety,XXE injector,4084,checklist:files-and-parsing.md,"XML section (existing XXE item, extended with parameter entities and expansion limits)."
+21,10,Squad 21: Deserialization & Type Safety,XSLT injection specialist,4085,checklist:files-and-parsing.md,"XML section: user-supplied XSLT with extensions, scripts or document() enabled."
+21,11,Squad 21: Deserialization & Type Safety,YAML anchor/alias bomb specialist,4086,checklist:files-and-parsing.md,XML/YAML section: alias bombs and missing size limits.
+21,12,Squad 21: Deserialization & Type Safety,SOAP/XML-RPC injection analyst,4087,split:files-and-parsing.md+dynamic,Static: parser config and envelopes built by concatenation. Dynamic: entity payloads and method enumeration on the live endpoint.
+21,13,Squad 21: Deserialization & Type Safety,Protobuf/gRPC confusion specialist,4088,checklist:files-and-parsing.md,Type confusion section: reused field numbers or changed types across schema versions.
+21,14,Squad 21: Deserialization & Type Safety,GraphQL/JSON schema coercion exploiter,4089,checklist:files-and-parsing.md,"Type confusion section: coercing validators, permissive custom scalars."
+21,15,Squad 21: Deserialization & Type Safety,Polyglot file confusion specialist,4090,checklist:files-and-parsing.md,Paths/uploads section: polyglot files checked as one type and parsed as another.
+21,16,Squad 21: Deserialization & Type Safety,Server-side template deserialization specialist,4091,checklist:files-and-parsing.md,Deserialization section: template or expression engines that rebuild objects; plain template injection is in web-injection.md.
+22,1,Squad 22: Vibecoder Detection,AI-generated secret finder,4100,checklist:secrets-and-crypto.md,Secrets section: placeholder secrets and fallback defaults reaching production.
+22,2,Squad 22: Vibecoder Detection,Missing parameterization detector,4101,covered:web-injection.md,SQL/command built by concatenation is the core web-injection item.
+22,3,Squad 22: Vibecoder Detection,Client-side auth checker,4102,covered:access-control.md,'admin routes guarded only in the UI' and missing server-side checks.
+22,4,Squad 22: Vibecoder Detection,Insecure storage detector,4103,checklist:secrets-and-crypto.md,"Secrets section: tokens and personal data in browser storage, plaintext files, script-readable cookies."
+22,5,Squad 22: Vibecoder Detection,Missing security header checker,4104,split:web-config-and-transport.md+dynamic,header configuration in code is in web-config-and-transport; headers set outside the repo need a live check
+22,6,Squad 22: Vibecoder Detection,Copy-paste vulnerability detector,4105,dropped,"Meta-heuristic (provenance of a snippet), not a weakness; the resulting bugs are found by the specific checklist items."
+22,7,Squad 22: Vibecoder Detection,Slopsquatting detector,4106,dynamic,Whether a dependency name exists and who owns it is live registry data.
+22,8,Squad 22: Vibecoder Detection,Incomplete-code completion detector,4107,checklist:secrets-and-crypto.md,Signatures section: stubbed verify functions; stubs in authorization paths are also covered by access-control.md.
+22,9,Squad 22: Vibecoder Detection,Client-side validation truther,4108,covered:access-control.md,Server-side enforcement missing behind client-only checks; web-injection.md also requires server-side sanitizing.
+22,10,Squad 22: Vibecoder Detection,Missing rate limit detector,4109,split:api-protocols.md+dynamic,limiter presence in code is the rate-limits item; whether throttling works needs a running system
+22,11,Squad 22: Vibecoder Detection,Exposed debug endpoint finder,4110,covered:access-control.md,"Debug/test routes reachable without authentication (missing authentication, CWE-306 in that file)."
+22,12,Squad 22: Vibecoder Detection,Input length limit neglector,4111,covered:logic-and-concurrency.md,Unbounded allocations driven by request data.
+22,13,Squad 22: Vibecoder Detection,Framework misuse pattern detector,4112,dropped,"Too generic to be one item; each framework misuse (auto-escaping off, verification off, etc.) is an item in its own checklist."
+22,14,Squad 22: Vibecoder Detection,AI-generated test inadequacy detector,4113,dropped,Test quality is not a weakness in the shipped code.
+22,15,Squad 22: Vibecoder Detection,Dependency over-trust detector,4114,covered:supply-chain-and-build.md,dependency pinning and integrity are covered by the supply-chain item
+22,16,Squad 22: Vibecoder Detection,Silent failure/swallowed error detector,4115,checklist:secrets-and-crypto.md,Signatures section: verification exceptions caught and treated as success (fail-open).
+23,1,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Inter-agent communication auditor,4122,checklist:agents-and-mcp.md,unauthenticated inter-agent messages
+23,2,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Agent supply chain auditor,4123,checklist:agents-and-mcp.md,"agent dependencies: MCP/registry pinning, model artifacts in llm-and-agents.md"
+23,3,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Shadow MCP server hunter,4124,checklist:agents-and-mcp.md,MCP server lists auto-loaded from untrusted config
+23,4,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Cross-server request forgery attacker,4125,checklist:agents-and-mcp.md,tools from one MCP server triggering calls on another
+23,5,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Multi-agent consensus manipulation specialist,4126,checklist:agents-and-mcp.md,consensus voters sharing the same untrusted input
+23,6,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Viral agent loop propagator,4127,checklist:agents-and-mcp.md,peer/subagent output treated as commands
+23,7,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Reasoning-layer attack specialist,4128,dropped,duplicate of 14/2 and 15/2; no separate static check for reasoning-layer manipulation
+23,8,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",A2A protocol exploitation specialist,4129,checklist:agents-and-mcp.md,agent cards/discovery fed to model as instructions; sender authentication
+23,9,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",HITL overwhelm attacker,4130,checklist:agents-and-mcp.md,"auto-approve on timeout, bulk approval"
+23,10,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Agent framework supply chain poisoner,4131,checklist:agents-and-mcp.md,skills/plugins/MCP servers fetched without pin and hash
+23,11,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Non-human identity lifecycle auditor,4132,checklist:agents-and-mcp.md,"non-human identities: broad, long-lived, ownerless credentials"
+23,12,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Zero-click AI agent exploit tester,4133,checklist:llm-and-agents.md,unattended processing of untrusted content in injection paths
+23,13,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Delegated identity chain auditor,4134,checklist:agents-and-mcp.md,tokens forwarded unchanged down delegation chains
+23,14,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Cascading failure propagation tester,4135,checklist:agents-and-mcp.md,planner fan-out without validation/circuit breaker
+23,15,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Multi-model routing manipulation tester,4136,checklist:llm-and-agents.md,client-controlled routing inputs; router vendor names and statistics removed
+23,16,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Fallback chain degradation auditor,4137,split:llm-and-agents.md+dynamic,static: fallback path skips guard pipeline; measuring safety degradation is dynamic
+23,17,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Cross-provider auth inconsistency tester,4138,checklist:llm-and-agents.md,provider keys/model leaked via router error paths; shared key bundle in agents-and-mcp NHI item
+23,18,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Cost-routing abuse detector,4139,checklist:llm-and-agents.md,"routing to most expensive tier, per-tenant budgets; pricing figures removed"
+23,19,"Squad 23: Multi-Agent, Agentic Infrastructure & NHI Security",Enterprise shadow agent detector,4140,checklist:agents-and-mcp.md,"kept: agent-created tokens outliving session, broad CI agent credentials, auto-loaded agent config; org device inventory dropped as not code"
+25,1,Squad 25: Computer-Use Security,Pixel-based prompt injection tester,4149,checklist:agents-and-mcp.md,screen/page/a11y content treated as trusted input
+25,2,Squad 25: Computer-Use Security,Clickjacking-via-agent UI specialist,4150,split:agents-and-mcp.md+dynamic,static: action targets not re-checked at execution; UI race testing is dynamic
+25,3,Squad 25: Computer-Use Security,Screen-capture exfiltration auditor,4151,checklist:agents-and-mcp.md,"full-desktop capture, unredacted persistence/upload"
+25,4,Squad 25: Computer-Use Security,Desktop persistence mechanism hunter,4152,checklist:agents-and-mcp.md,agent-created persistence without approval or record
+25,5,Squad 25: Computer-Use Security,Clipboard poisoning tester,4153,checklist:agents-and-mcp.md,clipboard values not re-verified
+25,6,Squad 25: Computer-Use Security,Keystroke injection via form-field manipulation tester,4154,checklist:agents-and-mcp.md,acting on a11y label that differs from visible label
+RT,1,Red Team,Script kiddie,4163,covered:secrets-and-crypto.md,default/hard-coded credentials; known-vulnerable dependencies belong to the dependency checklist of another group; exploitation with public tools is not static
+RT,2,Red Team,Insider threat,4164,covered:access-control.md,authorized user exceeding intended access
+RT,3,Red Team,Bot farm operator,4165,dynamic,automated sign-up/scraping/volume abuse needs a live target
+RT,4,Red Team,Social engineer,4166,covered:configuration-and-errors.md,error and metadata disclosure useful to attackers is the error-messages item; social engineering itself isn't a code check
+RT,5,Red Team,Nation-state actor,4167,dropped,attacker profile with no distinct check; supply-chain part covered by RT/8
+RT,6,Red Team,Competitive analyst,4168,covered:access-control.md,business data reachable without authorization
+RT,7,Red Team,Disgruntled employee,4169,checklist:agents-and-mcp.md,"credentials not tied to an offboardable owner, tokens outliving sessions; generic backdoor/time-bomb review not mapped"
+RT,8,Red Team,Supply chain compromiser,4170,checklist:agents-and-mcp.md,agent component supply chain (MCP/skills/plugins pinning); general build/dependency supply chain belongs to another group
+RT,9,Red Team,Physical proximity attacker,4171,split:agents-and-mcp.md+dynamic,static: MCP/agent services bound to all interfaces without auth; ARP/mDNS and network scanning are dynamic
+RT,10,Red Team,Regulatory/legal attacker,4172,dropped,"compliance/legal risk, policy-only"
+RT,11,Red Team,AI-augmented attacker,4173,dropped,"attacker profile; chaining findings is the verifier's job, no distinct weakness"
+RT,12,Red Team,Persistence-focused attacker,4174,checklist:agents-and-mcp.md,"agent-created persistence, new API keys/accounts, long-lived tokens"
+RT,13,Red Team,Competitive intelligence extractor,4175,covered:access-control.md,duplicate of RT/6: proprietary logic/data exposed without authorization
+RT,14,Red Team,Ransomware/destructive attack simulator,4176,checklist:agents-and-mcp.md,destructive and bulk actions behind approval gates; generic mass-delete endpoints in access-control.md
+RT,15,Red Team,Purple team detection gap tester,4177,checklist:agents-and-mcp.md,"agent actions logged with identity, task and arguments; general logging belongs elsewhere"
+RT,16,Red Team,Gold team crisis response tester,4178,dropped,"incident-response process and regulatory timelines, policy-only"
+RT,17,Red Team,Orange team developer trust exploiter,4179,checklist:agents-and-mcp.md,"cloned repositories bringing their own MCP/agent config, hooks or permission grants that auto-load"
+RT,18,Red Team,Green team deployment gap analyst,4180,dropped,vague deployment/defense gap; logging part duplicates RT/15

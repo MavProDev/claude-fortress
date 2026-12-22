@@ -1,0 +1,24 @@
+{
+ "items": {
+  "API10:2023": "Unsafe Consumption of APIs",
+  "API1:2023": "Broken Object Level Authorization",
+  "API2:2023": "Broken Authentication",
+  "API3:2023": "Broken Object Property Level Authorization",
+  "API4:2023": "Unrestricted Resource Consumption",
+  "API5:2023": "Broken Function Level Authorization",
+  "API6:2023": "Unrestricted Access to Sensitive Business Flows",
+  "API7:2023": "Server Side Request Forgery",
+  "API8:2023": "Security Misconfiguration",
+  "API9:2023": "Improper Inventory Management"
+ },
+ "provenance": {
+  "fetched": "2026-12-06",
+  "generator": "scripts/refresh_data.py owasp_api",
+  "license": "CC BY-SA 4.0",
+  "refresh_days": 400,
+  "sha256": "c396a9fc70a64ea6bccba608b482a99750f00f0ad6c283d6fbdd5c4d936040a3",
+  "source_title": "OWASP API Security Top 10 2023",
+  "source_url": "https://raw.githubusercontent.com/OWASP/API-Security/master/editions/2023/en/0x11-t10.md",
+  "version": "2023"
+ }
+}

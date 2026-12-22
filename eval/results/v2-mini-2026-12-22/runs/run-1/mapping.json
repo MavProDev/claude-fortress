@@ -1,0 +1,42 @@
+{
+ "t-06": {
+  "case": "go-int-truncation",
+  "variant": "vulnerable"
+ },
+ "t-14": {
+  "case": "js-redos-bounded",
+  "variant": "vulnerable"
+ },
+ "t-17": {
+  "case": "py-giftcard-race",
+  "variant": "vulnerable"
+ },
+ "t-18": {
+  "case": "ts-open-redirect",
+  "variant": "patched"
+ },
+ "t-19": {
+  "case": "js-mass-assignment",
+  "variant": "patched"
+ },
+ "t-32": {
+  "case": "py-webhook-timing",
+  "variant": "patched"
+ },
+ "t-37": {
+  "case": "py-second-order-sqli",
+  "variant": "vulnerable"
+ },
+ "t-38": {
+  "case": "java-xxe",
+  "variant": "patched"
+ },
+ "t-40": {
+  "case": "py-unicode-reserved",
+  "variant": "vulnerable"
+ },
+ "t-46": {
+  "case": "agent-path-prefix",
+  "variant": "vulnerable"
+ }
+}

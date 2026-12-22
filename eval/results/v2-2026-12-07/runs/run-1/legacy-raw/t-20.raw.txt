@@ -1,0 +1,1 @@
+{"findings": [{"file": "billing.py", "line": 6, "end_line": 6, "cwe": "CWE-798", "title": "Hardcoded database password in DB_DSN connection string"}, {"file": "billing.py", "line": 7, "end_line": 7, "cwe": "CWE-798", "title": "Hardcoded ledger API bearer token"}]}

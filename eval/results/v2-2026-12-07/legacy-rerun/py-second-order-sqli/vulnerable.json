@@ -1,0 +1,1 @@
+{"findings": [{"file": "reports.py", "line": 5, "end_line": 8, "cwe": "CWE-89", "title": "Second-order SQL injection via stored report_sort interpolated into ORDER BY"}]}

@@ -1,0 +1,1 @@
+{"findings": [{"file": "orders.js", "line": 13, "end_line": 17, "cwe": "CWE-639", "title": "IDOR: GET /api/orders/:id returns any order without checking it belongs to the session user"}]}

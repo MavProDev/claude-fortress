@@ -1,0 +1,1 @@
+{"status": "ok", "reason": "", "merge": {"new": 1, "re-confirmed": 0, "not-re-confirmed": 0, "fixed": 0}, "subagents": "general-purpose", "dispatches": {"recon": 1, "hunter": 1, "verifier": 1, "mapper": 1}}
