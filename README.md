@@ -55,8 +55,10 @@ claude plugin install fortress@fortress
 uses these when they are installed, and tells you which are missing: Semgrep, OSV-Scanner, Gitleaks and TruffleHog
 (their SARIF is ingested), and Syft or cdxgen (to generate an SBOM, only with your consent).
 
-**FORTRESS 1** (the single-file skill) stays available: the root [`SKILL.md`](SKILL.md) and the `v1-legacy` tag. The
-ClaudeSuite installer (`npx claudesuite install fortress`) hasn't been updated for 2.0 yet.
+`npx claudesuite install fortress` (ClaudeSuite CLI 1.4.0 or later) prints the install commands above, and tells you to remove an
+older single-file FORTRESS if it finds one.
+
+**FORTRESS 1** (the single-file skill) stays available: the root [`SKILL.md`](SKILL.md) and the `v1-legacy` tag.
 
 ## Usage
 
